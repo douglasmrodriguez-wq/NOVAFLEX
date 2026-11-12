@@ -1,7 +1,7 @@
 # ESTADO — Novaflex
 Última actualización: 2026-11-11 | Sesión actual: 1
 
-⏸️ CHECKPOINT — Última acción completada: "regla nunca" confirmada por el usuario / Siguiente acción exacta: preguntar referencias visuales (B4), luego presentar Plan Maestro (B5)
+⏸️ CHECKPOINT — Última acción completada: comparativa A/B/C de dirección de arte construida y renderizada / Siguiente acción exacta: esperar elección del usuario (A, B, C, combinar o ajustar), cerrar FICHA-ARTE.md, luego Plan Maestro (B5)
 
 ## Qué es esta app (3 líneas máximo)
 Rutinas de fuerza, movilidad y elasticidad para personas de 45-65 años, adaptadas a sus lesiones/cirugías y al entorno disponible (el usuario toma una foto de dónde está y de lo que tiene a mano). 3 niveles, calendario semanal flexible, gamificación de constancia sin culpa. Monetización: suscripción mensual/anual.
@@ -67,6 +67,11 @@ Sensación objetivo al cerrar el onboarding: "esta app me entiende, puedo empeza
 2. **Tu semana, a tu ritmo** — calendario semanal flexible, reprogramar, ver completado/pendiente, mensajes de motivación SIN castigo por faltar, propuesta realista para retomar (nunca "racha rota = perdiste todo").
 3. **Tu progreso es tu motivación** — tablero simple (3 indicadores útiles, no 20 gráficos): sesiones/tiempo, constancia semanal, cargas cuando corresponda, energía/recuperación percibida, hitos personales.
 
+## Dirección de Arte (Sesión 1 — pendiente de aprobación del usuario)
+- FICHA-ARTE.md: existe, NO aprobada aún — ver docs/revisiones/novaflex-direcciones-abc.html
+- 3 direcciones propuestas: A "Calma con confianza" (crema/terracota) · B "Energía accesible" (claro/naranja) · C "Tu semana, contada con calma" (arena/ciruela)
+- Nota técnica: vista previa con fuentes locales (Lora/Poppins) en vez de las definitivas (Fraunces/Hanken Grotesk/Figtree/Schibsted Grotesk) — sin internet en este espacio; se cargan las reales al construir.
+
 ## Qué falta
-- Dirección de arte (B4): usuario eligió que el SO proponga 3 estilos (A/B/C) — en construcción.
+- Esperar elección del usuario sobre la dirección de arte (A/B/C/combinar/ajustar/otras 3).
 - Plan Maestro completo (B5).

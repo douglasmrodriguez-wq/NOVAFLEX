@@ -30,18 +30,20 @@ Rutinas de fuerza, movilidad y elasticidad para personas de 45-65 años, adaptad
 - Lo que NO quiere escuchar: "no hay excusas", "sin dolor no hay ganancia", retos de 30 días, 1h diaria.
 - Nivel de consciencia: consciente de la solución incompleta (sabe que necesita ejercicio, pero el mercado no se adapta a ella).
 
-## Estrategia de monetización (decisión del SO — DECIDE-INFORMA-AVANZA)
-- Modelo: Onboarding-first anónimo → primera rutina generada (foto → rutina) → paywall → login/auth.
-  Mezcla patrón C (Fitness: foto→resultado inmediato como primera victoria, trial + anual) con el TONO de B (Bienestar: sin presión, sin culpa, sin urgencia agresiva) porque así lo exige el avatar.
+## Estrategia de monetización (decisión del SO — DECIDE-INFORMA-AVANZA, ajustada con criterio del usuario)
+- Modelo: Onboarding-first anónimo → primera SESIÓN COMPLETADA (no solo la rutina generada) → recién ahí paywall/registro.
+  El usuario pidió explícitamente no exigir cuenta, notificaciones ni suscripción antes de que la persona SIENTA el beneficio (completar su primera sesión), no solo verlo. Se ajusta el punto exacto del paywall: después del PASO 4 (reconocer el logro), no después del PASO 3.
 - Precio propuesto: $12/mes · $69/año (dentro del benchmark, pendiente ajuste con FICHA-MERCADO en Sesión 1 avanzada).
-- Trial: 7 días (patrón fitness de tiempo-a-valor corto, ya que la primera victoria es inmediata).
+- Trial: 7 días.
+- Métricas de éxito del onboarding (pedidas por el usuario): % que termina la primera sesión, tiempo hasta lograrlo, retención D1 y primera semana.
 
 ## Secuencia maestra de construcción (NO saltar)
 - Estado de la secuencia: Validación completada → sigue Constitución del Producto (B3) → referencias visuales (B4) → Plan Maestro (B5)
 - Ruta aprobada: `/` → `/onboarding` → `/paywall` → `/login` → `/app` (pendiente confirmar tras B3)
 
 ## Decisiones técnicas
-- (pendientes — se definen en Sesión 1 avanzada: framework, modelo de datos, auth, arquitectura IA)
+- Generación de rutina: biblioteca de ejercicios curada/revisada + MOTOR DE REGLAS de adaptación (objetivo × nivel × tiempo × lugar/equipo × restricciones) — NO un modelo de IA que invente ejercicios desde cero (decisión del usuario, reduce costo por usuario y riesgo de seguridad). La foto del entorno alimenta esas reglas (detectar lugar/equipo disponible), no genera el ejercicio directamente.
+- (pendientes: framework, modelo de datos, auth — se definen en Sesión 1 avanzada)
 
 ## Constitución del Producto (B3)
 - Primera victoria (<5 min): el usuario toma una foto de su espacio → en segundos ve su rutina de hoy lista para empezar (fricción mínima, patrón Cal AI/fitness).
@@ -53,6 +55,18 @@ Rutinas de fuerza, movilidad y elasticidad para personas de 45-65 años, adaptad
 - Qué NO construir todavía (V2): comunidad/social, integración con wearables, entrenador en vivo, nutrición — no son del loop central y se agregan solo con evidencia de uso.
 - "Regla nunca" (dada por el usuario): (1) nunca presionar con culpa (nada de "llevas 3 días sin entrenar" en tono de regaño), (2) nunca sugerir un ejercicio sin que el usuario haya confirmado antes sus lesiones/dolores.
 
+## Onboarding (4 pasos, definido con el usuario)
+1. **Bienvenida** — "Tu siguiente etapa empieza con movimiento." 1 frase: Novaflex adapta el entrenamiento a la persona y su entorno.
+2. **Conocer lo esencial** — "¿Qué te gustaría mejorar?" objetivo, nivel, tiempo disponible, lugar, equipo + restricciones relevantes (mínimo indispensable, nada de perfil interminable).
+3. **Primera victoria** — "Tu primera sesión está lista." Rutina corta, instrucciones claras, alternativas, botón visible de inicio.
+4. **Reconocer el logro** — "¡Hoy hiciste algo bueno por ti!" Registra la sesión, reconoce el esfuerzo, propone un próximo paso razonable. → Aquí, recién, se ofrece guardar progreso (registro/paywall).
+Sensación objetivo al cerrar el onboarding: "esta app me entiende, puedo empezar desde donde estoy y soy capaz de hacerlo."
+
+## Los 3 pilares del producto
+1. **Tu entrenamiento, a tu medida** — rutina inicial según objetivo/nivel/tiempo/lugar/equipo/restricciones; instrucciones visuales y modificaciones; alternativas sin equipo; registrar sesión.
+2. **Tu semana, a tu ritmo** — calendario semanal flexible, reprogramar, ver completado/pendiente, mensajes de motivación SIN castigo por faltar, propuesta realista para retomar (nunca "racha rota = perdiste todo").
+3. **Tu progreso es tu motivación** — tablero simple (3 indicadores útiles, no 20 gráficos): sesiones/tiempo, constancia semanal, cargas cuando corresponda, energía/recuperación percibida, hitos personales.
+
 ## Qué falta
-- Referencias visuales (B4) — preguntar al usuario.
+- Dirección de arte (B4): usuario eligió que el SO proponga 3 estilos (A/B/C) — en construcción.
 - Plan Maestro completo (B5).

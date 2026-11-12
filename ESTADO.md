@@ -1,7 +1,7 @@
-# ESTADO — App de Fuerza y Movilidad 45-65 (nombre provisional pendiente)
-Última actualización: 2026-11-10 | Sesión actual: 1
+# ESTADO — Novaflex
+Última actualización: 2026-11-11 | Sesión actual: 1
 
-⏸️ CHECKPOINT — Última acción completada: Reporte de validación de mercado (B1/B2) con investigación web real / Siguiente acción exacta: presentar reporte al usuario, confirmar avance y completar Constitución del Producto (B3)
+⏸️ CHECKPOINT — Última acción completada: nombre confirmado (Novaflex) + primera victoria y MVP decididos / Siguiente acción exacta: preguntar la "regla nunca" del producto, luego B4 (referencias visuales) y B5 (Plan Maestro)
 
 ## Qué es esta app (3 líneas máximo)
 Rutinas de fuerza, movilidad y elasticidad para personas de 45-65 años, adaptadas a sus lesiones/cirugías y al entorno disponible (el usuario toma una foto de dónde está y de lo que tiene a mano). 3 niveles, calendario semanal flexible, gamificación de constancia sin culpa. Monetización: suscripción mensual/anual.
@@ -43,8 +43,16 @@ Rutinas de fuerza, movilidad y elasticidad para personas de 45-65 años, adaptad
 ## Decisiones técnicas
 - (pendientes — se definen en Sesión 1 avanzada: framework, modelo de datos, auth, arquitectura IA)
 
+## Constitución del Producto (B3)
+- Primera victoria (<5 min): el usuario toma una foto de su espacio → en segundos ve su rutina de hoy lista para empezar (fricción mínima, patrón Cal AI/fitness).
+- MVP — 3-5 funciones núcleo:
+  1. Foto del entorno → rutina generada (ejercicios + alternativas según equipo/espacio).
+  2. Perfil de limitaciones (lesiones/cirugías/dolores) que ajusta automáticamente cada ejercicio.
+  3. 3 niveles (principiante/intermedio/avanzado) + duración elegible (10 min / 30 min).
+  4. Calendario semanal flexible + racha sin culpa (retomar sin "empezar de cero").
+- Qué NO construir todavía (V2): comunidad/social, integración con wearables, entrenador en vivo, nutrición — no son del loop central y se agregan solo con evidencia de uso.
+
 ## Qué falta
-- Completar Constitución del Producto (B3): primera victoria exacta, 3 funciones del MVP, "regla nunca" del producto.
-- Nombre tentativo de la app.
+- Preguntar "regla nunca" del producto (al usuario — gustos/límites que solo él puede dar).
 - Referencias visuales (B4).
 - Plan Maestro completo (B5).

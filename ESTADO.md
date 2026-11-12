@@ -1,7 +1,7 @@
 # ESTADO — Novaflex
 Última actualización: 2026-11-11 | Sesión actual: 1
 
-⏸️ CHECKPOINT — Última acción completada: réplica fiel de la imagen de referencia del usuario construida, corregida y verificada (FICHA-ARTE.md actualizada) / Siguiente acción exacta: esperar aprobación final del usuario sobre la réplica, luego Plan Maestro (B5)
+⏸️ CHECKPOINT — Última acción completada: FICHA-ARTE.md cerrada y APROBADA por el usuario (su imagen de referencia = diseño definitivo, no alternativa) / Siguiente acción exacta: Plan Maestro de 8 sesiones (INICIO.md sección B5) — avanzar a Sesión 2 (identidad visual/sistema de diseño ya cubierta por esta ficha) y hacia Sesión 3 (página de ventas)
 
 ## Qué es esta app (3 líneas máximo)
 Rutinas de fuerza, movilidad y elasticidad para personas de 45-65 años, adaptadas a sus lesiones/cirugías y al entorno disponible (el usuario toma una foto de dónde está y de lo que tiene a mano). 3 niveles, calendario semanal flexible, gamificación de constancia sin culpa. Monetización: suscripción mensual/anual.
@@ -74,6 +74,5 @@ Sensación objetivo al cerrar el onboarding: "esta app me entiende, puedo empeza
 - 2 limitaciones honestas documentadas en FICHA-ARTE.md: (1) fuente real sustituida por Poppins (sin internet aquí), (2) fotos de personas reales sustituidas por marcadores de posición (requiere que el usuario elija/aporte fotos cuando se construya de verdad).
 
 ## Qué falta
-- Confirmación final del usuario sobre la réplica (o ajustes puntuales si algo no calzó).
-- Decidir banco de fotos / fotos propias para cuando se construya la app real (acción del usuario).
-- Plan Maestro completo (B5).
+- Banco de fotos / fotos propias para la app real (pendiente de decisión del usuario — no bloquea seguir).
+- Arrancar Sesión 3 del Plan Maestro: página de ventas.

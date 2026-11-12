@@ -38,4 +38,4 @@
 - Archivo histórico A/B/C: `docs/revisiones/novaflex-direcciones-abc.html` (no se usa, queda como registro).
 - Réplica fiel: `docs/revisiones/novaflex-replica-fiel.html` + `docs/revisiones/novaflex-replica-fiel.png`.
 
-## Idioma UI: español latino neutro · Fecha de cierre de la ficha: 2026-11-12 · Aprobada por el usuario: pendiente de confirmación final
+## Idioma UI: español latino neutro · Fecha de cierre de la ficha: 2026-11-12 · Aprobada por el usuario: SÍ — el usuario confirmó que las 3 imágenes que aportó son el diseño definitivo (no una alternativa) y que debe mantenerse igual en la app real.

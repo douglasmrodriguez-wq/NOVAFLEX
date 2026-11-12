@@ -1,7 +1,7 @@
 # ESTADO — Novaflex
 Última actualización: 2026-11-11 | Sesión actual: 1
 
-⏸️ CHECKPOINT — Última acción completada: nombre confirmado (Novaflex) + primera victoria y MVP decididos / Siguiente acción exacta: preguntar la "regla nunca" del producto, luego B4 (referencias visuales) y B5 (Plan Maestro)
+⏸️ CHECKPOINT — Última acción completada: "regla nunca" confirmada por el usuario / Siguiente acción exacta: preguntar referencias visuales (B4), luego presentar Plan Maestro (B5)
 
 ## Qué es esta app (3 líneas máximo)
 Rutinas de fuerza, movilidad y elasticidad para personas de 45-65 años, adaptadas a sus lesiones/cirugías y al entorno disponible (el usuario toma una foto de dónde está y de lo que tiene a mano). 3 niveles, calendario semanal flexible, gamificación de constancia sin culpa. Monetización: suscripción mensual/anual.
@@ -51,8 +51,8 @@ Rutinas de fuerza, movilidad y elasticidad para personas de 45-65 años, adaptad
   3. 3 niveles (principiante/intermedio/avanzado) + duración elegible (10 min / 30 min).
   4. Calendario semanal flexible + racha sin culpa (retomar sin "empezar de cero").
 - Qué NO construir todavía (V2): comunidad/social, integración con wearables, entrenador en vivo, nutrición — no son del loop central y se agregan solo con evidencia de uso.
+- "Regla nunca" (dada por el usuario): (1) nunca presionar con culpa (nada de "llevas 3 días sin entrenar" en tono de regaño), (2) nunca sugerir un ejercicio sin que el usuario haya confirmado antes sus lesiones/dolores.
 
 ## Qué falta
-- Preguntar "regla nunca" del producto (al usuario — gustos/límites que solo él puede dar).
-- Referencias visuales (B4).
+- Referencias visuales (B4) — preguntar al usuario.
 - Plan Maestro completo (B5).

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="verificando-sesion">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="assets/novaflex-icono.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="assets/supabase-config.js"></script>
 <style>
+html.verificando-sesion body{visibility:hidden;}
 :root{
   --azul:#0a5ce8; --azul-profundo:#004ac3;
   --verde:#19b24a; --naranja:#ff7a1a; --morado:#6d41dc;
@@ -480,9 +483,21 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
 (function(){
   "use strict";
 
+  var cliente = window.novaflexClient;
+  var sesionActual = null; // { user_id }
+  var planHoyMapaIds = {}; // id de fila (sesiones_ejercicio) -> fila SEED.ejercicios, para completar_ejercicio
+
+  function arrancar(){
   // ===== datos semilla (localStorage) =====
-  var HOY = new Date(2026,10,25); // miércoles 25 nov 2026 — fecha fija de referencia del prototipo
+  var HOY = new Date(); // fecha real del dispositivo
   function iso(d){ return d.toISOString().slice(0,10); }
+  // Texto que puede venir de la base de datos (nombre/instrucciones de un ejercicio, etc.)
+  // nunca se inserta tal cual en el HTML: se escapa antes de armar cada fila.
+  function escapar(v){
+    return String(v==null ? '' : v).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
   function claveDia(offsetDesdeLunes){
     var lunes = new Date(HOY); lunes.setDate(HOY.getDate() - (HOY.getDay()===0?6:HOY.getDay()-1));
     var d = new Date(lunes); d.setDate(lunes.getDate()+offsetDesdeLunes);
@@ -522,6 +537,17 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       {titulo:'10 sesiones completadas', detalle:'Lograda el 18 de noviembre', icono:'check'}
     ]
   };
+
+  // A partir de aquí, si la conexión real a Supabase trajo datos, la rutina de HOY, la racha
+  // y las restricciones usan el dato real de la persona — Semana/Progreso siguen de momento
+  // con datos de ejemplo (aún no hay historial real de varias semanas que mostrar).
+  if(window.SEED_REAL){
+    SEED.tono = window.SEED_REAL.tono;
+    SEED.restricciones = window.SEED_REAL.restricciones;
+    SEED.racha = window.SEED_REAL.racha;
+    SEED.mejorRacha = window.SEED_REAL.mejorRacha;
+    if(window.SEED_REAL.ejercicios.length > 0) SEED.ejercicios = window.SEED_REAL.ejercicios;
+  }
 
   // historial realista para semanas pasadas en la vista "Semana" (nunca repite el nombre/estado
   // de la semana vigente, y jamás usa el texto "Tu rutina de hoy" fuera de la semana actual)
@@ -563,7 +589,7 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       fila.innerHTML =
         '<div class="fe-principal">' +
           '<span class="fe-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+pathIcono+'</svg></span>' +
-          '<span class="fe-texto"><p class="fe-nombre">'+ej.nombre+'</p><p class="fe-meta">'+ej.meta+'</p><p class="fe-instruccion">'+ej.instruccion+'</p></span>' +
+          '<span class="fe-texto"><p class="fe-nombre">'+escapar(ej.nombre)+'</p><p class="fe-meta">'+escapar(ej.meta)+'</p><p class="fe-instruccion">'+escapar(ej.instruccion)+'</p></span>' +
         '</div>' +
         '<button type="button" class="fe-check-btn" aria-label="'+(ej.hecho ? 'Marcar como pendiente' : 'Marcar como hecho')+'">' +
           '<span class="fe-check">'+(ej.hecho ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>' : '')+'</span>' +
@@ -572,17 +598,25 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
           '<button type="button" class="fe-saltar" title="Deshacer" aria-label="Deshacer, incluir este ejercicio de nuevo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4-4 4-4"/><path d="M5 10h8a5 5 0 0 1 0 10h-1"/></svg><span>Deshacer</span></button>'
           : '<button type="button" class="fe-saltar" title="Omitir por hoy" aria-label="Omitir este ejercicio por hoy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l6 7-6 7"/><path d="M13 5l6 7-6 7"/></svg><span>Omitir</span></button>');
       fila.querySelector('.fe-check-btn').addEventListener('click', function(){
-        var vaACompletarse = !ej.hecho;
-        ej.hecho = !ej.hecho;
-        if(ej.hecho) ej.saltado = false;
-        renderEjercicios();
-        if(vaACompletarse) celebrarCompletado();
+        if(ej.hecho) return; // una vez completado en el servidor, no se puede "des-completar"
+        if(sesionActual){
+          completarEjercicioEnServidor(ej);
+        } else {
+          ej.hecho = true; ej.saltado = false;
+          renderEjercicios();
+          celebrarCompletado();
+        }
       });
       var btnSaltar = fila.querySelector('.fe-saltar');
       if(btnSaltar){
         btnSaltar.addEventListener('click', function(){
           ej.saltado = !ej.saltado;
           renderEjercicios();
+          if(sesionActual){
+            cliente.from('sesiones_ejercicio').update({saltado: ej.saltado}).eq('id', ej.id).then(function(res){
+              if(res.error){ mostrarToast('No pudimos guardar el cambio. Intenta de nuevo.'); }
+            });
+          }
         });
       }
       lista.appendChild(fila);
@@ -648,7 +682,12 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
   })();
   document.getElementById('btnEmpezar').addEventListener('click', function(){
     var siguiente = SEED.ejercicios.find(function(e){ return !e.hecho && !e.saltado; });
-    if(siguiente){ siguiente.hecho = true; renderEjercicios(); celebrarCompletado(); }
+    if(!siguiente) return;
+    if(sesionActual){
+      completarEjercicioEnServidor(siguiente);
+    } else {
+      siguiente.hecho = true; renderEjercicios(); celebrarCompletado();
+    }
   });
 
   function celebrarCompletado(){
@@ -657,6 +696,23 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     el.classList.remove('activa');
     void el.offsetWidth;
     el.classList.add('activa');
+  }
+
+  var MENSAJE_HITO = {racha_7:'¡Lograste 7 días seguidos!', racha_30:'¡30 días seguidos — gran constancia!', racha_100:'¡100 días! Esto ya es un hábito.', racha_365:'¡Un año entero! Enhorabuena.'};
+  function completarEjercicioEnServidor(ej){
+    cliente.rpc('completar_ejercicio', { p_sesion_id: ej.id }).then(function(res){
+      if(res.error){ mostrarToast('No pudimos guardar tu avance. Intenta de nuevo.'); return; }
+      var data = res.data || {};
+      ej.hecho = true; ej.saltado = false;
+      if(typeof data.racha_actual === 'number'){
+        SEED.racha = data.racha_actual;
+        var span = document.getElementById('rachaNum');
+        if(span) span.textContent = SEED.racha;
+      }
+      renderEjercicios();
+      celebrarCompletado();
+      if(data.hito_nuevo){ mostrarToast(MENSAJE_HITO[data.hito_nuevo] || '¡Nuevo logro desbloqueado!'); }
+    }).catch(function(){ mostrarToast('No pudimos conectarnos. Intenta de nuevo.'); });
   }
 
   // ===== render: Semana =====
@@ -723,7 +779,7 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       var meta = estado==='antesRegistro' ? 'Sin cuenta aún' : estado==='reprogramado' ? 'Movida a otro día' : (minutos>0 ? minutos+' min' : 'Descanso programado');
       fila.innerHTML =
         '<span class="dia-fecha"><span class="dow">'+DOW[i]+'</span><span class="num">'+fecha.getDate()+'</span></span>'+
-        '<span class="dia-info"><p class="nombre">'+nombre+'</p><p class="meta">'+meta+'</p><p class="dia-nota">'+notaDia(estado,nombre,minutos)+'</p></span>'+
+        '<span class="dia-info"><p class="nombre">'+escapar(nombre)+'</p><p class="meta">'+escapar(meta)+'</p><p class="dia-nota">'+escapar(notaDia(estado,nombre,minutos))+'</p></span>'+
         '<span class="dia-estado '+estado+'">'+estadoLabel+'</span>'+
         (esHoy ? '' : '<svg class="dia-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>');
       fila.addEventListener('click', function(){
@@ -806,7 +862,7 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       fila.style.animationDelay = (i*0.06)+'s';
       var ic = iconos[h.icono];
       var badgeEnCurso = i===0 ? '<span class="hito-badge">En curso</span>' : '';
-      fila.innerHTML = '<span class="hito-ic '+ic.color+'">'+ic.svg+'</span><span class="texto"><b>'+h.titulo+badgeEnCurso+'</b><span>'+h.detalle+'</span></span>';
+      fila.innerHTML = '<span class="hito-ic '+ic.color+'">'+ic.svg+'</span><span class="texto"><b>'+escapar(h.titulo)+badgeEnCurso+'</b><span>'+escapar(h.detalle)+'</span></span>';
       hitosEl.appendChild(fila);
     });
 
@@ -888,6 +944,141 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       mostrarToast('Reintentando…');
     });
   });
+
+  // ===== Cerrar sesión real =====
+  var filas = document.querySelectorAll('.perfil-fila');
+  var filaCerrar = Array.prototype.slice.call(filas).find(function(f){ return f.textContent.indexOf('Cerrar sesión') !== -1; });
+  if(filaCerrar){
+    filaCerrar.addEventListener('click', function(){
+      cliente.auth.signOut().finally(function(){ location.href = 'novaflex-landing.html'; });
+    });
+  }
+  } // ===== fin arrancar() =====
+
+  // ===== ícono por grupo de ejercicio (motor de reglas → catálogo real) =====
+  var ICONO_POR_GRUPO = { fuerza:'sentadilla', movilidad:'cadera', equilibrio:'elevacion' };
+
+  // Arma el plan del día a partir del catálogo real, según nivel/restricciones del perfil
+  // (mismo criterio ya usado en el onboarding: excluir ejercicios que toquen una restricción activa).
+  function armarPlanDesdeCatalogo(perfil, catalogo){
+    var restr = (perfil.restricciones || []).filter(function(r){ return r !== 'nada'; });
+    var nivelesOrden = ['bajo','medio','alto'];
+    var nivelPerfil = nivelesOrden.indexOf(perfil.nivel) === -1 ? 'bajo' : perfil.nivel;
+    var validos = catalogo.filter(function(ej){
+      var excluye = ej.excluye_restriccion || [];
+      return !excluye.some(function(zona){ return restr.indexOf(zona) !== -1; }) && ej.nivel === nivelPerfil;
+    });
+    if(validos.length < 3){ // si el nivel exacto no alcanza, se completa con el resto del catálogo seguro
+      catalogo.forEach(function(ej){
+        if(validos.indexOf(ej) === -1){
+          var excluye = ej.excluye_restriccion || [];
+          if(!excluye.some(function(zona){ return restr.indexOf(zona) !== -1; })) validos.push(ej);
+        }
+      });
+    }
+    var n = perfil.tiempo_disponible && perfil.tiempo_disponible >= 30 ? 5 : 3;
+    return validos.slice(0, n);
+  }
+
+  function formatearMeta(ej){
+    var partes = [];
+    if(ej.duracion_seg) partes.push(Math.round(ej.duracion_seg/60) + ' min' + (ej.duracion_seg < 60 ? '' : (ej.duracion_seg%60 ? '' : '')));
+    var equipo = (ej.equipo_requerido||[])[0];
+    partes.push(equipo && equipo !== 'ninguno' ? equipo : 'sin equipo');
+    return partes.join(' · ');
+  }
+
+  async function iniciarSesionYArrancar(){
+    try{
+      var sesionRes = await cliente.auth.getSession();
+      var session = sesionRes.data && sesionRes.data.session;
+      if(!session){
+        location.href = 'login.html';
+        return;
+      }
+      sesionActual = session.user;
+
+      var perfilRes = await cliente.from('profiles').select('*').eq('id', sesionActual.id).single();
+      var perfil = perfilRes.data || { nivel:'bajo', restricciones:[], tono:'calma', racha_actual:0, racha_mejor:0, nombre:null };
+
+      // Si la persona acaba de completar el recorrido de inicio (onboarding) y esta es
+      // su primera vez con cuenta real, sus respuestas quedaron guardadas en este dispositivo
+      // a la espera de crear la cuenta. Las aplicamos una sola vez a su perfil real.
+      if(!perfil.objetivo){
+        var pendiente = null;
+        try{ pendiente = JSON.parse(localStorage.getItem('novaflex_onboarding_pendiente') || 'null'); } catch(e){}
+        if(pendiente){
+          var camposPerfil = {
+            objetivo: pendiente.objetivo,
+            nivel: pendiente.nivel,
+            restricciones: pendiente.restricciones,
+            tiempo_disponible: pendiente.tiempo_disponible,
+            lugar: pendiente.lugar,
+            tono: pendiente.tono,
+            actualizado_en: new Date().toISOString()
+          };
+          var actualizarRes = await cliente.from('profiles').update(camposPerfil).eq('id', sesionActual.id).select('*').single();
+          if(!actualizarRes.error && actualizarRes.data) perfil = actualizarRes.data;
+          try{ localStorage.removeItem('novaflex_onboarding_pendiente'); } catch(e){}
+        }
+      }
+
+      var hoyIso = new Date().toISOString().slice(0,10);
+      var planRes = await cliente.from('sesiones_ejercicio')
+        .select('id, orden, hecho, saltado, ejercicio_id, ejercicios(nombre, grupo, nivel, equipo_requerido, duracion_seg, instrucciones)')
+        .eq('user_id', sesionActual.id).eq('fecha', hoyIso).order('orden');
+      var filasPlan = planRes.data || [];
+
+      if(filasPlan.length === 0){
+        var catalogoRes = await cliente.from('ejercicios').select('*');
+        var catalogo = catalogoRes.data || [];
+        if(catalogo.length > 0){
+          var elegidos = armarPlanDesdeCatalogo(perfil, catalogo);
+          var filasNuevas = elegidos.map(function(ej, i){ return { user_id: sesionActual.id, ejercicio_id: ej.id, fecha: hoyIso, orden: i }; });
+          var insertRes = await cliente.from('sesiones_ejercicio').insert(filasNuevas).select('id, orden, hecho, saltado, ejercicio_id, ejercicios(nombre, grupo, nivel, equipo_requerido, duracion_seg, instrucciones)');
+          filasPlan = insertRes.data || [];
+        }
+      }
+
+      window.SEED_REAL = {
+        tono: perfil.tono || 'calma',
+        restricciones: perfil.restricciones || [],
+        racha: perfil.racha_actual || 0,
+        mejorRacha: perfil.racha_mejor || 0,
+        ejercicios: filasPlan.map(function(fila){
+          var ej = fila.ejercicios || {};
+          return {
+            id: fila.id,
+            nombre: ej.nombre || 'Ejercicio',
+            meta: formatearMeta(ej),
+            instruccion: ej.instrucciones || '',
+            hecho: !!fila.hecho,
+            saltado: !!fila.saltado,
+            icono: ICONO_POR_GRUPO[ej.grupo] || 'cadera'
+          };
+        })
+      };
+
+      document.documentElement.classList.remove('verificando-sesion');
+      arrancar();
+    } catch(err){
+      // Si algo falla en la conexión real, no dejamos a la persona en una pantalla en blanco:
+      // mostramos la app con el estado de error ya preparado en el HTML.
+      console.error('No se pudo cargar la rutina real:', err);
+      document.documentElement.classList.remove('verificando-sesion');
+      window.SEED_REAL = null;
+      arrancar();
+      mostrarEstadoErrorGlobalSiExiste();
+    }
+  }
+  function mostrarEstadoErrorGlobalSiExiste(){
+    var err = document.getElementById('errorEjercicios');
+    var cont = document.getElementById('listaEjercicios');
+    if(err) err.classList.add('visible');
+    if(cont) cont.style.display = 'none';
+  }
+
+  iniciarSesionYArrancar();
 })();
 </script>
 </body>

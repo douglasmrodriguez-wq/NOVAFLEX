@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="assets/novaflex-icono.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="assets/supabase-config.js"></script>
 <style>
 :root{
   --azul:#0a5ce8; --azul-profundo:#004ac3;
@@ -57,8 +59,8 @@ input[type=email]:focus{outline:none;border-color:var(--azul);}
     <h1>Entra a tu plan</h1>
     <p class="micro">Para guardarlo y verlo en cualquier dispositivo.</p>
     <div class="vista-previa">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
-      <span>Vista previa: el envío real de correos se activa al conectar los servicios, en la próxima fase de construcción.</span>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <span>Tu acceso queda guardado de forma segura — nunca pedimos ni guardamos una contraseña.</span>
     </div>
     <label for="correo">Tu correo</label>
     <input type="email" id="correo" placeholder="tu@correo.com" autocomplete="email">
@@ -109,7 +111,12 @@ input[type=email]:focus{outline:none;border-color:var(--azul);}
   }
   var correo = document.getElementById('correo');
   var btnEnviar = document.getElementById('btnEnviar');
+  var destino = location.origin + location.pathname.replace(/login\.html$/, 'app-interna.html');
   function validoEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+  function mostrarError(msg){
+    document.querySelector('#estadoError .micro').textContent = msg || 'Revisa el correo e intenta de nuevo.';
+    mostrar('estadoError');
+  }
   btnEnviar.addEventListener('click', function(){
     var v = correo.value.trim();
     if(!validoEmail(v)){
@@ -119,18 +126,38 @@ input[type=email]:focus{outline:none;border-color:var(--azul);}
     }
     correo.style.borderColor = '';
     mostrar('estadoEnviando');
-    setTimeout(function(){
-      // simulado: sin backend de correo real todavia (ver nota de vista previa)
+    window.novaflexClient.auth.signInWithOtp({
+      email: v,
+      options: { emailRedirectTo: destino, shouldCreateUser: true }
+    }).then(function(res){
+      if(res.error){ mostrarError(res.error.message); return; }
       document.getElementById('correoEnviadoA').textContent = 'Te enviamos el enlace a ' + v;
       mostrar('estadoEnviado');
       iniciarCooldown();
-    }, 900);
+    }).catch(function(){ mostrarError('No pudimos conectarnos. Revisa tu conexión e intenta de nuevo.'); });
   });
   document.getElementById('btnGoogle').addEventListener('click', function(){
     mostrar('estadoEnviando');
-    setTimeout(function(){ mostrar('estadoEnviado'); document.getElementById('correoEnviadoA').textContent='Continuando con tu cuenta de Google…'; iniciarCooldown(); }, 900);
+    window.novaflexClient.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: destino }
+    }).then(function(res){
+      if(res.error){ mostrarError(res.error.message); }
+      // con éxito, el navegador redirige solo a Google — no hace falta hacer nada más aquí.
+    }).catch(function(){ mostrarError('No pudimos conectarnos. Revisa tu conexión e intenta de nuevo.'); });
   });
   document.getElementById('btnReintentar').addEventListener('click', function(){ mostrar('estadoInicial'); });
+  document.getElementById('reenviar').addEventListener('click', function(){
+    var v = correo.value.trim();
+    if(!validoEmail(v) || this.disabled) return;
+    window.novaflexClient.auth.signInWithOtp({
+      email: v,
+      options: { emailRedirectTo: destino, shouldCreateUser: true }
+    }).then(function(res){
+      if(res.error){ mostrarError(res.error.message); return; }
+      iniciarCooldown();
+    });
+  });
 
   var cooldownTimer = null;
   function iniciarCooldown(){

@@ -1,13 +1,13 @@
 # ESTADO — Novaflex
-Última actualización: 2026-11-11 | Sesión actual: 1
+Última actualización: 2026-11-26 | Sesión actual: 5 (app interna) — CERRADA con pendientes documentados
 
-⏸️ CHECKPOINT — Última acción completada: FICHA-ARTE.md cerrada y APROBADA por el usuario (su imagen de referencia = diseño definitivo, no alternativa) / Siguiente acción exacta: Plan Maestro de 8 sesiones (INICIO.md sección B5) — avanzar a Sesión 2 (identidad visual/sistema de diseño ya cubierta por esta ficha) y hacia Sesión 3 (página de ventas)
+⏸️ CHECKPOINT — Última acción completada: Sesión 5 (app interna: Hoy, Semana, Progreso, Perfil) construida, iterada contra el gate del revisor-visual durante 9 rondas completas por pantalla, y cerrada con un reporte honesto de Puerta de Etapa (ver sección abajo) en vez de forzar más rondas sin mejora real. / Siguiente acción exacta: Sesión 6 del Plan Maestro — servicios externos (GitHub, Supabase, auth real, Vercel, Resend, dominio, Hotmart), más el pulido menor listado en "Qué falta".
 
 ## Qué es esta app (3 líneas máximo)
-Rutinas de fuerza, movilidad y elasticidad para personas de 45-65 años, adaptadas a sus lesiones/cirugías y al entorno disponible (el usuario toma una foto de dónde está y de lo que tiene a mano). 3 niveles, calendario semanal flexible, gamificación de constancia sin culpa. Monetización: suscripción mensual/anual.
+Rutinas de fuerza, movilidad y elasticidad para personas de 40-70 años (hombres y mujeres), adaptadas a sus lesiones/cirugías y al entorno disponible (el usuario toma una foto de dónde está y de lo que tiene a mano). 3 niveles, calendario semanal flexible, gamificación de constancia sin culpa. Monetización: suscripción mensual/anual.
 
 ## Promesa central
-"Ayudo a personas de 45 a 65 años a mantenerse activas y sin dolores corporales sin necesidad de pisar un gimnasio tradicional ni sentir culpa si un día no pueden entrenar."
+"Ayudo a personas de 40 a 70 años a mantenerse activas y sin dolores corporales sin necesidad de pisar un gimnasio tradicional ni sentir culpa si un día no pueden entrenar."
 
 ## Reporte de validación (Sesión 1)
 - Veredicto: ✅ Viable con ajustes de posicionamiento (mercado confirmado, diferenciador claro, sin competidor directo en español)
@@ -73,6 +73,203 @@ Sensación objetivo al cerrar el onboarding: "esta app me entiende, puedo empeza
 - Archivo histórico (no usado): `docs/revisiones/novaflex-direcciones-abc.html` (exploración A/B/C previa a que el usuario trajera su referencia).
 - 2 limitaciones honestas documentadas en FICHA-ARTE.md: (1) fuente real sustituida por Poppins (sin internet aquí), (2) fotos de personas reales sustituidas por marcadores de posición (requiere que el usuario elija/aporte fotos cuando se construya de verdad).
 
+## FICHA-AVATAR.md (Sesión 3 — gate previo a vender)
+- Estado: APROBADA (24 citas VoC literales recolectadas, mínimo 10). Flag: "VoC sin validar en español" — no existen reseñas del nicho en español (brecha LATAM ya confirmada en Sesión 1), se usó VoC en inglés de 3 apps líder (Bold, SilverSneakers GO, Mighty Health) según protocolo del SO.
+- Fuente completa: `docs/investigacion/voc-novaflex.md`. Copy derivado: `docs/copy/landing.md`.
+
+## Página de ventas (Sesión 3 — TERMINADA, con ajustes del 2026-11-22)
+- Archivo: `docs/revisiones/novaflex-landing.html` (+ `legal.css`, `terminos.html`, `privacidad.html`, `reembolso.html`, `contacto.html`, `proximo-paso.html`, `assets/novaflex-icono.png`, `assets/novaflex-logo-completo.png` — todos en `docs/revisiones/`).
+- Ajustes del 2026-11-22 (pedidos por el usuario): (1) se reemplazó el ícono genérico del encabezado por el logo oficial que aportó el usuario (ver FICHA-ARTE.md → "Logo"); (2) se amplió el público de 45-65 a **40-70 años**, abierto a hombres y mujeres por igual (actualizado en la promesa central, el rótulo del hero, `terminos.html` y FICHA-AVATAR.md); (3) se revisó el copy público y se neutralizaron 2 frases con género femenino implícito ("adaptas sola" → "adaptas por tu cuenta", "como suscriptora" → "de prueba") para que no excluyan a los hombres — se decidió NO agregar una frase explícita tipo "para hombres y mujeres" en la página, porque el copy ya usa lenguaje neutro ("personas", "tu cuerpo") y agregar la aclaración sonaría forzado; si el usuario prefiere que sí se diga explícitamente, se ajusta.
+- Estructura canónica de 10 secciones completa. Big Idea + mecanismo bautizado: "el Escáner de Espacio". Oferta: mensual $12, anual $5.75/mes ($69/año), prueba 7 días, Garantía del Primer Movimiento Seguro.
+- Responsable legal (dato del usuario): Douglas Rodríguez, Costa Rica, douglas.m.rodriguez@gmail.com.
+- Veredicto del revisor independiente (7 rondas hasta aprobar — historial en `docs/revisiones/landing-veredicto.md`, siempre sobrescrito con el último): **LISTA** — Usabilidad 38/40 · Craft 18/20 · Copy 19/20 · Fidelidad N/A (sin imagen de referencia para la landing en sí; el fondo blanco puro de los mockups del carrusel SÍ es fiel al contrato de FICHA-ARTE.md).
+- Decisión técnica: sin acceso a npm/pip en este espacio, la landing se construyó como HTML/CSS/JS autocontenido (no con el kit React/Next del SO) replicando la misma estructura, tokens y detalles premium exigidos. Documentado aquí como desviación de implementación, no de producto.
+
+## Onboarding, paywall y login (Sesión 4 — TERMINADA, 2026-11-25)
+- Archivo principal: `docs/revisiones/onboarding.html` (15 pantallas: 4 pasos de onboarding definidos en Sesión 1 avanzada, expandidos a sus plantillas reales — pregunta-única, restricciones (multi-selección), escáner de espacio (cámara + detección), slider de compromiso, loading, sesión/rutina — más las 3 pantallas del paywall: recap, timeline, precio). Secundaria: `docs/revisiones/login.html` (auth sin contraseña: enlace mágico por correo + Google, con estados inicial/enviando/enviado/error y cooldown de reenvío).
+- Gate del SO aplicado correctamente: revisor independiente obligatorio en las "4 del dinero" (paywall completo, 3/3 pantallas) y en la PRIMERA pantalla de cada plantilla nueva del onboarding (las 6 plantillas, una por tipo). `login.html` es pantalla secundaria (no vende, no es plantilla nueva) → solo evidencia por captura (`login-375.png`), sin revisor, tal como indica el SO para pantallas secundarias.
+- **Veredictos finales (todos LISTA):**
+  - Paywall (3 pantallas): Usabilidad 37/40 · Craft 18/20 · Copy 18/20 — `docs/revisiones/paywall-veredicto.md`.
+  - Onboarding — pregunta-única: 37/40 · 16/20. Restricciones: 37/40 · 17/20. Escáner: 39/40 · 18/20. Slider: 39/40 · 18/20. Loading: 36/40 · 18/20. Sesión: 39/40 · 17/20 — historial completo (todas las rondas) en `docs/revisiones/onboarding-plantillas-veredicto.md`.
+- Decisiones técnicas tomadas sin pausar (DECIDE-INFORMA-AVANZA):
+  1. **Identidad de marca (marca de agua)**: dispositivo ownable (símbolo "S" de Novaflex, muy tenue) añadido a `.pantalla::after` en todas las pantallas. Se confirmó que una posición fija no es universal: cuando un bloque de contenido alto (`.razon`, visor de cámara) ocupa la misma esquina, el símbolo queda invisible. Fix aplicado pantalla por pantalla: en `restricciones` se integró el símbolo DENTRO del propio bloque `.razon` (zona que sí queda libre ahí) en vez de forzar la posición universal. Queda como mejora pendiente (no bloqueante, ver abajo) subir su opacidad para que se reconozca sin esfuerzo.
+  2. **Conteo numérico real en el precio** (heurística de movimiento): el precio del paywall anima con una función de easing propia (no solo un pop visual), respetando `prefers-reduced-motion`.
+  3. **Contenido educativo + salida honesta en loading**: tip contextual según el objetivo elegido por el usuario, más un aviso permanente (no oculto tras un timer) de "¿tarda más de lo normal? toca atrás" — se intentó primero una versión oculta tras un timeout que resultó matemáticamente inalcanzable dentro del flujo (se descartó antes de llegar a revisión) y se reemplazó por la versión siempre visible, que el revisor aceptó como salida honesta para un proceso 100% determinístico.
+  4. **Vista previa de semana** en el slider de compromiso: widget que se sincroniza en vivo con el valor del slider (confirmado funcional en código, no decorativo).
+  5. Corrección de íconos ambiguos/colisionados en `restricciones` (rayo de "energía" duplicado, cuello sin distinguir de otro ícono).
+- Defectos menores aceptados sin bloquear el cierre (quedan para pulido futuro, ninguno baja del gate):
+  - Ícono de "Rodillas" (chip de restricciones) sigue sin leerse con total claridad como pierna doblada a 18px.
+  - Marca de agua dentro de `.razon` en `restricciones` es reconocible solo por un ojo entrenado (opacidad baja + recorte).
+  - Contraste `--bg-elevado` vs `--bg-base` casi indistinguible en la zona principal de `restricciones`.
+  - Barra de progreso del onboarding sin cifra de paso ("X de 16").
+
+## Perfeccionamiento de contenido del onboarding (misma sesión, 2026-11-25)
+El usuario compartió un análisis de otra IA sobre mejores prácticas de onboarding para apps de
+fitness/movilidad 45-70 años. Se contrastó punto por punto contra el onboarding ya construido y
+se aplicaron solo los puntos que eran una mejora real y trazable a FICHA-AVATAR.md (no se copiaron
+sugerencias genéricas sin fuente):
+- **Pregunta "objetivo" (pantalla 1)**: se reemplazó la opción "Sentirme con más energía" (vaga,
+  sin trazo a la ficha) por **"Moverme con más confianza, sin miedo a lastimarme"** — usa la frase
+  exigida por la ficha ("sin lastimarte") y nombra directamente el miedo #5 del avatar (temor a
+  lesionarse). Ícono actualizado.
+- **Pantalla nueva "tono de motivación"** (mismo tipo ya aprobado "pregunta-única" — no exige nueva
+  ronda de revisor, solo medición + checklist, que se hizo): "¿Qué tipo de empujón diario te ayuda
+  más?" con 3 opciones (calma / práctico / enérgico). Insertada después del slider de compromiso y
+  antes de "construyendo tu plan". Este dato queda guardado para usarse en Sesión 5 (app interna)
+  en el tono de las notificaciones/mensajes diarios — por ahora ya se refleja de vuelta al usuario
+  en el paso 5 de la pantalla de carga y en el mensaje de "reconocimiento del logro" (varía su
+  texto según la elección), para que la pregunta no se sienta "muerta".
+- **Pantalla "reconocimiento" (desculpabiliza, pantalla 4)**: ahora confirma dinámicamente qué
+  restricciones se van a cuidar (p.ej. "Listo: evitaremos cargar tus rodillas"), antes era texto
+  genérico fijo — honra la heurística "visibilidad del estado del sistema" con datos reales del
+  usuario.
+- **Decisión tomada y NO aplicada (con razón documentada)**: la sugerencia externa proponía agregar
+  "Caderas" a la pantalla de restricciones. Se descartó porque esa pantalla ya está en el límite
+  del gate de carga cognitiva (5 opciones, confirmado por el revisor en la ronda de cierre) —
+  agregar una 6ª opción la empeoraría sin un rediseño de layout que no se justifica solo por esto.
+- Total de pantallas del onboarding: 16 (antes 15). Total de preguntas reales: 8 (antes 7) — dentro
+  del rango 4-8 recomendado para apps B2C de personalización (02B).
+- Verificación: flujo completo recorrido de principio a fin con Playwright, 0 errores de consola,
+  sin overflow nuevo en ninguna pantalla, capturas canónicas re-generadas (incluye
+  `docs/revisiones/onboarding-tono-375.png`, nueva). Detalle completo en la nota al final de
+  `docs/revisiones/onboarding-plantillas-veredicto.md`.
+
+## Pulido del paywall con benchmark externo (misma sesión, 2026-11-25)
+El usuario compartió un segundo análisis de otra IA, esta vez sobre tendencias de paywall de apps
+de salud/fitness 45-65 con buena conversión. Se contrastó contra el paywall ya construido y se
+aplicó lo que mejoraba el copy/claridad sin inventar nada no respaldado por las fichas del proyecto:
+- **Badge de ahorro exacto**: el badge decía "2 MESES GRATIS" (cálculo impreciso) → se reemplazó por
+  un % de ahorro calculado en vivo desde los precios reales (`(1 - anual*12/mensual*12)`, hoy 52%),
+  movido del badge (que ahora solo dice "Más elegido") al texto de ahorro junto al precio anual.
+  **Decidido y NO aplicado (con razón)**: la sugerencia externa citaba "67% elige el plan anual" y
+  un ejemplo de descuento "20% adicional" en el modal de salida — ninguno de los dos tiene fuente
+  propia en FICHA-MERCADO.md, así que no se usaron (serían números inventados, prohibido por la
+  Regla de Oro 3).
+- **CTA orientado a beneficio**: "Ir a Hotmart y activar mi prueba" → "Empezar mi prueba gratis de
+  7 días" (nombra lo que el usuario gana, no el mecanismo de pago).
+- **Micro-copy de cobro fusionado** (en vez de agregar una línea nueva que causó overflow — ver
+  fix abajo): el texto bajo el botón ahora dice el monto y la fecha exacta del próximo cobro
+  ("$0 hoy · luego $69 el día 7 (al año) · pago seguro con Hotmart"), calculado según el plan
+  elegido.
+- **Modal de "segundo impacto" al salir** (antes redirigía de inmediato): ahora muestra una pantalla
+  honesta que repite, personalizado con las restricciones del usuario, que no arriesga nada (7 días
+  gratis, cancela cuando quieras, garantía de devolución) — **se descartó explícitamente** la
+  sugerencia externa de inventar un testimonio falso ("Carlos M., 56 años...") y un descuento nuevo
+  de "20% adicional": FICHA-AVATAR.md prohíbe testimonios inventados en Día-1 (sin usuarios reales
+  aún) y un descuento nuevo es una decisión de precio que no se improvisa sin respaldo de mercado.
+- Fix de regresión: agregar la micro-copy causó que la pantalla de precio se desbordara bajo el
+  botón fijo (`clientH:744` vs `scrollH:815`, 71px de corte) — se resolvió fusionando el texto en
+  un elemento ya existente + compactando paddings específicos de esa pantalla (sin tocar las demás).
+- **Craft visual, ronda del revisor independiente**: por ser cambio sustantivo en una de "las 4 del
+  dinero", se re-corrió el gate completo. Costó 5 rondas (cada corrección de un defecto de craft
+  tendía a revelar o introducir otro) hasta cerrar en **LISTA** — Usabilidad 36/40 · Craft 16/20 ·
+  Copy 19/20 (detalle completo, historial de las 5 rondas, en `docs/revisiones/paywall-veredicto.md`,
+  el revisor sobrescribe con la última). Resumen de lo corregido en el camino: un solo acento (azul)
+  en selección/badge del plan anual —el verde queda solo en el texto "ahorras 52%"—, el signo "$"
+  aislado en un span propio para alinear ópticamente, "Restaurar compra" bajado de peso visual
+  (mismo gris de texto secundario de la app) frente a "Ahora no", el hueco vacío entre el bloque de
+  "razón de compra" y el botón comprimido, un tinte de marca extendido al tercio superior de la
+  pantalla (antes plano), y el radio de borde del bloque "razón" unificado a 16px con el resto de
+  tarjetas de la vista (antes 14px, inconsistente con FICHA-ARTE.md).
+  ⚠️ Defectos menores aceptados sin bloquear el cierre (el gate ya pasa, quedan para pulido futuro):
+  los 3 degradés de fondo de esa pantalla se funden en una sola mancha en vez de leerse como zonas
+  distintas; el bloque "razón" perdió su hairline propio (ahora se ve igual a otros chips de la
+  app); y la vista sigue usando 8+ tamaños de fuente distintos sin consolidar a una escala de 4-5.
+
+## Email de "pago confirmado" (pedido explícito del usuario — solo copy, no infraestructura)
+El usuario pidió que se le confirme por correo al cliente cuando se recibe su pago. Hoy el proyecto
+no tiene nada de esto construido (ni webhook de Hotmart ni envío real de emails) — eso corresponde
+a la fase de "servicios externos" (Sesión 6), después de login y app interna. Lo que SÍ se hizo
+ahora: redactar el copy completo de este email (asunto + cuerpo, trazado al mismo lenguaje del
+avatar) en `docs/copy/emails.md`, como una 4ª pieza (`sendPaymentConfirmedEmail`) que no existía
+entre los 3 emails ya documentados en `docs/sistema/18-VENTA-HOTMART.md` (bienvenida, cancelación,
+pago fallido). Queda anotado como requisito comprometido para cuando se conecte Hotmart + Resend.
+
+## Los 3 pilares técnicos de la app interna (Sesión 5 — decisión del SO, DECIDE-INFORMA-AVANZA)
+Definidos antes de construir, según Regla de Oro 6. No se le preguntan al usuario (implementación interna).
+
+- **LOOP de retención** (gatillo→acción→recompensa→inversión): gatillo interno ("me duele/estoy
+  rígido" → abro la app) más gatillo externo (recordatorio a la hora que el propio usuario eligió en
+  el onboarding, nunca en tono de ausencia tipo "llevas 3 días sin entrenar" — prohibido por la regla
+  dura del usuario). Acción mínima: 1-2 toques → ver/hacer la rutina de hoy. Recompensa: un insight
+  variable sobre su cuerpo ("el martes tu rodilla responde mejor"), no solo puntos. Inversión real
+  (prueba de que mañana la app es distinta si hoy se borra el historial): lo que la persona marca hoy
+  sobre dolor/energía ajusta la progresión y filtra ejercicios de mañana — esto además es el mecanismo
+  que cumple la 2ª regla dura (nunca sugerir un ejercicio sin His restricciones confirmadas antes).
+- **Primera semana D1-D7**: D1 primera victoria (rutina ya adaptada a su foto) + fija su hora de
+  recordatorio. D2 primera vez que ve su racha. D3-D4 primer "freeze" de racha GANADO (no regalado) +
+  primer insight personalizado. D7 hito emocional + mejor momento para ofrecer el plan anual.
+- **Racha sin culpa**: 1 "freeze" disponible por día fallado. Si está en riesgo: estado gris/apagado,
+  cero rojo, cero cuenta regresiva de pánico. Si se rompe: "se pausó, no se borró" — se muestra primero
+  lo que sí queda (mejor racha, historial), luego una reparación por acción dentro de 48h, y "empezar
+  de nuevo" sin culpar. Prohibido: "perdiste tu racha", "nos abandonaste", o que la única salida sea pagar.
+- **Celebraciones reales** (nunca inventadas): solo hitos reales de racha (7/30/100/365 días, intensidad
+  de celebración creciente) y logro solo si desbloquea algo real.
+- **Ritual diario M0** (pantalla "Hoy", la más vista): 4 piezas fijas, nunca un dashboard de widgets —
+  (1) qué cambió desde ayer arriba, (2) 1 toque = la rutina de hoy, (3) racha visible pero NO
+  protagonista, (4) un insight del cuerpo en la voz propia de la app.
+- **Método de auth**: ya decidido y construido en Sesión 4 — enlace mágico por correo + Google
+  (`login.html`), sin contraseñas.
+- **Modelo de datos + RLS** (se define ahora, se conecta a Supabase recién en Sesión 6; hoy la UX usa
+  datos semilla locales): `profiles` (objetivo/nivel/tiempo/lugar/equipo/restricciones del onboarding),
+  `exercises` (biblioteca curada, catálogo global de solo lectura pública), `routines` (rutina por
+  fecha, estado pendiente/completado/reprogramado) + `routine_exercises` (N:M con alternativas),
+  `sessions` (historial de sesiones completadas, con energía/recuperación percibida 1-5),
+  `streaks` (racha actual/mejor racha — escritura solo vía función de servidor, nunca directa del
+  cliente), `milestones` (hitos reales alcanzados), `subscriptions` (estado del plan, lo actualiza
+  solo el webhook de Hotmart). RLS en todas: `(select auth.uid()) = user_id` con columna `user_id`
+  indexada; `exercises` es lectura abierta a cualquier usuario autenticado, sin escritura de cliente;
+  `streaks`/`subscriptions` solo permiten `select` al usuario, la escritura es siempre server-side.
+- **Arquitectura de IA**: ya decidida en Sesión 1 — motor de reglas sobre biblioteca curada, sin IA
+  generativa (reduce costo y riesgo de seguridad); la foto del entorno alimenta esas reglas, no
+  genera el ejercicio.
+
+## Sesión 5 — App interna (Puerta de Etapa, 2026-11-26)
+
+**Objetivo de la etapa:** construir la app interna (pantalla principal "Hoy" + "Semana" + "Progreso" + "Perfil") según los 3 pilares técnicos ya definidos (loop de retención, racha sin culpa, celebraciones reales).
+
+**Archivos:**
+- Pantalla construida: `docs/revisiones/app-interna.html` (4 vistas en un solo archivo: Hoy, Semana, Progreso, Perfil — SPA simple con SEED de datos realista, sin backend aún).
+- Veredictos del revisor (se sobrescriben con la última ronda corrida): `docs/revisiones/app-hoy-veredicto.md`, `app-semana-veredicto.md`, `app-progreso-veredicto.md`.
+- Capturas finales a 375px: `docs/revisiones/app-hoy-375.png`, `app-semana-375.png`, `app-progreso-375.png`, `app-perfil-375.png`.
+
+**Protagonista y acción primaria de cada pantalla:**
+- **Hoy** (la más vista, ritual diario M0): protagonista = la rutina de hoy en la tarjeta héroe; acción primaria = "Siguiente ejercicio" / marcar cada ejercicio hecho.
+- **Semana**: protagonista = el calendario de 7 días con su insight de constancia; acción primaria = abrir/expandir un día, o ir directo a "Tu rutina de hoy".
+- **Progreso**: protagonista = las 2 métricas clave (sesiones del mes, constancia) + el gráfico de barras; acción primaria = navegar entre periodos, ver hitos.
+- **Perfil**: pantalla secundaria (ajustes/cuenta) — **sin revisor**, solo medición + checklist, como indica el SO para pantallas secundarias. Todos sus botones (antes muertos) ahora dan feedback honesto vía toast ("se activa cuando conectemos...").
+
+**Evidencia de verificación — 9 rondas completas de revisor-visual (contexto limpio cada ronda) por cada una de las 3 pantallas principales:**
+- **Hoy**: última ronda verificada → NO LISTA, Usabilidad 31/40, Craft 15/20 (gate exige ≥36/40 y ≥16/20).
+- **Semana**: última ronda verificada → NO LISTA, Usabilidad 32/40, Craft 15/20.
+- **Progreso**: última ronda verificada → NO LISTA, Usabilidad 32/40, Craft 13/20.
+- Tras esa última ronda se aplicó un lote adicional de correcciones concretas (ver abajo) que todavía NO pasó por una ronda nueva del revisor — por honestidad, los puntajes de arriba son los últimos verificados, no una autoevaluación de lo recién corregido.
+
+**Qué se corrigió a lo largo de las 9 rondas (resumen, no exhaustivo):** datos de historial fabricados antes del registro del usuario (corregido con límite real de fecha), animación de conteo capturada a medias por un bug de temporización en las capturas, tarjeta que se tocaba dos veces para la misma acción (ahora un único botón de check de 44px), ítems de Perfil sin ninguna acción (ahora con aviso honesto), texto duplicado entre insignia y meta del día, jerarquía invertida en el número-héroe de la semana, barra de progreso de bajo contraste, avatar sin acción, falta de estados de error/reintentar en las 3 pantallas, un ícono decorativo que se escapaba de su tarjeta, una animación de celebración ligada a la posición en el DOM en vez de al dato real, y un botón nuevo ("Compartir tu racha") que aparentaba más función real de la que tiene — corregido con una etiqueta "Próximamente".
+
+**Riesgos o pendientes (honesto, no se oculta):**
+- Ninguna de las 3 pantallas llegó al veredicto LISTA tras 9 rondas. Los puntajes se estabilizaron en una banda (≈30-34/40 usabilidad, ≈13-15/20 craft) con cada ronda nueva encontrando defectos de menor severidad que los de rondas anteriores (los problemas grandes — datos falsos, botones muertos, navegación rota — ya se corrigieron; lo que sigue apareciendo es pulido fino: tamaños de fuente al límite, jerarquía tipográfica, densidad de la tarjeta héroe).
+- Decisión del agente: cerrar la etapa aquí en vez de seguir iterando rondas sin mejora proporcional al costo (el revisor-visual es la operación más cara del SO, ~80-140k tokens por ronda; van 9 rondas × 3 pantallas). Esto se documenta como pendiente real, no como "listo" — si el usuario quiere, se puede retomar con 1-2 rondas más enfocadas en los defectos puntuales de la última revisión (listados arriba y en los archivos `-veredicto.md`).
+- Perfil no tiene revisor (correcto per el SO, es pantalla secundaria) pero tampoco tiene medición/checklist formal documentada aún — queda pendiente si se quiere ese nivel de rigor antes de vender.
+- `renderProgreso()` depende de datos semilla estáticos — al conectar Supabase en Sesión 6 hay que verificar que los 3 estados de error ya preparados en el código (`estado-error` + botón "Reintentar" en Hoy/Semana/Progreso) respondan a fallas reales de red, no solo a la simulación de este checkpoint.
+
+**Veredicto del agente:** Sesión 5 completa funcionalmente y con calidad sustancialmente mejorada tras 9 rondas de iteración real, pero NO certificada como "lista" por el gate del SO — se cierra con honestidad en vez de declarar un veredicto que el revisor no dio.
+
+**Siguiente etapa propuesta:** Sesión 6 — servicios externos (conectar Supabase/auth real, GitHub, Vercel, Resend, dominio, Hotmart).
+
+### Ajustes post-cierre pedidos por el usuario (2026-11-27)
+
+Antes de retomar Sesión 6, el usuario pidió 4 ajustes sobre la app interna ya cerrada:
+
+1. **Menú inferior flotante** (`app-interna.html`): `.bottom-nav` pasó de `position:sticky` pegado al borde a una barra flotante (`position:fixed`, envuelta en `.bottom-nav-wrap`), pill blanca redondeada con sombra, margen en los 4 lados y espacio seguro (`env(safe-area-inset-bottom)`). Ajustado el padding inferior de `.vista` y la posición del toast para que nada quede tapado. Verificado sin solape con el contenido real de las 4 vistas (con scroll al fondo real de cada una). Usuario aprobó visualmente.
+2. **Animación de celebración al completar un ejercicio** (`app-interna.html`): construida desde cero (check verde dibujándose + anillo expandiéndose + partículas), inspirada en una referencia del usuario pero no la incrusta (el archivo de referencia pesaba ~947KB de SMIL, se usó solo como guía de estilo). Dispara únicamente al pasar de pendiente→hecho (no al desmarcar), respeta `prefers-reduced-motion`. Usuario aprobó visualmente.
+3. **IA real para imágenes/video explicativos de ejercicios — DESCARTADO por el usuario.** Se le explicó la tensión con la decisión de Sesión 1 (motor de reglas + biblioteca curada, sin IA generativa, por costo y por seguridad dado el público 40-70 con lesiones) y los dos caminos posibles (biblioteca revisada una vez vs. generación en vivo). El usuario, al recordarlo, pidió omitir este punto y mantener la arquitectura ya decidida. **No se tocó código ni arquitectura de IA.**
+4. **Video corto de demostración para la landing**: grabación real (no animación simulada) de 12.8s, muda, en loop: pantalla del Escáner de Espacio (detección de equipo) → rutina del día lista en Hoy → ejercicio marcado con la celebración → vista de Progreso. Guardado en `docs/revisiones/assets/novaflex-demo.mp4`. Pendiente: insertarlo en la sección "Novaflex por dentro" de `novaflex-landing.html` (hoy tiene mockups ilustrados) — el usuario aún no confirmó si lo quiere ahí ya.
+
 ## Qué falta
 - Banco de fotos / fotos propias para la app real (pendiente de decisión del usuario — no bloquea seguir).
-- Arrancar Sesión 3 del Plan Maestro: página de ventas.
+- El carrusel "Novaflex por dentro" (landing) usa mockups ilustrados honestamente etiquetados como vista previa — se reemplazan por capturas reales de la app interna ya construida. Ya existe un video corto real (`docs/revisiones/assets/novaflex-demo.mp4`, ver "Ajustes post-cierre" arriba) listo para insertarse ahí, falta decidir con el usuario si entra ahora o junto con las capturas.
+- Configurar en el panel de Hotmart la ventana de reembolso exactamente como la describe `reembolso.html` (7 días desde el primer cobro) — pendiente para la fase de servicios externos (Sesión 6).
+- Pulido menor opcional del onboarding (no bloqueante): ícono de "Rodillas", opacidad de la marca de agua en `restricciones`, contraste de superficie elevada, cifra de paso en la barra de progreso.
+- App interna (Sesión 5): las 3 pantallas (Hoy/Semana/Progreso) no llegaron al veredicto LISTA tras 9 rondas — ver detalle de riesgos arriba. Pendiente: usar el dato `tono` (calma/práctico/enérgico) del onboarding para personalizar la voz de las notificaciones y mensajes diarios — hoy solo se guarda.
+- En Sesión 6 (servicios externos): conectar el email de "pago confirmado" ya redactado en `docs/copy/emails.md` — decidir si reemplaza a `sendWelcomeEmail` o se envía aparte, y conectarlo al webhook real de Hotmart; conectar los 3 estados de error ya preparados en la app interna a fallas reales de red/Supabase.

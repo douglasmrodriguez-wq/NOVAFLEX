@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entra a tu plan — Novaflex</title>
+<meta name="description" content="Entra a Novaflex con tu correo para guardar y ver tu plan en cualquier dispositivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="assets/novaflex-icono.png">
+<style>
+:root{
+  --azul:#0a5ce8; --azul-profundo:#004ac3;
+  --verde:#19b24a; --texto-1:#16213a; --texto-2:#5b6478;
+  --bg-base:#ffffff; --bg-chip:#f2f6fd; --radius-btn:14px;
+  --sombra-azul:0 10px 30px -8px rgba(10,74,195,.35);
+}
+*{box-sizing:border-box;}
+body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--texto-1);background:var(--bg-base);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><circle cx='2' cy='2' r='1.1' fill='%230a5ce8' fill-opacity='0.05'/></svg>");
+  background-size:64px 64px;display:flex;align-items:center;justify-content:center;padding:24px;}
+.card{max-width:400px;width:100%;}
+.marca-mini{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;margin-bottom:28px;}
+.marca-mini img{width:28px;height:28px;}
+.marca-mini b{font-size:15px;font-weight:800;color:var(--azul);}
+h1{font-size:25px;font-weight:800;line-height:1.25;margin:0 0 8px;}
+p.micro{font-size:14.5px;color:var(--texto-2);margin:0 0 26px;max-width:36ch;}
+.vista-previa{display:flex;gap:8px;background:var(--bg-chip);border-radius:12px;padding:10px 12px;margin-bottom:22px;align-items:flex-start;}
+.vista-previa svg{color:var(--azul);flex-shrink:0;margin-top:1px;}
+.vista-previa span{font-size:12px;color:var(--texto-2);line-height:1.4;}
+label{font-size:13px;font-weight:600;color:var(--texto-2);display:block;margin-bottom:6px;}
+input[type=email]{width:100%;min-height:52px;border:1.5px solid #e3e8f5;border-radius:var(--radius-btn);padding:0 16px;font-size:15px;font-family:inherit;margin-bottom:14px;color:var(--texto-1);}
+input[type=email]:focus{outline:none;border-color:var(--azul);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;border-radius:var(--radius-btn);font-weight:700;font-family:inherit;transition:transform .15s ease;text-decoration:none;min-height:52px;width:100%;font-size:15px;}
+.btn:active{transform:scale(.97);}
+.btn-primario{background:linear-gradient(180deg,var(--azul),var(--azul-profundo));color:#fff;box-shadow:var(--sombra-azul);}
+.btn-primario[disabled]{opacity:.6;pointer-events:none;}
+.btn-outline{background:#fff;color:var(--texto-1);border:1.5px solid #e3e8f5;margin-top:10px;}
+.btn-outline:hover{background:var(--bg-chip);}
+.caption{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--texto-2);margin-top:16px;justify-content:center;}
+.estado{display:none;text-align:center;}
+.estado.activo{display:block;}
+.estado .ic-ok{width:56px;height:56px;border-radius:16px;background:rgba(25,178,74,.12);color:var(--verde);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
+#reenviar[disabled]{opacity:.5;}
+.volver{display:inline-block;margin-top:20px;font-size:13px;color:var(--texto-2);text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="card">
+  <a class="marca-mini" href="novaflex-landing.html">
+    <img src="assets/novaflex-icono.png" alt="">
+    <b>NOVAFLEX</b>
+  </a>
+
+  <div class="estado inicial" id="estadoInicial">
+    <h1>Entra a tu plan</h1>
+    <p class="micro">Para guardarlo y verlo en cualquier dispositivo.</p>
+    <div class="vista-previa">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+      <span>Vista previa: el envío real de correos se activa al conectar los servicios, en la próxima fase de construcción.</span>
+    </div>
+    <label for="correo">Tu correo</label>
+    <input type="email" id="correo" placeholder="tu@correo.com" autocomplete="email">
+    <button class="btn btn-primario" id="btnEnviar">Enviarme mi enlace de acceso</button>
+    <button class="btn btn-outline" id="btnGoogle">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.57-5.17 3.57-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.88-3c-1.08.72-2.46 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.11A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.89 12c0-.79.14-1.56.38-2.28V6.61H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.39l4-3.11z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.6 4.58 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.61l4 3.11C6.22 6.88 8.87 4.77 12 4.77z"/></svg>
+      Continuar con Google
+    </button>
+    <div class="caption">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      Sin contraseñas: te llegará un enlace de un solo uso
+    </div>
+  </div>
+
+  <div class="estado" id="estadoEnviando">
+    <h1>Enviando tu enlace…</h1>
+    <p class="micro">Un momento.</p>
+  </div>
+
+  <div class="estado" id="estadoEnviado">
+    <div class="ic-ok"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9 6 9-6M3 8v10h18V8M3 8l9-5 9 5"/></svg></div>
+    <h1 style="text-align:center">Revisa tu correo</h1>
+    <p class="micro" style="text-align:center;margin:0 auto 20px" id="correoEnviadoA">Te enviamos el enlace a tu@correo.com</p>
+    <button class="btn btn-outline" id="reenviar" disabled>Reenviar en 60s</button>
+  </div>
+
+  <div class="estado" id="estadoError">
+    <h1>No pudimos enviar el enlace</h1>
+    <p class="micro">Revisa el correo e intenta de nuevo.</p>
+    <button class="btn btn-primario" id="btnReintentar">Intentar de nuevo</button>
+  </div>
+
+  <a class="volver" href="novaflex-landing.html">← Volver a Novaflex</a>
+</div>
+<script>
+(function(){
+  "use strict";
+  var params = new URLSearchParams(location.search);
+  var estados = ['estadoInicial','estadoEnviando','estadoEnviado','estadoError'];
+  function mostrar(id){
+    estados.forEach(function(e){ document.getElementById(e).classList.remove('activo'); });
+    document.getElementById(id).classList.add('activo');
+  }
+  mostrar('estadoInicial');
+  if(params.get('origen')==='restaurar'){
+    document.querySelector('#estadoInicial h1').textContent = 'Recupera tu plan';
+    document.querySelector('#estadoInicial .micro').textContent = 'Entra con el correo que usaste para comprar Novaflex.';
+  }
+  var correo = document.getElementById('correo');
+  var btnEnviar = document.getElementById('btnEnviar');
+  function validoEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+  btnEnviar.addEventListener('click', function(){
+    var v = correo.value.trim();
+    if(!validoEmail(v)){
+      correo.style.borderColor = '#e4572e';
+      correo.focus();
+      return;
+    }
+    correo.style.borderColor = '';
+    mostrar('estadoEnviando');
+    setTimeout(function(){
+      // simulado: sin backend de correo real todavia (ver nota de vista previa)
+      document.getElementById('correoEnviadoA').textContent = 'Te enviamos el enlace a ' + v;
+      mostrar('estadoEnviado');
+      iniciarCooldown();
+    }, 900);
+  });
+  document.getElementById('btnGoogle').addEventListener('click', function(){
+    mostrar('estadoEnviando');
+    setTimeout(function(){ mostrar('estadoEnviado'); document.getElementById('correoEnviadoA').textContent='Continuando con tu cuenta de Google…'; iniciarCooldown(); }, 900);
+  });
+  document.getElementById('btnReintentar').addEventListener('click', function(){ mostrar('estadoInicial'); });
+
+  var cooldownTimer = null;
+  function iniciarCooldown(){
+    var reenviar = document.getElementById('reenviar');
+    var s = 60;
+    reenviar.disabled = true;
+    reenviar.textContent = 'Reenviar en ' + s + 's';
+    clearInterval(cooldownTimer);
+    cooldownTimer = setInterval(function(){
+      s--;
+      if(s<=0){ clearInterval(cooldownTimer); reenviar.disabled=false; reenviar.textContent='Reenviar enlace'; }
+      else { reenviar.textContent = 'Reenviar en ' + s + 's'; }
+    }, 1000);
+  }
+})();
+</script>
+</body>
+</html>

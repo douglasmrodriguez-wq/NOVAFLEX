@@ -1,0 +1,1227 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novaflex — Tu recorrido de inicio</title>
+<meta name="description" content="Responde unas preguntas rápidas, muéstranos tu espacio y recibe tu primera rutina de Novaflex.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="assets/novaflex-icono.png">
+<style>
+:root{
+  --azul:#0a5ce8; --azul-profundo:#004ac3;
+  --verde:#19b24a; --naranja:#ff7a1a; --morado:#6d41dc;
+  --texto-1:#16213a; --texto-2:#5b6478;
+  --bg-base:#ffffff; --bg-elevado:#f6f8fd; --bg-elevado-2:#eef2fb;
+  --bg-chip:#f2f6fd; --radius-card:20px; --radius-btn:14px;
+  --sombra-azul:0 10px 30px -8px rgba(10,74,195,.35);
+}
+*{box-sizing:border-box;}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2.5px solid var(--azul);outline-offset:2px;border-radius:8px;}
+html{height:100%;}
+body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--texto-1);background:var(--bg-base);line-height:1.45;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><circle cx='2' cy='2' r='1.1' fill='%230a5ce8' fill-opacity='0.05'/></svg>");
+  background-size:64px 64px;}
+img,svg{display:block;}
+button{font-family:inherit;}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative;background:var(--bg-base);box-shadow:0 0 60px -20px rgba(10,30,70,.15);}
+@media (min-width:860px){.app{min-height:844px;margin:28px auto;border-radius:32px;overflow:hidden;}}
+
+/* topbar: logo + atrás + progreso */
+.topbar{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;}
+.btn-atras{width:44px;height:44px;border-radius:50%;border:none;background:none;color:var(--texto-2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.btn-atras:hover{background:var(--bg-chip);}
+.btn-atras[disabled]{visibility:hidden;}
+.marca-mini{display:flex;align-items:center;gap:6px;text-decoration:none;color:inherit;flex-shrink:0;}
+.marca-mini img{width:22px;height:22px;}
+.marca-mini b{font-size:13px;font-weight:800;color:var(--azul);}
+.barra-track{flex:1;height:3px;border-radius:999px;background:rgba(10,92,232,.12);overflow:hidden;}
+.barra-fill{height:100%;border-radius:999px;background:var(--azul);width:6%;transition:width .3s ease-out;}
+@media (prefers-reduced-motion: reduce){.barra-fill{transition:none;}}
+
+/* pantallas */
+.pantallas{flex:1;position:relative;overflow:hidden;}
+.pantalla{position:absolute;inset:0;display:flex;flex-direction:column;padding:8px 20px 24px;overflow-y:auto;overflow-x:hidden;opacity:0;pointer-events:none;transform:translateX(24px);transition:opacity .3s cubic-bezier(.16,1,.3,1),transform .3s cubic-bezier(.16,1,.3,1);}
+/* dispositivo ownable: aurora de marca azul→verde (el mismo degradé del logo), ancla visual fija en la esquina inferior de cada pantalla */
+.pantalla::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 130% 62% at 18% 94%, rgba(10,92,232,.24), transparent 72%),
+    radial-gradient(ellipse 110% 58% at 102% 88%, rgba(25,178,74,.21), transparent 70%);}
+/* dispositivo ownable #2: marca de agua del símbolo de Novaflex — anclada arriba-derecha, fuera de la
+   zona de la aurora (que vive abajo) para que se lea como forma reconocible y no se diluya */
+.pantalla::after{content:'';position:absolute;z-index:-1;pointer-events:none;
+  top:86px;right:-18px;width:128px;height:128px;
+  background-image:url('assets/novaflex-icono.png');background-size:contain;background-repeat:no-repeat;background-position:center;
+  opacity:.16;transform:rotate(-8deg);}
+.pantalla.activa{opacity:1;pointer-events:auto;transform:translateX(0);position:absolute;}
+/* pantallas sin boton fijo (auto-avanzan o son de carga): centrar el contenido en el alto disponible
+   en vez de dejarlo pegado arriba con el resto del viewport en blanco */
+.pantalla:not(:has(.cta-fija)){justify-content:safe center;}
+.pantalla.saliendo-izq{transform:translateX(-24px);opacity:0;}
+@media (prefers-reduced-motion: reduce){.pantalla{transition:opacity .2s ease;transform:none !important;}}
+
+.kicker-mini{display:inline-flex;align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--azul);background:rgba(10,92,232,.08);border:1px solid rgba(10,92,232,.25);border-radius:999px;padding:5px 12px;margin:6px 0 14px;}
+.hero-ico{width:84px;height:84px;border-radius:22px;display:flex;align-items:center;justify-content:center;margin:4px 0 16px;color:var(--azul);position:relative;flex-shrink:0;
+  border:1.5px solid transparent;
+  background:linear-gradient(135deg,rgba(10,92,232,.1),rgba(25,178,74,.1)) padding-box,
+             linear-gradient(135deg,var(--azul),var(--verde)) border-box;
+  opacity:0;animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both;}
+@media (prefers-reduced-motion: reduce){.hero-ico{animation:none;opacity:1;}}
+h1.pregunta-t{font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-.01em;margin:4px 0 6px;text-wrap:balance;}
+.pregunta-t .accent{color:var(--azul);}
+.micro{font-size:14.5px;color:var(--texto-2);margin:0 0 22px;}
+.razon{display:flex;gap:10px;background:var(--bg-chip);border-radius:16px;padding:12px 14px;margin:0 0 20px;align-items:flex-start;box-shadow:inset 0 1px 3px rgba(10,30,70,.05);position:relative;overflow:hidden;flex-shrink:0;}
+/* La marca de agua universal (.pantalla::after) queda invisible quando un bloque .razon alto ocupa su franja (top:86px/right:-18px).
+   En vez de forzar una posición única, en estas pantallas se oculta la universal y se integra el símbolo dentro del propio .razon,
+   en el hueco real que deja la esquina superior derecha de ese bloque (ahí sí hay espacio libre, incluso sin margen vertical extra). */
+.pantalla[data-screen="3"]::after{display:none;}
+.pantalla[data-screen="3"] .razon::after{content:'';position:absolute;z-index:0;pointer-events:none;top:-12px;right:-16px;width:68px;height:68px;background-image:url('assets/novaflex-icono.png');background-size:contain;background-repeat:no-repeat;background-position:center;opacity:.16;transform:rotate(-8deg);}
+.pantalla[data-screen="3"] .razon>svg,.pantalla[data-screen="3"] .razon>p{position:relative;z-index:1;}
+.razon::before{content:'';position:absolute;top:0;left:14px;right:14px;height:1.5px;background:linear-gradient(90deg,var(--azul),var(--verde));opacity:.55;}
+.razon svg{flex-shrink:0;color:var(--azul);margin-top:1px;}
+.razon p{margin:0;font-size:13px;color:var(--texto-2);line-height:1.5;}
+
+/* chips de opcion */
+.chips{display:flex;flex-direction:column;gap:12px;}
+.chip-op{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:14px 16px;border-radius:var(--radius-btn);border:1px solid #e3e8f5;background:var(--bg-elevado);cursor:pointer;text-align:left;transition:border-color .15s ease,background .15s ease,transform .08s ease;position:relative;opacity:0;animation:entraStagger .35s cubic-bezier(.16,1,.3,1) both;}
+.chip-op:active{transform:scale(.98);}
+.chips .chip-op:nth-child(1){animation-delay:.04s;}
+.chips .chip-op:nth-child(2){animation-delay:.10s;}
+.chips .chip-op:nth-child(3){animation-delay:.16s;}
+.chips .chip-op:nth-child(4){animation-delay:.22s;}
+.chips .chip-op:nth-child(5){animation-delay:.28s;}
+@media (prefers-reduced-motion: reduce){.chip-op{animation:none;opacity:1;}}
+.chip-op:active{transform:scale(.98);}
+.chip-op .ic{width:36px;height:36px;border-radius:10px;background:var(--bg-chip);display:flex;align-items:center;justify-content:center;color:var(--azul);flex-shrink:0;position:relative;}
+.chip-op .ic::after{content:'';position:absolute;inset:-4px;border-radius:inherit;border:1.5px dashed rgba(10,92,232,.3);pointer-events:none;}
+.chip-op span.lbl{font-size:15.5px;font-weight:600;flex:1;}
+.chip-op .marca-check{width:22px;height:22px;border-radius:50%;border:1.5px solid #d7defa;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:border-color .15s ease,background .15s ease;}
+.chip-op.sel{border-color:var(--azul);background:rgba(10,92,232,.08);}
+.chip-op.sel .marca-check{background:var(--azul);border-color:var(--azul);}
+.chip-op.sel .marca-check svg{opacity:1;transform:scale(1);}
+.chip-op .marca-check svg{opacity:0;transform:scale(.4);transition:opacity .15s ease,transform .15s ease;color:#fff;}
+.chip-op.multi .marca-check{border-radius:7px;}
+
+
+.cta-fija{position:sticky;bottom:0;margin-top:auto;padding-top:16px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.6) 42%,#fff 78%);}
+.micro-ayuda{margin:0 0 8px;font-size:13.5px;color:var(--texto-2);text-align:center;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;border-radius:var(--radius-btn);font-weight:700;font-family:inherit;transition:transform .15s ease,box-shadow .15s ease;text-decoration:none;min-height:52px;width:100%;font-size:15.5px;}
+.btn:active{transform:scale(.97);}
+.btn-primario{background:linear-gradient(180deg,var(--azul),var(--azul-profundo));color:#fff;box-shadow:var(--sombra-azul);}
+.btn-primario[disabled]{opacity:.45;pointer-events:none;}
+.btn-outline{background:#fff;color:var(--azul);border:1.5px solid var(--azul);}
+.btn-texto{background:none;color:var(--texto-2);font-weight:600;font-size:13.5px;min-height:44px;}
+
+/* pantalla 1: bienvenida */
+.bienvenida{align-items:center;text-align:center;justify-content:center;flex:1;}
+.bienvenida .mark{width:72px;height:72px;margin:0 auto 20px;}
+.bienvenida h1{font-size:27px;font-weight:800;line-height:1.2;margin:0 0 10px;}
+.bienvenida p{font-size:15px;color:var(--texto-2);max-width:32ch;margin:0 auto 28px;}
+.bienvenida .reassure{display:flex;align-items:center;gap:8px;justify-content:center;font-size:12.5px;color:var(--texto-2);margin-top:16px;}
+.bienvenida .reassure svg{color:var(--verde);flex-shrink:0;}
+
+/* reconocimiento */
+.reco{align-items:center;text-align:center;flex:1;justify-content:center;}
+.reco .ilustra{width:72px;height:72px;border-radius:20px;background:var(--bg-chip);display:flex;align-items:center;justify-content:center;color:var(--azul);margin:0 auto 20px;position:relative;}
+.reco .ilustra::after{content:'';position:absolute;inset:-6px;border-radius:inherit;border:1.5px dashed rgba(10,92,232,.3);}
+.reco h2{font-size:22px;font-weight:800;line-height:1.25;margin:0 0 12px;max-width:26ch;}
+.reco p{font-size:15px;color:var(--texto-2);line-height:1.55;max-width:32ch;margin:0 auto;}
+.reco p b{color:var(--texto-1);font-weight:700;}
+.confirma-ajuste{display:inline-flex;align-items:center;gap:8px;margin:16px auto 0;padding:9px 14px;border-radius:999px;background:var(--bg-chip);font-size:13px;font-weight:600;color:var(--azul);max-width:none;}
+
+/* slider meta */
+.contenido-centrado{flex:1 1 auto;display:flex;flex-direction:column;justify-content:safe center;min-height:0;}
+.cta-fija.no-auto{margin-top:0;}
+.slider-wrap{display:flex;align-items:center;justify-content:center;gap:22px;text-align:center;margin:12px 0 8px;opacity:0;animation:entraStagger .4s cubic-bezier(.16,1,.3,1) .08s both;}
+@media (prefers-reduced-motion: reduce){.slider-wrap{animation:none;opacity:1;}}
+.slider-val{font-size:46px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;}
+.slider-lbl{font-size:13.5px;color:var(--texto-2);font-weight:600;margin-top:2px;}
+.btn-step{width:44px;height:44px;border-radius:50%;border:1.5px solid #d7defa;background:var(--bg-elevado);color:var(--azul);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:transform .08s ease,background .15s ease;}
+.btn-step:active{transform:scale(.92);background:var(--bg-chip);}
+.slider-ticks{display:flex;justify-content:space-between;padding:0 13px;margin-top:-18px;}
+.slider-ticks span{width:3px;height:3px;border-radius:50%;background:#c7d2ec;}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;margin:22px 0 6px;height:28px;background:transparent;}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(90deg,var(--azul) var(--_fill,50%),#e3e8f5 0);}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:5px solid var(--azul);box-shadow:0 4px 10px -2px rgba(10,74,195,.45);margin-top:-10px;cursor:pointer;}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e3e8f5;}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--azul);}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:5px solid var(--azul);box-shadow:0 4px 10px -2px rgba(10,74,195,.45);cursor:pointer;}
+.slider-minmax{display:flex;justify-content:space-between;font-size:12px;color:var(--texto-2);font-weight:600;margin-top:-6px;padding:0 2px;}
+.feedback-box{opacity:0;animation:entraStagger .4s cubic-bezier(.16,1,.3,1) .18s both;}
+@media (prefers-reduced-motion: reduce){.feedback-box{animation:none;opacity:1;}}
+.feedback-box{display:flex;align-items:center;gap:8px;background:var(--bg-chip);border-radius:14px;padding:12px 14px;margin-top:20px;font-size:13.5px;font-weight:600;color:var(--azul-profundo);}
+.feedback-box svg{flex-shrink:0;}
+
+/* escaner */
+.escaner-wrap{flex:1;display:flex;flex-direction:column;}
+.visor-camara{position:relative;flex:1;min-height:220px;border-radius:20px;border:2px dashed rgba(10,92,232,.35);background:linear-gradient(160deg,#eef2fb,#f6f8fd);display:flex;align-items:center;justify-content:center;margin:4px 0 18px;overflow:hidden;transition:border-color .25s ease,background .25s ease;}
+.visor-camara.capturado{border:2px solid var(--verde);background:linear-gradient(160deg,#e3f8e2,#f1fbf0);}
+.visor-camara .ic-capturado{display:none;color:var(--verde);}
+.visor-camara.capturado .ic-capturado{display:flex;animation:popIn .35s ease both;}
+.visor-camara.capturado .centro-ic{display:none;}
+@media (prefers-reduced-motion: reduce){.visor-camara.capturado .ic-capturado{animation:none;}}
+.visor-camara .esquina{position:absolute;width:20px;height:20px;border:3px solid var(--verde);}
+.visor-camara .esquina.tl{top:12px;left:12px;border-right:none;border-bottom:none;border-radius:6px 0 0 0;}
+.visor-camara .esquina.tr{top:12px;right:12px;border-left:none;border-bottom:none;border-radius:0 6px 0 0;}
+.visor-camara .esquina.bl{bottom:12px;left:12px;border-right:none;border-top:none;border-radius:0 0 0 6px;}
+.visor-camara .esquina.br{bottom:12px;right:12px;border-left:none;border-top:none;border-radius:0 0 6px 0;}
+.visor-camara .centro-ic{color:var(--azul);opacity:.5;}
+.visor-camara.escaneando .centro-ic{opacity:1;animation:pulso 1s ease-in-out infinite;}
+@keyframes pulso{0%,100%{transform:scale(1);opacity:.6;}50%{transform:scale(1.08);opacity:1;}}
+.linea-scan{position:absolute;left:14px;right:14px;height:2px;background:linear-gradient(90deg,transparent,var(--verde),transparent);top:14px;animation:barrido 1.4s ease-in-out infinite;}
+@keyframes barrido{0%{top:14px;}50%{top:calc(100% - 16px);}100%{top:14px;}}
+@media (prefers-reduced-motion: reduce){.visor-camara.escaneando .centro-ic{animation:none;}.linea-scan{animation:none;top:50%;}}
+.deteccion{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;min-height:34px;}
+.deteccion .pill{display:none;align-items:center;gap:6px;background:rgba(25,178,74,.1);color:#126b2c;border:1px solid rgba(25,178,74,.3);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;opacity:0;animation:popIn .3s ease both;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease,opacity .15s ease;}
+.deteccion .pill.mostrado{display:inline-flex;}
+.deteccion .pill.quitado{background:var(--bg-chip);color:var(--texto-2);border-color:#e3e8f5;text-decoration:line-through;opacity:.55;}
+.deteccion-ayuda{font-size:11.5px;color:var(--texto-2);margin:8px 0 0;text-align:center;}
+.semana-preview{margin-top:22px;padding:16px 14px;border-radius:14px;background:var(--bg-chip);box-shadow:inset 0 1px 3px rgba(10,30,70,.05);}
+.semana-preview-tit{display:block;font-size:12.5px;font-weight:700;color:var(--texto-2);text-transform:uppercase;letter-spacing:.02em;margin-bottom:12px;text-align:center;}
+.semana-dots{display:flex;justify-content:space-between;gap:6px;}
+.semana-dot{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.semana-dot .bola{width:30px;height:30px;border-radius:50%;background:#fff;border:1.5px solid #e3e8f5;display:flex;align-items:center;justify-content:center;transition:background .2s ease,border-color .2s ease,transform .15s ease;}
+.semana-dot.on .bola{background:linear-gradient(135deg,var(--azul),var(--verde));border-color:transparent;transform:scale(1.06);}
+.semana-dot .bola svg{opacity:0;transform:scale(.4);transition:opacity .15s ease,transform .15s ease;color:#fff;}
+.semana-dot.on .bola svg{opacity:1;transform:scale(1);}
+.semana-dot span{font-size:10.5px;font-weight:700;color:var(--texto-2);text-transform:uppercase;}
+.semana-dot.on span{color:var(--azul);}
+.dato-loading{display:flex;align-items:flex-start;gap:9px;background:var(--bg-chip);border-radius:14px;padding:12px 14px;margin-top:22px;max-width:280px;color:var(--texto-2);box-shadow:inset 0 1px 3px rgba(10,30,70,.05);}
+.dato-loading svg{flex-shrink:0;margin-top:1px;color:var(--azul);}
+.dato-loading span{font-size:13.5px;line-height:1.4;text-align:left;}
+.aviso-tardanza{font-size:13px;color:var(--texto-2);margin:16px auto 0;text-align:center;max-width:260px;}
+.error-banner{display:none;align-items:flex-start;gap:10px;background:rgba(224,68,43,.08);border:1px solid rgba(224,68,43,.25);border-radius:14px;padding:12px 14px;margin:0 0 14px;color:#8a2416;opacity:0;animation:popIn .25s ease both;}
+.error-banner.activo{display:flex;}
+.error-banner svg{flex-shrink:0;color:#c8402a;margin-top:1px;}
+.error-banner p{margin:0;font-size:13px;line-height:1.4;}
+.error-banner b{display:block;margin-bottom:2px;}
+@media (prefers-reduced-motion: reduce){.error-banner{animation:none;opacity:1;}}
+@keyframes popIn{from{opacity:0;transform:scale(.6);}to{opacity:1;transform:scale(1);}}
+@media (prefers-reduced-motion: reduce){.deteccion .pill{animation:none;opacity:1;}}
+
+/* loading */
+.loading-pant{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.anillo-box{position:relative;width:148px;height:148px;margin-bottom:24px;}
+.anillo-box::before{content:'';position:absolute;inset:-14px;border-radius:50%;border:1.5px dashed rgba(10,92,232,.22);animation:pulso 2.4s ease-in-out infinite;}
+@media (prefers-reduced-motion: reduce){.anillo-box::before{animation:none;}}
+.anillo-box svg{transform:rotate(-90deg);width:148px;height:148px;}
+.anillo-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;}
+.loading-pant h2{font-size:21px;font-weight:700;margin:0 0 22px;}
+.lista-construccion{display:flex;flex-direction:column;gap:14px;text-align:left;width:100%;max-width:300px;}
+.litem{display:flex;align-items:center;gap:12px;opacity:.35;transition:opacity .3s ease;}
+.litem.activa,.litem.hecha{opacity:1;}
+.litem .marca{width:22px;height:22px;border-radius:50%;border:1.5px solid #d7defa;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.litem .marca svg{opacity:0;transition:opacity .15s ease;}
+.litem.hecha .marca{background:var(--verde);border-color:var(--verde);}
+.litem.hecha .marca svg{opacity:1;color:#fff;}
+.litem.activa .marca{border-color:var(--azul);position:relative;}
+.litem.activa .marca::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--azul);animation:parpadeo 1s ease-in-out infinite;}
+@keyframes parpadeo{0%,100%{opacity:.4;}50%{opacity:1;}}
+.litem span{font-size:14px;font-weight:600;}
+
+/* sesion / rutina */
+.rutina-cab{display:flex;align-items:center;gap:10px;background:var(--bg-chip);border-radius:16px;padding:14px;margin-bottom:18px;}
+.rutina-cab .ic{width:44px;height:44px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--azul);flex-shrink:0;}
+.rutina-cab b{font-size:14.5px;display:block;}
+.rutina-cab span{font-size:12.5px;color:var(--texto-2);}
+.ejercicios{display:flex;flex-direction:column;gap:10px;margin-bottom:8px;}
+.ejercicio{display:flex;align-items:center;gap:12px;border:1px solid #eef1f8;border-radius:14px;padding:12px 14px;background:#fff;cursor:pointer;transition:border-color .15s ease,background .15s ease,transform .08s ease;opacity:0;animation:entraStagger .35s cubic-bezier(.16,1,.3,1) both;}
+.ejercicio:active{transform:scale(.98);}
+.ejercicio:nth-child(1){animation-delay:.04s;}
+.ejercicio:nth-child(2){animation-delay:.11s;}
+.ejercicio:nth-child(3){animation-delay:.18s;}
+.ejercicio:nth-child(4){animation-delay:.25s;}
+.ejercicio:nth-child(5){animation-delay:.32s;}
+@media (prefers-reduced-motion: reduce){.ejercicio{animation:none;opacity:1;}}
+.ejercicio.hecho{border-color:rgba(25,178,74,.4);background:rgba(25,178,74,.05);}
+.ejercicio.omitido{border-color:#e3e8f5;background:var(--bg-elevado);}
+.ejercicio .check-ej{width:22px;height:22px;border-radius:50%;border:1.5px solid #d7defa;flex-shrink:0;display:flex;align-items:center;justify-content:center;position:relative;}
+.ejercicio .check-ej svg{opacity:0;transition:opacity .15s ease;width:12px;height:12px;position:absolute;}
+.ejercicio.hecho .check-ej{background:var(--verde);border-color:var(--verde);}
+.ejercicio.hecho .check-ej .ic-check{opacity:1;color:#fff;}
+.ejercicio.omitido .check-ej{background:var(--texto-2);border-color:#2e3545;border-style:dashed;}
+.ejercicio.omitido .check-ej .ic-omit{opacity:1;color:#fff;}
+.ejercicio .info{flex:1;min-width:0;}
+.ejercicio .info b{font-size:14.5px;display:block;}
+.ejercicio.hecho .info b{text-decoration:line-through;color:var(--texto-2);}
+.ejercicio.omitido .info b{color:var(--texto-2);}
+.ejercicio .info span{font-size:12.5px;color:var(--texto-2);}
+.ejercicio .omitir-link{font-size:11.5px;font-weight:600;color:var(--texto-2);background:none;border:none;cursor:pointer;padding:6px 4px;flex-shrink:0;text-decoration:underline;}
+.ejercicio.hecho .omitir-link,.ejercicio.omitido .omitir-link{display:none;}
+
+/* reconocimiento de logro */
+.logro-ring{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,rgba(25,178,74,.16),rgba(25,178,74,0) 70%);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;}
+.logro-ring .cx{width:72px;height:72px;border-radius:50%;background:var(--verde);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 10px 24px -8px rgba(25,178,74,.5);}
+
+/* paywall */
+.pw-stack{background:var(--bg-chip);border-radius:16px;padding:16px;margin:16px 0;}
+.pw-stack h4{font-size:13px;color:var(--texto-2);margin:0 0 10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
+.pw-item{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13.5px;font-weight:600;}
+.pw-item svg{color:var(--verde);flex-shrink:0;}
+.beneficios{display:flex;flex-direction:column;gap:12px;margin:18px 0;}
+.beneficio{display:flex;align-items:center;gap:12px;opacity:0;animation:entraStagger .4s cubic-bezier(.16,1,.3,1) both;}
+.beneficio:nth-child(1){animation-delay:.05s;}
+.beneficio:nth-child(2){animation-delay:.15s;}
+.beneficio:nth-child(3){animation-delay:.25s;}
+@keyframes entraStagger{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+@media (prefers-reduced-motion: reduce){.beneficio{animation:none;opacity:1;}}
+.beneficio .ic{width:38px;height:38px;border-radius:11px;background:rgba(25,178,74,.12);color:var(--verde);display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;}
+.beneficio .ic::after{content:'';position:absolute;inset:-4px;border-radius:inherit;border:1.5px dashed rgba(25,178,74,.3);}
+.beneficio p{margin:0;font-size:14px;font-weight:600;}
+
+.timeline{display:flex;flex-direction:column;gap:0;margin:20px 0;position:relative;}
+.tnodo{display:flex;gap:14px;position:relative;padding-bottom:28px;opacity:0;animation:entraStagger .4s cubic-bezier(.16,1,.3,1) both;}
+.tnodo:nth-child(1){animation-delay:.05s;}
+.tnodo:nth-child(2){animation-delay:.18s;}
+.tnodo:nth-child(3){animation-delay:.31s;}
+@media (prefers-reduced-motion: reduce){.tnodo{animation:none;opacity:1;}}
+.tnodo:last-child{padding-bottom:0;}
+.tnodo .pt{width:14px;height:14px;border-radius:50%;background:var(--azul);flex-shrink:0;margin-top:3px;position:relative;z-index:1;}
+.tnodo .pt::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1.5px dashed rgba(10,92,232,.3);}
+.tnodo.pendiente .pt{background:#fff;border:2px solid #d7defa;}
+.tnodo.pendiente .pt::after{border-color:rgba(10,30,70,.14);}
+.tnodo:not(:last-child)::before{content:'';position:absolute;left:6px;top:18px;bottom:-4px;width:2px;background:var(--azul);}
+.tnodo.pendiente:not(:last-child)::before{background:#e3e8f5;}
+.tnodo b{font-size:14.5px;display:block;}
+.tnodo span{font-size:12.5px;color:var(--texto-2);}
+.opt-row{display:flex;align-items:center;gap:10px;padding:10px 2px;margin:8px 0 26px;border-top:1px solid #eef1f8;border-bottom:1px solid #eef1f8;cursor:pointer;}
+.opt-row input{width:20px;height:20px;accent-color:var(--azul);flex-shrink:0;}
+.opt-row span{font-size:14.5px;color:var(--texto-2);}
+
+.planes-mini{display:flex;flex-direction:column;gap:12px;margin:18px 0 0;padding-top:14px;position:relative;}
+.planes-mini::before{content:'';position:absolute;top:0;left:2px;right:2px;height:1.5px;background:linear-gradient(90deg,var(--azul),var(--verde));opacity:.55;}
+.plan-mini{border:1.5px solid #e3e8f5;border-radius:16px;padding:16px;position:relative;cursor:pointer;background:#fff;opacity:0;animation:entraStagger .4s cubic-bezier(.16,1,.3,1) both;}
+.plan-mini:nth-child(1){animation-delay:.05s;}
+.plan-mini:nth-child(2){animation-delay:.14s;}
+@media (prefers-reduced-motion: reduce){.plan-mini{animation:none;opacity:1;}}
+.plan-mini.sel{border:1.5px solid var(--azul);border-radius:16px;background:#f3f7fe;}
+.plan-mini.sel .precio{animation:popIn .3s cubic-bezier(.34,1.56,.64,1) both;}
+@media (prefers-reduced-motion: reduce){.plan-mini.sel .precio{animation:none;}}
+.pw-rutina-preview{margin:2px 0 18px;padding:14px 16px;border-radius:14px;background:var(--bg-chip);box-shadow:inset 0 1px 3px rgba(10,30,70,.05);position:relative;overflow:hidden;flex-shrink:0;}
+.pw-rutina-preview::before{content:'';position:absolute;top:0;left:14px;right:14px;height:1.5px;background:linear-gradient(90deg,var(--azul),var(--verde));opacity:.55;}
+.pw-rutina-preview:empty{display:none;}
+.pw-rutina-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--texto-2);margin:0 0 10px;}
+.pw-rutina-row{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;padding:7px 0;border-bottom:1px solid rgba(10,30,70,.07);}
+.pw-rutina-row:last-child{border-bottom:none;}
+.pw-rutina-dot{width:7px;height:7px;border-radius:50%;background:var(--azul);flex-shrink:0;}
+.plan-mini .badge-pop{position:absolute;top:-11px;left:16px;background:var(--azul);color:#fff;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:999px;}
+.plan-mini-row{display:flex;justify-content:space-between;align-items:flex-start;}
+.plan-mini h4{font-size:13.5px;color:var(--texto-2);font-weight:700;margin:0 0 4px;}
+.plan-mini .precio{font-size:24px;font-weight:800;margin:0;display:inline-flex;align-items:baseline;gap:1px;}
+.plan-mini .precio .moneda{font-size:14px;font-weight:700;align-self:flex-start;position:relative;top:1px;}
+.plan-mini .precio span{font-size:12.5px;font-weight:600;color:var(--texto-2);}
+.plan-mini .anual-total{font-size:12px;color:var(--texto-2);margin-top:2px;}
+.plan-mini .anual-total b{color:var(--verde);font-weight:700;}
+.plan-mini .radio{width:22px;height:22px;border-radius:50%;border:1.5px solid #d7defa;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:2px;transition:border-color .15s ease,background .15s ease;}
+.plan-mini.sel .radio{background:var(--azul);border-color:var(--azul);}
+.plan-mini .radio svg{opacity:0;transform:scale(.4);transition:opacity .15s ease,transform .15s ease;}
+.plan-mini.sel .radio svg{opacity:1;transform:scale(1);}
+
+.trust-row{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--texto-2);margin-top:14px;text-align:center;}
+.trust-row svg{flex-shrink:0;}
+.garantia-chip{display:flex;align-items:center;gap:9px;background:rgba(25,178,74,.08);border:1px solid rgba(25,178,74,.22);border-radius:16px;padding:9px 12px;margin-top:10px;font-size:12px;color:#146123;}
+.garantia-chip svg{flex-shrink:0;color:var(--verde);}
+.garantia-chip b{color:#0e4a1a;}
+.salida-row{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:10px;}
+.salida-row button{background:none;border:none;color:var(--texto-2);font-size:14px;font-weight:600;cursor:pointer;min-height:44px;}
+.salida-row #btnRestaurar{font-size:12px;font-weight:500;color:var(--texto-2);}
+/* precio (14): contenido más denso que el resto — compacta espaciados para que no choque con el CTA fijo */
+.pantalla[data-screen="15"] .micro{margin-bottom:10px;}
+.pantalla[data-screen="15"] .planes-mini{margin-top:8px;padding-top:8px;gap:8px;}
+.pantalla[data-screen="15"] .razon{margin-bottom:8px;padding:9px 12px;}
+.pantalla[data-screen="15"] .razon::before{display:none;}
+.pantalla[data-screen="15"] .cta-fija{padding-top:8px;margin-top:14px;}
+.pantalla[data-screen="15"]::before{background:
+    radial-gradient(ellipse 130% 62% at 18% 94%, rgba(10,92,232,.24), transparent 72%),
+    radial-gradient(ellipse 110% 58% at 102% 88%, rgba(25,178,74,.21), transparent 70%),
+    radial-gradient(ellipse 140% 55% at 50% 0%, rgba(10,92,232,.20), transparent 68%);}
+.pantalla[data-screen="15"] .trust-row{margin-top:6px;}
+.pantalla[data-screen="15"] .garantia-chip{margin-top:6px;padding:7px 12px;}
+.pantalla[data-screen="15"] .salida-row{margin-top:2px;}
+.pantalla[data-screen="15"] .plan-mini{padding:12px 16px;}
+.pantalla[data-screen="15"] h1.pregunta-t{margin-bottom:6px;}
+
+.precio-total{text-align:center;margin:4px 0 2px;}
+.precio-total b{font-size:15px;}
+
+/* modal honesto (checkout) */
+.overlay{position:fixed;inset:0;background:rgba(10,20,40,.45);display:flex;align-items:flex-end;justify-content:center;z-index:100;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s linear .22s;}
+.overlay.abierto{opacity:1;visibility:visible;transition:opacity .22s ease,visibility 0s linear 0s;}
+@media (min-width:860px){.overlay{align-items:center;}}
+.modal{background:#fff;border-radius:22px 22px 0 0;padding:26px 22px 22px;max-width:480px;width:100%;transform:translateY(24px);transition:transform .28s cubic-bezier(.16,1,.3,1);}
+.overlay.abierto .modal{transform:translateY(0);}
+@media (min-width:860px){.modal{border-radius:22px;transform:translateY(12px) scale(.98);}.overlay.abierto .modal{transform:translateY(0) scale(1);}}
+@media (prefers-reduced-motion:reduce){.overlay,.modal{transition:none;}}
+.modal .ic{width:48px;height:48px;border-radius:14px;background:var(--bg-chip);color:var(--azul);display:flex;align-items:center;justify-content:center;margin-bottom:14px;}
+.modal h3{font-size:18px;margin:0 0 8px;}
+.modal p{font-size:14px;color:var(--texto-2);margin:0 0 20px;line-height:1.5;}
+
+/* login reuse styles via assets/funnel-common? kept inline per screen file */
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <button class="btn-atras" id="btnAtras" aria-label="Atrás" disabled>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <a class="marca-mini" href="novaflex-landing.html">
+      <img src="assets/novaflex-icono.png" alt="" width="22" height="22">
+      <b>NOVAFLEX</b>
+    </a>
+    <div class="barra-track"><div class="barra-fill" id="barraFill"></div></div>
+  </div>
+
+  <div class="pantallas" id="pantallas">
+
+    <!-- 0: bienvenida -->
+    <section class="pantalla bienvenida activa" data-screen="0">
+      <img class="mark" src="assets/novaflex-icono.png" alt="">
+      <h1>Tu siguiente etapa empieza con movimiento.</h1>
+      <p>Novaflex adapta tu entrenamiento <b>a ti y a tu espacio</b> — no al revés.</p>
+      <button class="btn btn-primario" style="max-width:280px" data-next>Empezar</button>
+      <div class="reassure">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        Toma 2 minutos · sin tarjeta, sin cuenta todavía
+      </div>
+    </section>
+
+    <!-- 1: objetivo -->
+    <section class="pantalla" data-screen="1">
+      <div class="hero-ico"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></div>
+      <span class="kicker-mini">Lo esencial</span>
+      <h1 class="pregunta-t">¿Qué te gustaría <span class="accent">mejorar</span> primero?</h1>
+      <p class="micro">Esto define el enfoque de tu plan.</p>
+      <div class="chips" data-grupo="objetivo" data-modo="unico">
+        <button class="chip-op" aria-pressed="false" data-valor="moverme sin dolor"><span class="ic">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6M12 16v6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M2 12h6M16 12h6M4.9 19.1l4.2-4.2M14.9 9.1l4.2-4.2"/></svg>
+        </span><span class="lbl">Moverme sin dolor</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+        <button class="chip-op" aria-pressed="false" data-valor="recuperar flexibilidad"><span class="ic">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20c0-5 2-7 2-11a3 3 0 1 1 6 0c0 4 2 6 2 11"/></svg>
+        </span><span class="lbl">Recuperar flexibilidad</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+        <button class="chip-op" aria-pressed="false" data-valor="ganar fuerza para el día a día"><span class="ic">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9.5" width="3" height="5" rx="1"/><rect x="19" y="9.5" width="3" height="5" rx="1"/><rect x="5.5" y="7.5" width="3" height="9" rx="1"/><rect x="15.5" y="7.5" width="3" height="9" rx="1"/><path d="M8.5 12h7"/></svg>
+        </span><span class="lbl">Ganar fuerza para el día a día</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+        <button class="chip-op" aria-pressed="false" data-valor="moverme con confianza"><span class="ic">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 0 1 4 4v1a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4z"/><path d="M5 20c.6-3.6 3.4-6 7-6s6.4 2.4 7 6"/><path d="M9.5 20l1-3M14.5 20l-1-3"/></svg>
+        </span><span class="lbl">Moverme con más confianza, sin miedo a lastimarme</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+      </div>
+    </section>
+
+    <!-- 2: nivel -->
+    <section class="pantalla" data-screen="2">
+      <div class="hero-ico"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2.5-7 4 14 2.5-7H21"/></svg></div>
+      <span class="kicker-mini">Lo esencial</span>
+      <h1 class="pregunta-t">¿Cómo describirías tu <span class="accent">nivel</span> de actividad hoy?</h1>
+      <p class="micro">Así tu rutina empieza en el punto justo — ni de más, ni de menos.</p>
+      <div class="chips" data-grupo="nivel" data-modo="unico">
+        <button class="chip-op" aria-pressed="false" data-valor="bajo"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="14" width="4.5" height="7" rx="1"/><rect x="9.75" y="9" width="4.5" height="12" rx="1" opacity=".22"/><rect x="16.5" y="3" width="4.5" height="18" rx="1" opacity=".22"/></svg></span><span class="lbl">Casi no me muevo</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+        <button class="chip-op" aria-pressed="false" data-valor="medio"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="14" width="4.5" height="7" rx="1"/><rect x="9.75" y="9" width="4.5" height="12" rx="1"/><rect x="16.5" y="3" width="4.5" height="18" rx="1" opacity=".22"/></svg></span><span class="lbl">Me muevo algo, con cuidado</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+        <button class="chip-op" aria-pressed="false" data-valor="alto"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="14" width="4.5" height="7" rx="1"/><rect x="9.75" y="9" width="4.5" height="12" rx="1"/><rect x="16.5" y="3" width="4.5" height="18" rx="1"/></svg></span><span class="lbl">Soy bastante activa, busco más reto</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+      </div>
+    </section>
+
+    <!-- 3: restricciones (multi) -->
+    <section class="pantalla" data-screen="3">
+      <span class="kicker-mini">Lo esencial</span>
+      <h1 class="pregunta-t">¿Hay algo que tu <span class="accent">cuerpo</span> te pide cuidar?</h1>
+      <div class="razon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        <p>Te preguntamos esto <b>antes</b> de darte cualquier ejercicio, para no sugerirte algo que tu cuerpo no debería hacer. Elige todas las que apliquen.</p>
+      </div>
+      <div class="chips" data-grupo="restricciones" data-modo="multi">
+        <button class="chip-op multi" aria-pressed="false" data-valor="rodillas"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v7l7 4v7"/><circle cx="8" cy="10" r="3.1" fill="currentColor" stroke="none"/></svg></span><span class="lbl">Rodillas</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+        <button class="chip-op multi" aria-pressed="false" data-valor="espalda"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c-3 2-3 6 0 9s3 7 0 9"/></svg></span><span class="lbl">Espalda</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+        <button class="chip-op multi" aria-pressed="false" data-valor="hombros"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="2.6"/><path d="M12 8.6v2.4"/><path d="M5 18c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/><circle cx="6.3" cy="14.3" r="1.3" fill="currentColor" stroke="none"/><circle cx="17.7" cy="14.3" r="1.3" fill="currentColor" stroke="none"/></svg></span><span class="lbl">Hombros o cuello</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+        <button class="chip-op multi" aria-pressed="false" data-valor="cirugia"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a5 5 0 0 1 5 5v2a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5zM8 21l4-4 4 4"/></svg></span><span class="lbl">Una cirugía reciente</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+        <button class="chip-op multi" aria-pressed="false" data-valor="nada"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="lbl">Nada en particular</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+      </div>
+      <div class="cta-fija">
+        <p class="micro-ayuda" id="ayudaRestricciones">Elige al menos una opción para continuar (o "Nada en particular")</p>
+        <button class="btn btn-primario" id="btnContRestricciones" disabled data-next>Continuar</button>
+      </div>
+    </section>
+
+    <!-- 4: reconocimiento (desculpabiliza) -->
+    <section class="pantalla reco" data-screen="4">
+      <div class="ilustra"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+      <h2>Las apps que ya probaste no fallaron por ti</h2>
+      <p>Casi ninguna pregunta esto <b>antes</b> de darte un ejercicio — por eso terminabas adaptando por tu cuenta, sin saber si estaba bien. Novaflex sí lo pregunta primero, y ajusta cada rutina con tu respuesta.</p>
+      <p class="confirma-ajuste" id="confirmaAjuste"></p>
+      <div class="cta-fija"><button class="btn btn-primario" data-next>Continuar</button></div>
+    </section>
+
+    <!-- 5: tiempo -->
+    <section class="pantalla" data-screen="5">
+      <span class="kicker-mini">Tu rutina de hoy</span>
+      <h1 class="pregunta-t">¿Cuánto <span class="accent">tiempo</span> tienes para moverte hoy?</h1>
+      <p class="micro">Puedes cambiarlo cualquier día.</p>
+      <div class="chips" data-grupo="tiempo" data-modo="unico">
+        <button class="chip-op" aria-pressed="false" data-valor="10"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span><span class="lbl">10 minutos</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+        <button class="chip-op" aria-pressed="false" data-valor="30"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></span><span class="lbl">30 minutos</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+      </div>
+    </section>
+
+    <!-- 6: lugar -->
+    <section class="pantalla" data-screen="6">
+      <span class="kicker-mini">Tu rutina de hoy</span>
+      <h1 class="pregunta-t">¿Dónde vas a <span class="accent">entrenar</span> hoy?</h1>
+      <p class="micro">Con esto, tu Escáner de Espacio sabe qué buscar en tu foto.</p>
+      <div class="chips" data-grupo="lugar" data-modo="unico">
+        <button class="chip-op" aria-pressed="false" data-valor="casa"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><span class="lbl">En casa</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+        <button class="chip-op" aria-pressed="false" data-valor="oficina o de viaje"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span><span class="lbl">En la oficina o de viaje</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+        <button class="chip-op" aria-pressed="false" data-valor="gimnasio"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M3 3l3 3M18 18l3 3M7 14l-4 4M10 7l4-4"/></svg></span><span class="lbl">En el gimnasio</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+        <button class="chip-op" aria-pressed="false" data-valor="otro lugar"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span class="lbl">Otro lugar</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+      </div>
+    </section>
+
+    <!-- 7: escaner de espacio -->
+    <section class="pantalla escaner-wrap" data-screen="7">
+      <span class="kicker-mini">El Escáner de Espacio</span>
+      <h1 class="pregunta-t">Ahora, <span class="accent">muéstranos</span> tu espacio</h1>
+      <p class="micro">Saca una foto de donde estás — así tu rutina usa exactamente lo que tienes a mano.</p>
+      <div class="visor-camara" id="visorCamara">
+        <div class="linea-scan" id="lineaScan" style="display:none"></div>
+        <svg class="centro-ic" id="centroIc" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2M20 8V6a2 2 0 0 0-2-2h-2M20 16v2a2 2 0 0 1-2 2h-2"/><circle cx="12" cy="12" r="3.3"/></svg>
+        <span class="ic-capturado"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5L16 9"/></svg></span>
+        <div class="esquina tl"></div><div class="esquina tr"></div><div class="esquina bl"></div><div class="esquina br"></div>
+      </div>
+      <p class="micro" id="textoCaptura" style="display:none;text-align:center;margin-top:-10px">Foto tomada — esto es lo que detectamos:</p>
+      <div class="deteccion" id="deteccion"></div>
+      <p class="deteccion-ayuda" id="deteccionAyuda" style="display:none">Toca algo que no sea correcto para quitarlo</p>
+      <div class="error-banner" id="errorSinDeteccion" role="alert">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+        <p><b>No quedó nada detectado</b> Quita menos cosas, o vuelve a tomar la foto con más luz o acercándote un poco más.</p>
+      </div>
+      <div class="cta-fija">
+        <button class="btn btn-primario" id="btnEscanear">Tomar foto de mi espacio</button>
+        <div id="accionesCaptura" style="display:none;gap:8px;flex-direction:column">
+          <button class="btn btn-primario" id="btnEscanearOtra" data-next>Continuar con esto</button>
+          <button class="btn btn-texto" id="btnVolverEscanear" style="width:100%">Volver a escanear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8: compromiso slider -->
+    <section class="pantalla" data-screen="8">
+      <div class="contenido-centrado">
+      <div class="hero-ico"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg></div>
+      <span class="kicker-mini">Tu semana</span>
+      <h1 class="pregunta-t">¿Cuántos días quieres <span class="accent">moverte</span> por semana?</h1>
+      <div class="slider-wrap">
+        <button class="btn-step" id="btnMenosDias" aria-label="Un día menos" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+        <div><div class="slider-val" id="sliderVal">4</div><div class="slider-lbl">días/semana</div></div>
+        <button class="btn-step" id="btnMasDias" aria-label="Un día más" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <input type="range" min="1" max="7" value="4" id="sliderDias">
+      <div class="slider-ticks" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="slider-minmax"><span>1</span><span>7</span></div>
+      <div class="feedback-box" id="feedbackSlider">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+        <span>Meta realista para empezar</span>
+      </div>
+      <div class="semana-preview" id="semanaPreview" aria-hidden="true">
+        <span class="semana-preview-tit">Así se vería tu semana</span>
+        <div class="semana-dots" id="semanaDots"></div>
+      </div>
+      </div>
+      <div class="cta-fija no-auto"><button class="btn btn-primario" id="btnFijarMeta" data-next>Fijar mi meta</button></div>
+    </section>
+
+    <!-- 9: tono de motivación -->
+    <section class="pantalla" data-screen="9">
+      <div class="hero-ico"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 4-1.5 5.5-2 6.5h16c-.5-1-2-2.5-2-6.5z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div>
+      <span class="kicker-mini">Tu semana</span>
+      <h1 class="pregunta-t">¿Qué tipo de <span class="accent">empujón</span> diario te ayuda más?</h1>
+      <p class="micro">Así ajustamos el tono de tus mensajes y recordatorios.</p>
+      <div class="chips" data-grupo="tono" data-modo="unico">
+        <button class="chip-op" aria-pressed="false" data-valor="calma"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3L4.9 4.9M19.1 19.1l-1.4-1.4M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/><circle cx="12" cy="12" r="4"/></svg></span><span class="lbl">Calma y recordatorio suave</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+        <button class="chip-op" aria-pressed="false" data-valor="practico"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="lbl">Práctico y directo</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+        <button class="chip-op" aria-pressed="false" data-valor="energico"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></span><span class="lbl">Enérgico y animoso</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+      </div>
+    </section>
+
+    <!-- 10: loading -->
+    <section class="pantalla loading-pant" data-screen="10" aria-live="polite" aria-busy="true">
+      <div class="anillo-box">
+        <svg width="128" height="128" viewBox="0 0 128 128">
+          <circle cx="64" cy="64" r="56" fill="none" stroke="#eef2fb" stroke-width="10"/>
+          <circle cx="64" cy="64" r="56" fill="none" stroke="#0a5ce8" stroke-width="10" stroke-linecap="round" stroke-dasharray="351.8" stroke-dashoffset="351.8" id="anilloLoad"/>
+        </svg>
+        <div class="anillo-pct" id="pctLoad">0%</div>
+      </div>
+      <h2>Construyendo tu plan…</h2>
+      <div class="lista-construccion" id="listaConstruccion"></div>
+      <div class="dato-loading">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a5 5 0 0 1 5 5v2a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5zM7 21c0-3.5 2.2-6 5-6s5 2.5 5 6"/></svg>
+        <span id="datoLoading">Moverte solo 10 minutos ya reduce la rigidez del cuerpo al día siguiente.</span>
+      </div>
+      <p class="aviso-tardanza" id="avisoTardanza">¿Tarda más de lo normal? Toca ← arriba para volver y reintentar.</p>
+    </section>
+
+    <!-- 11: primera sesion -->
+    <section class="pantalla" data-screen="11">
+      <div class="contenido-centrado">
+      <span class="kicker-mini">Tu primera sesión está lista</span>
+      <h1 class="pregunta-t" id="tituloSesion">Tu rutina de hoy</h1>
+      <div class="rutina-cab">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+        <div><b id="subSesion">10 min · nivel bajo</b><span>Toca cada ejercicio cuando lo termines</span></div>
+      </div>
+      <div class="ejercicios" id="listaEjercicios"></div>
+      </div>
+      <div class="cta-fija no-auto">
+        <p class="micro-ayuda" id="ayudaTerminar">Marca o salta los 3 ejercicios para terminar</p>
+        <button class="btn btn-primario" id="btnTerminarSesion" disabled>Terminar mi sesión</button>
+      </div>
+    </section>
+
+    <!-- 12: reconocimiento del logro -->
+    <section class="pantalla reco" data-screen="12">
+      <div class="logro-ring"><div class="cx"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div></div>
+      <h2 id="tituloLogro">¡Hoy hiciste algo bueno por ti!</h2>
+      <p id="textoLogro">Pocas personas se detienen a preguntarle a su cuerpo qué necesita antes de moverse — tú sí lo hiciste. Tu plan ya sabe exactamente cómo acompañarte.</p>
+      <div class="cta-fija"><button class="btn btn-primario" data-next>Guardar mi progreso</button></div>
+    </section>
+
+    <!-- 13: paywall 1 - recap -->
+    <section class="pantalla" data-screen="13">
+      <div class="contenido-centrado">
+        <span class="kicker-mini">Tu plan personalizado</span>
+        <h1 class="pregunta-t">Tu plan para <span class="accent" id="pwNivel">moverte sin dolor</span> está listo</h1>
+        <p class="micro" id="pwInversion">Hecho con tus 8 respuestas y tu primera sesión completada.</p>
+        <div class="beneficios">
+          <div class="beneficio"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><p id="pwBenef1">Rutinas ajustadas a lo que marcaste cuidar</p></div>
+          <div class="beneficio"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><p>Entrena donde estés: una foto de tu espacio arma la rutina al instante</p></div>
+          <div class="beneficio"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><p>Tu semana flexible, sin culpa si faltas un día</p></div>
+        </div>
+        <div class="pw-rutina-preview" id="pwRutinaPreview"></div>
+      </div>
+      <div class="cta-fija no-auto"><button class="btn btn-primario" data-next>Continuar</button></div>
+    </section>
+
+    <!-- 14: paywall 2 - timeline trial -->
+    <section class="pantalla" data-screen="14">
+      <div class="contenido-centrado">
+        <span class="kicker-mini">Tu prueba gratis</span>
+        <h1 class="pregunta-t">Así funciona tu <span class="accent">prueba de 7 días</span></h1>
+        <div class="timeline">
+          <div class="tnodo"><div class="pt"></div><div><b>Hoy — acceso completo</b><span>Todo tu plan, sin límites</span></div></div>
+          <div class="tnodo"><div class="pt"></div><div><b>Día 5 — te avisamos</b><span>Correo antes de cualquier cobro</span></div></div>
+          <div class="tnodo pendiente"><div class="pt"></div><div><b id="pwCobroFecha">Día 7 — 1er cobro: $69/año</b><span>Cancela antes sin costo</span></div></div>
+        </div>
+        <label class="opt-row" for="optAviso"><input type="checkbox" id="optAviso" checked><span>Avísame por correo antes del cobro (Día 5)</span></label>
+        <div class="razon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <p><b>¿Y si no es para mí?</b> Cancelas en 2 toques antes del día 7 y no se te cobra nada. Y si más adelante quieres volver, tu progreso sigue ahí — no se pierde nada, a tu ritmo.</p>
+        </div>
+      </div>
+      <div class="cta-fija no-auto"><button class="btn btn-primario" data-next>Continuar</button></div>
+    </section>
+
+    <!-- 15: paywall 3 - precio -->
+    <section class="pantalla" data-screen="15">
+      <span class="kicker-mini">Elige tu plan</span>
+      <h1 class="pregunta-t">Empieza tu <span class="accent">prueba gratis</span> de 7 días</h1>
+      <p class="micro">Cancela cuando quieras, sin preguntas.</p>
+      <div class="planes-mini" id="planesMini">
+        <div class="plan-mini" data-plan="anual">
+          <span class="badge-pop" id="badgeAnual">Más elegido</span>
+          <div class="plan-mini-row">
+            <div><h4>Anual</h4><p class="precio"><span class="moneda">$</span><span id="precioNum-anual">5.75</span><span>/mes</span></p><p class="anual-total">Se cobra $69/año · <b id="ahorroTexto">ahorras 52%</b> vs. mensual</p></div>
+            <span class="radio"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+          </div>
+        </div>
+        <div class="plan-mini" data-plan="mensual">
+          <div class="plan-mini-row">
+            <div><h4>Mensual</h4><p class="precio"><span class="moneda">$</span><span id="precioNum-mensual">12</span><span>/mes</span></p></div>
+            <span class="radio"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <div class="razon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a5 5 0 0 1 5 5v2a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5zM7 21c0-3.5 2.2-6 5-6s5 2.5 5 6"/></svg>
+        <p><b>Hecho para tu cuerpo, no al revés</b> — se ajusta a lo que marcaste cuidar, sin lastimarte, a tu ritmo.</p>
+      </div>
+      <div class="cta-fija">
+        <button class="btn btn-primario" id="btnIrHotmart">Empezar mi prueba gratis de 7 días</button>
+        <div class="trust-row">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span id="microCobro">$0 hoy · luego $12 el día 7 · pago seguro con Hotmart</span>
+        </div>
+        <div class="garantia-chip">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg>
+          <span><b>Garantía de 7 días.</b> Si no te convence tras el primer cobro, te devolvemos tu dinero.</span>
+        </div>
+        <div class="salida-row">
+          <button id="btnAhoraNo">Ahora no</button>
+          <button id="btnRestaurar">Restaurar compra</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- modal honesto: Hotmart aun no conectado -->
+<div class="overlay" id="overlayHotmart" role="dialog" aria-modal="true" aria-labelledby="tituloModalHotmart">
+  <div class="modal">
+    <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg></div>
+    <h3 id="tituloModalHotmart">Todavía estamos conectando el cobro seguro</h3>
+    <p>En esta vista previa el pago con Hotmart aún no está activo. Mientras tanto, guarda tu plan con tu correo para no perderlo — en cuanto esté listo, te avisamos para activar tu prueba.</p>
+    <button class="btn btn-primario" id="btnGuardarPlan">Guardar mi plan con mi correo</button>
+    <button class="btn btn-texto" style="width:100%;margin-top:4px" id="btnCerrarModal">Cerrar</button>
+  </div>
+</div>
+
+<!-- modal honesto: restaurar compra -->
+<div class="overlay" id="overlayRestaurar" role="dialog" aria-modal="true" aria-labelledby="tituloModalRestaurar">
+  <div class="modal">
+    <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg></div>
+    <h3 id="tituloModalRestaurar">Restaurar una compra</h3>
+    <p>Si ya pagaste Novaflex antes, entra con el mismo correo de tu compra y recuperamos tu plan automáticamente.</p>
+    <a class="btn btn-primario" href="login.html?origen=restaurar">Entrar con mi correo</a>
+    <button class="btn btn-texto" style="width:100%;margin-top:4px" id="btnCerrarRestaurar">Cerrar</button>
+  </div>
+</div>
+
+<!-- modal honesto: segundo impacto antes de salir (sin descuento inventado) -->
+<div class="overlay" id="overlayAhoraNo" role="dialog" aria-modal="true" aria-labelledby="tituloModalAhoraNo">
+  <div class="modal">
+    <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg></div>
+    <h3 id="tituloModalAhoraNo">¿Aún con dudas?</h3>
+    <p id="textoAhoraNo">Tu plan ya está armado y no arriesgas nada: los 7 días son gratis, nadie te cobra si cancelas antes, y si decides quedarte y no te convence, te devolvemos tu dinero igual.</p>
+    <button class="btn btn-primario" id="btnVerPlanOtraVez">Ver mi plan otra vez</button>
+    <button class="btn btn-texto" style="width:100%;margin-top:4px" id="btnSalirDeTodosModos">Igual, no por ahora</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var params = new URLSearchParams(location.search);
+  var planInicial = params.get('plan') === 'mensual' ? 'mensual' : 'anual';
+
+  var ORDEN = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15];
+  var idx = 0;
+  var historial = [0];
+  var respuestas = { objetivo:null, nivel:null, restricciones:[], tiempo:null, lugar:null, dias:4, tono:null };
+
+  var TOTAL_PASOS = 12; // pasos "con progreso" (excluye reconocimientos/loading que ya suman solos)
+  var pesos = {0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7,8:8,9:9,10:10,11:11,12:11.3,13:11.5,14:11.7,15:12};
+
+  var pantallasEl = document.querySelectorAll('.pantalla');
+  var barraFill = document.getElementById('barraFill');
+  var btnAtras = document.getElementById('btnAtras');
+
+  function setBarra(){
+    var pct = Math.max(6, Math.min(100, Math.round((pesos[idx]/TOTAL_PASOS)*100)));
+    barraFill.style.width = pct + '%';
+  }
+
+  function irA(nuevoIdx, esAtras){
+    var actualEl = document.querySelector('.pantalla[data-screen="'+idx+'"]');
+    var nuevoEl = document.querySelector('.pantalla[data-screen="'+nuevoIdx+'"]');
+    if(!nuevoEl) return;
+    actualEl.classList.remove('activa');
+    idx = nuevoIdx;
+    nuevoEl.classList.add('activa');
+    setBarra();
+    btnAtras.disabled = (idx === 0);
+    if(idx !== 10 && timersLoading.length){ timersLoading.forEach(clearTimeout); timersLoading = []; }
+    pantallasEl.forEach(function(p){ if(p!==nuevoEl) p.classList.remove('activa'); });
+    window.scrollTo(0,0);
+    var cont = document.getElementById('pantallas');
+    if(cont) cont.scrollTop = 0;
+    onEnter(idx);
+  }
+
+  function siguiente(){
+    if(!esPasoValido(idx)) return;
+    if(historial[historial.length-1] !== idx) historial.push(idx);
+    var next = idx+1;
+    historial.push(next);
+    irA(next);
+  }
+  function atras(){
+    if(historial.length <= 1) return;
+    historial.pop();
+    var prev = historial[historial.length-1];
+    irA(prev, true);
+  }
+
+  function esPasoValido(i){
+    if(i===3) return respuestas.restricciones.length>0;
+    return true;
+  }
+
+  document.querySelectorAll('[data-next]').forEach(function(b){ b.addEventListener('click', siguiente); });
+  btnAtras.addEventListener('click', atras);
+
+  // ---- chips de seleccion ----
+  document.querySelectorAll('.chips').forEach(function(grupo){
+    var modo = grupo.dataset.modo;
+    var nombre = grupo.dataset.grupo;
+    grupo.querySelectorAll('.chip-op').forEach(function(chip){
+      chip.addEventListener('click', function(){
+        var valor = chip.dataset.valor;
+        if(modo === 'unico'){
+          grupo.querySelectorAll('.chip-op').forEach(function(c){ c.classList.remove('sel'); c.setAttribute('aria-pressed','false'); });
+          chip.classList.add('sel');
+          respuestas[nombre] = valor;
+          chip.setAttribute('aria-pressed','true');
+          setTimeout(siguiente, 320);
+        } else {
+          if(valor === 'nada'){
+            grupo.querySelectorAll('.chip-op').forEach(function(c){ c.classList.remove('sel'); c.setAttribute('aria-pressed','false'); });
+            chip.classList.add('sel');
+            chip.setAttribute('aria-pressed','true');
+            respuestas[nombre] = ['nada'];
+          } else {
+            var nadaChip = grupo.querySelector('[data-valor="nada"]');
+            if(nadaChip){ nadaChip.classList.remove('sel'); nadaChip.setAttribute('aria-pressed','false'); }
+            chip.classList.toggle('sel');
+            chip.setAttribute('aria-pressed', chip.classList.contains('sel') ? 'true' : 'false');
+            var activos = Array.prototype.filter.call(grupo.querySelectorAll('.chip-op'), function(c){return c.classList.contains('sel') && c.dataset.valor!=='nada';})
+              .map(function(c){return c.dataset.valor;});
+            respuestas[nombre] = activos;
+          }
+          var btnCont = document.getElementById('btnContRestricciones');
+          if(btnCont){
+            btnCont.disabled = respuestas[nombre].length===0;
+            var ayudaR = document.getElementById('ayudaRestricciones');
+            if(ayudaR) ayudaR.style.display = respuestas[nombre].length===0 ? '' : 'none';
+          }
+        }
+      });
+    });
+  });
+
+  // ---- slider meta ----
+  var sliderDias = document.getElementById('sliderDias');
+  var sliderVal = document.getElementById('sliderVal');
+  var feedbackSlider = document.getElementById('feedbackSlider').querySelector('span');
+  function feedbackPorDias(n){
+    if(n<=2) return 'Meta suave para empezar';
+    if(n<=5) return 'Meta realista para empezar';
+    return 'Meta ambiciosa — te acompañamos';
+  }
+  function pintarSliderFill(){
+    var pct = ((sliderDias.value-1)/(7-1))*100;
+    sliderDias.style.setProperty('--_fill', pct+'%');
+  }
+  var diasSemana = ['L','M','M','J','V','S','D'];
+  var semanaDots = document.getElementById('semanaDots');
+  if(semanaDots){
+    semanaDots.innerHTML = diasSemana.map(function(d,i){
+      return '<div class="semana-dot" data-i="'+i+'"><span class="bola"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span>'+d+'</span></div>';
+    }).join('');
+  }
+  function pintarSemanaPreview(n){
+    if(!semanaDots) return;
+    semanaDots.querySelectorAll('.semana-dot').forEach(function(d){
+      d.classList.toggle('on', Number(d.dataset.i) < n);
+    });
+  }
+  sliderDias.addEventListener('input', function(){
+    respuestas.dias = Number(sliderDias.value);
+    sliderVal.textContent = respuestas.dias;
+    feedbackSlider.textContent = feedbackPorDias(respuestas.dias);
+    pintarSliderFill();
+    pintarSemanaPreview(respuestas.dias);
+  });
+  function pasoSlider(delta){
+    var nuevo = Math.max(1, Math.min(7, Number(sliderDias.value) + delta));
+    sliderDias.value = nuevo;
+    sliderDias.dispatchEvent(new Event('input'));
+  }
+  document.getElementById('btnMenosDias').addEventListener('click', function(){ pasoSlider(-1); });
+  document.getElementById('btnMasDias').addEventListener('click', function(){ pasoSlider(1); });
+  pintarSliderFill();
+  pintarSemanaPreview(Number(sliderDias.value));
+
+  // ---- escaner de espacio ----
+  var deteccionPorLugar = {
+    casa: ['Silla disponible','Espacio libre','Sin pesas'],
+    'oficina o de viaje': ['Silla de oficina','Espacio reducido','Sin equipo'],
+    gimnasio: ['Mancuernas','Colchoneta','Espacio amplio'],
+    'otro lugar': ['Espacio libre','Sin equipo detectado']
+  };
+  var btnEscanear = document.getElementById('btnEscanear');
+  var btnEscanearOtra = document.getElementById('btnEscanearOtra');
+  var btnVolverEscanear = document.getElementById('btnVolverEscanear');
+  var accionesCaptura = document.getElementById('accionesCaptura');
+  var textoCaptura = document.getElementById('textoCaptura');
+  var visorCamara = document.getElementById('visorCamara');
+  var lineaScan = document.getElementById('lineaScan');
+  var deteccionEl = document.getElementById('deteccion');
+  var deteccionAyuda = document.getElementById('deteccionAyuda');
+  var errorSinDeteccion = document.getElementById('errorSinDeteccion');
+  function revisarSinDeteccion(){
+    var pills = deteccionEl.querySelectorAll('.pill');
+    var quedan = Array.prototype.filter.call(pills, function(p){ return !p.classList.contains('quitado'); });
+    var vacio = pills.length>0 && quedan.length===0;
+    errorSinDeteccion.classList.toggle('activo', vacio);
+    btnEscanearOtra.disabled = vacio;
+    btnEscanearOtra.setAttribute('aria-disabled', vacio ? 'true' : 'false');
+  }
+  function escanear(){
+    btnEscanear.disabled = true;
+    btnEscanear.textContent = 'Analizando tu espacio…';
+    visorCamara.classList.remove('capturado');
+    visorCamara.classList.add('escaneando');
+    lineaScan.style.display = 'block';
+    errorSinDeteccion.classList.remove('activo');
+    var items = deteccionPorLugar[respuestas.lugar] || deteccionPorLugar.casa;
+    deteccionEl.innerHTML = items.map(function(t){return '<span class="pill" role="button" tabindex="0" aria-pressed="false">'+t+'</span>';}).join('');
+    var pills = deteccionEl.querySelectorAll('.pill');
+    pills.forEach(function(p){
+      function toggle(){
+        p.classList.toggle('quitado');
+        p.setAttribute('aria-pressed', p.classList.contains('quitado') ? 'true' : 'false');
+        revisarSinDeteccion();
+      }
+      p.addEventListener('click', toggle);
+      p.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(); } });
+    });
+    setTimeout(function(){
+      visorCamara.classList.remove('escaneando');
+      visorCamara.classList.add('capturado');
+      lineaScan.style.display = 'none';
+      textoCaptura.style.display = 'block';
+      deteccionAyuda.style.display = 'block';
+      pills.forEach(function(p,i){ setTimeout(function(){ p.classList.add('mostrado'); }, i*150); });
+      btnEscanear.style.display = 'none';
+      accionesCaptura.style.display = 'flex';
+    }, 1400);
+  }
+  btnEscanear.addEventListener('click', escanear);
+  btnVolverEscanear.addEventListener('click', function(){
+    visorCamara.classList.remove('capturado');
+    textoCaptura.style.display = 'none';
+    deteccionAyuda.style.display = 'none';
+    deteccionEl.innerHTML = '';
+    accionesCaptura.style.display = 'none';
+    errorSinDeteccion.classList.remove('activo');
+    btnEscanear.style.display = 'block';
+    btnEscanear.disabled = false;
+    btnEscanear.textContent = 'Tomar foto de mi espacio';
+  });
+
+  // ---- banco de ejercicios (motor de reglas simple, cliente) ----
+  var BANCO = [
+    {n:'Sentadilla asistida en silla', det:'10 repeticiones · apoyo en el respaldo', evita:['rodillas'], ic:'silla'},
+    {n:'Puente de glúteos', det:'12 repeticiones · acostada, pies apoyados', evita:[], ic:'puente'},
+    {n:'Estiramiento de espalda (gato-camello sentado)', det:'8 repeticiones lentas', evita:[], ic:'gato'},
+    {n:'Rotación de hombros', det:'10 repeticiones por lado', evita:[], ic:'hombro'},
+    {n:'Marcha en el lugar', det:'1 minuto, a tu ritmo', evita:[], ic:'marcha'},
+    {n:'Elevación de pierna sentada', det:'10 repeticiones por lado', evita:[], ic:'pierna'},
+    {n:'Press de pared (flexión inclinada)', det:'8 repeticiones', evita:['hombros'], ic:'pared'},
+    {n:'Equilibrio con apoyo en silla', det:'30 segundos por lado', evita:[], ic:'equilibrio'},
+    {n:'Respiración + estiramiento de cuello', det:'1 minuto, con calma', evita:[], ic:'cuello'}
+  ];
+  function construirRutina(){
+    var restr = respuestas.restricciones.filter(function(r){return r!=='nada';});
+    var validos = BANCO.filter(function(ej){
+      return !ej.evita.some(function(zona){ return restr.indexOf(zona) !== -1; });
+    });
+    var n = respuestas.tiempo === '30' ? 5 : 3;
+    return validos.slice(0, n);
+  }
+
+  // ---- loading ----
+  var anilloLoad = document.getElementById('anilloLoad');
+  var pctLoad = document.getElementById('pctLoad');
+  var listaConstruccion = document.getElementById('listaConstruccion');
+  var CIRC = 2*Math.PI*56;
+  var timersLoading = [];
+  var datosPorObjetivo = {
+    'moverme sin dolor': 'Moverte solo 10 minutos ya reduce la rigidez del cuerpo al día siguiente.',
+    'recuperar flexibilidad': 'La flexibilidad se recupera con constancia corta y seguida, no con sesiones largas y aisladas.',
+    'ganar fuerza para el día a día': 'La fuerza funcional (subir escaleras, cargar bolsas) mejora incluso con rutinas breves.',
+    'moverme con confianza': 'Cada ejercicio ya pasó por tus respuestas de hoy — nada que tu cuerpo no debería hacer.'
+  };
+  function iniciarLoading(){
+    timersLoading.forEach(clearTimeout); timersLoading = [];
+    var datoEl = document.getElementById('datoLoading');
+    if(datoEl) datoEl.textContent = datosPorObjetivo[respuestas.objetivo] || datosPorObjetivo['moverme sin dolor'];
+    var restr = respuestas.restricciones.filter(function(r){return r!=='nada';});
+    var textoRestr = restr.length ? ('Ajustando a tus ' + restr.join(' y ')) : 'Sin restricciones que cuidar hoy';
+    var tonoTextos = { calma:'con calma y recordatorios suaves', practico:'directos y al grano', energico:'con energía y ánimo' };
+    var pasos = [
+      'Analizando tu espacio: ' + (respuestas.lugar || 'en casa'),
+      textoRestr,
+      'Calculando tu rutina de ' + (respuestas.tiempo||'10') + ' minutos',
+      'Preparando tu semana de ' + respuestas.dias + ' días',
+      'Ajustando tus mensajes diarios: ' + (tonoTextos[respuestas.tono] || 'a tu estilo')
+    ];
+    listaConstruccion.innerHTML = pasos.map(function(t){
+      return '<div class="litem"><span class="marca"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span>'+t+'</span></div>';
+    }).join('');
+    var items = listaConstruccion.querySelectorAll('.litem');
+    var pct = 0;
+    anilloLoad.style.strokeDasharray = CIRC;
+    anilloLoad.style.strokeDashoffset = CIRC;
+    pctLoad.textContent = '0%';
+    items.forEach(function(it,i){
+      timersLoading.push(setTimeout(function(){
+        items.forEach(function(it2,j){ it2.classList.toggle('activa', j===i); it2.classList.toggle('hecha', j<i); });
+        var destino = Math.round(((i+1)/items.length)*100);
+        animarPct(pct, destino, 500);
+        pct = destino;
+      }, i*1100 + 200));
+    });
+    timersLoading.push(setTimeout(function(){
+      items.forEach(function(it2){ it2.classList.remove('activa'); it2.classList.add('hecha'); });
+    }, items.length*1100 + 300));
+    timersLoading.push(setTimeout(function(){ irA(11); }, items.length*1100 + 900));
+  }
+  function animarPct(desde,hasta,dur){
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      pctLoad.textContent = hasta+'%';
+      anilloLoad.style.strokeDashoffset = CIRC - (CIRC*hasta/100);
+      return;
+    }
+    var t0 = performance.now();
+    function tick(t){
+      var p = Math.min(1,(t-t0)/dur);
+      var eased = 1 - Math.pow(1-p, 3);
+      var v = Math.round(desde + (hasta-desde)*eased);
+      pctLoad.textContent = v+'%';
+      anilloLoad.style.strokeDashoffset = CIRC - (CIRC*v/100);
+      if(p<1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // ---- sesion de ejercicios ----
+  var listaEjercicios = document.getElementById('listaEjercicios');
+  var btnTerminarSesion = document.getElementById('btnTerminarSesion');
+  var rutinaActual = [];
+  function iniciarSesion(){
+    rutinaActual = construirRutina();
+    document.getElementById('subSesion').textContent = (respuestas.tiempo||'10') + ' min · nivel ' + (respuestas.nivel||'bajo');
+    listaEjercicios.innerHTML = rutinaActual.map(function(ej,i){
+      return '<div class="ejercicio" data-i="'+i+'" role="button" tabindex="0" aria-pressed="false"><span class="check-ej"><svg class="ic-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><svg class="ic-omit" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg></span><div class="info"><b>'+ej.n+'</b><span>'+ej.det+'</span></div><button type="button" class="omitir-link">No puedo con este</button></div>';
+    }).join('');
+    function recalcularSesion(){
+      var todos = listaEjercicios.querySelectorAll('.ejercicio');
+      var resueltos = listaEjercicios.querySelectorAll('.ejercicio.hecho, .ejercicio.omitido');
+      var faltan = todos.length - resueltos.length;
+      btnTerminarSesion.disabled = faltan > 0;
+      var ayuda = document.getElementById('ayudaTerminar');
+      if(faltan > 0){
+        ayuda.style.display = '';
+        ayuda.textContent = faltan===1 ? 'Marca o salta 1 ejercicio más para terminar' : ('Marca o salta '+faltan+' ejercicios más para terminar');
+      } else {
+        ayuda.style.display = 'none';
+      }
+    }
+    listaEjercicios.querySelectorAll('.ejercicio').forEach(function(el){
+      function toggleHecho(){
+        if(el.classList.contains('omitido')){ el.classList.remove('omitido'); el.classList.add('hecho'); }
+        else{ el.classList.toggle('hecho'); }
+        el.setAttribute('aria-pressed', el.classList.contains('hecho') ? 'true' : 'false');
+        recalcularSesion();
+      }
+      el.addEventListener('click', toggleHecho);
+      el.addEventListener('keydown', function(e){
+        if(e.target.closest('.omitir-link')) return;
+        if(e.key==='Enter' || e.key===' '){ e.preventDefault(); toggleHecho(); }
+      });
+      el.querySelector('.omitir-link').addEventListener('click', function(e){
+        e.stopPropagation();
+        el.classList.remove('hecho');
+        el.classList.add('omitido');
+        el.setAttribute('aria-pressed','false');
+        recalcularSesion();
+      });
+    });
+    recalcularSesion();
+  }
+  btnTerminarSesion.addEventListener('click', function(){ if(!btnTerminarSesion.disabled) siguiente(); });
+
+  // ---- confirmaciones dinamicas (restricciones y tono) ----
+  var nombresRestr = { rodillas:'rodillas', espalda:'espalda', hombros:'hombros y cuello', cirugia:'tu cirugía reciente' };
+  function actualizarReconocimiento(){
+    var el = document.getElementById('confirmaAjuste');
+    if(!el) return;
+    var restr = respuestas.restricciones.filter(function(r){ return r!=='nada'; });
+    if(!restr.length){
+      el.textContent = '';
+      el.style.display = 'none';
+      return;
+    }
+    var nombres = restr.map(function(r){ return nombresRestr[r] || r; });
+    var listaNombres = nombres.length > 1 ? (nombres.slice(0,-1).join(', ') + ' y ' + nombres[nombres.length-1]) : nombres[0];
+    el.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M20 6L9 17l-5-5"/></svg> Listo: evitaremos cargar tus ' + listaNombres + '.';
+    el.style.display = 'inline-flex';
+  }
+
+  var logroTextos = {
+    calma: { h2:'¡Hoy hiciste algo bueno por ti!', p:'Pocas personas se detienen a preguntarle a su cuerpo qué necesita antes de moverse — tú sí lo hiciste. Vamos a acompañarte con calma, a tu ritmo.' },
+    practico: { h2:'Sesión completada.', p:'Pocas personas se detienen a preguntarle a su cuerpo qué necesita antes de moverse — tú sí lo hiciste. Así seguimos: directo, sin vueltas.' },
+    energico: { h2:'¡Lo lograste, sigue así!', p:'Pocas personas se detienen a preguntarle a su cuerpo qué necesita antes de moverse — tú sí lo hiciste. Nos encanta tu energía — vamos por más.' }
+  };
+  function actualizarReco2(){
+    var datos = logroTextos[respuestas.tono] || logroTextos.calma;
+    var h2 = document.getElementById('tituloLogro');
+    var p = document.getElementById('textoLogro');
+    if(h2) h2.textContent = datos.h2;
+    if(p) p.textContent = datos.p;
+  }
+
+  // ---- paywall dinamico ----
+  var objetivoTextos = {
+    'moverme sin dolor': 'moverte sin dolor',
+    'recuperar flexibilidad': 'recuperar tu flexibilidad',
+    'ganar fuerza para el día a día': 'ganar fuerza para tu día a día',
+    'moverme con confianza': 'moverte con más confianza'
+  };
+  function actualizarPaywall(){
+    document.getElementById('pwNivel').textContent = objetivoTextos[respuestas.objetivo] || 'moverte sin dolor';
+    var totalResp = 9;
+    document.getElementById('pwInversion').textContent = 'Hecho con tus '+totalResp+' respuestas y tu primera sesión completada.';
+    var restr = respuestas.restricciones.filter(function(r){return r!=='nada';});
+    var nEj = rutinaActual.length || (respuestas.tiempo==='30' ? 5 : 3);
+    document.getElementById('pwBenef1').textContent = restr.length ? (nEj+' ejercicios ya ajustados a tus '+restr.join(' y ')+', listos desde hoy') : (nEj+' ejercicios ajustados a tu nivel y tu ritmo, listos desde hoy');
+    var prevEl = document.getElementById('pwRutinaPreview');
+    if(rutinaActual.length){
+      prevEl.innerHTML = '<p class="pw-rutina-label">Tu primera rutina</p>' + rutinaActual.map(function(ej){
+        return '<div class="pw-rutina-row"><span class="pw-rutina-dot"></span>'+ej.n+'</div>';
+      }).join('');
+    } else {
+      prevEl.innerHTML = '';
+    }
+  }
+
+  // ---- planes ----
+  var planGuardado = null;
+  try { planGuardado = localStorage.getItem('novaflex_plan'); } catch(e){}
+  var planSel = planGuardado || planInicial;
+  var preciosPlan = { anual: 5.75, mensual: 12 };
+  function animarPrecio(el, desde, hasta, dur){
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      el.textContent = hasta % 1 === 0 ? String(hasta) : hasta.toFixed(2);
+      return;
+    }
+    var t0 = performance.now();
+    function tick(t){
+      var p = Math.min(1,(t-t0)/dur);
+      var eased = 1 - Math.pow(1-p, 3);
+      var v = desde + (hasta-desde)*eased;
+      el.textContent = hasta % 1 === 0 ? String(Math.round(v)) : v.toFixed(2);
+      if(p<1) requestAnimationFrame(tick);
+      else el.textContent = hasta % 1 === 0 ? String(hasta) : hasta.toFixed(2);
+    }
+    requestAnimationFrame(tick);
+  }
+  var ahorroTexto = document.getElementById('ahorroTexto');
+  if(ahorroTexto){
+    var ahorroPct = Math.round((1 - (preciosPlan.anual*12) / (preciosPlan.mensual*12)) * 100);
+    ahorroTexto.textContent = 'ahorras ' + ahorroPct + '%';
+  }
+  function pintarPlanes(planAnterior){
+    document.querySelectorAll('.plan-mini').forEach(function(p){
+      p.classList.toggle('sel', p.dataset.plan === planSel);
+      // el check ahora anima vía opacity/transform en CSS (.plan-mini.sel .radio svg), no display
+    });
+    document.getElementById('pwCobroFecha').textContent = planSel==='anual' ? 'Día 7 — 1er cobro: $69/año' : 'Día 7 — 1er cobro: $12/mes';
+    var microCobro = document.getElementById('microCobro');
+    if(microCobro){
+      microCobro.textContent = planSel==='anual'
+        ? '$0 hoy · luego $69 el día 7 (al año) · pago seguro con Hotmart'
+        : '$0 hoy · luego $12 el día 7 · pago seguro con Hotmart';
+    }
+    if(planSel !== planAnterior){
+      var elNum = document.getElementById('precioNum-' + planSel);
+      if(elNum) animarPrecio(elNum, 0, preciosPlan[planSel], 450);
+    }
+  }
+  document.querySelectorAll('.plan-mini').forEach(function(p){
+    p.addEventListener('click', function(){
+      var anterior = planSel;
+      planSel = p.dataset.plan;
+      pintarPlanes(anterior);
+      try { localStorage.setItem('novaflex_plan', planSel); } catch(e){}
+    });
+  });
+  var optAviso = document.getElementById('optAviso');
+  if(optAviso){
+    try {
+      var avisoGuardado = localStorage.getItem('novaflex_aviso');
+      if(avisoGuardado !== null) optAviso.checked = (avisoGuardado === '1');
+    } catch(e){}
+    optAviso.addEventListener('change', function(){
+      try { localStorage.setItem('novaflex_aviso', optAviso.checked ? '1' : '0'); } catch(e){}
+    });
+  }
+
+  // ---- modales honestos (con accesibilidad: foco atrapado, Escape, foco devuelto) ----
+  var overlayHotmart = document.getElementById('overlayHotmart');
+  var overlayRestaurar = document.getElementById('overlayRestaurar');
+  var overlayAhoraNo = document.getElementById('overlayAhoraNo');
+  var disparadorModal = null; // elemento que tenia el foco antes de abrir, para devolverselo al cerrar
+
+  function focoAtrapable(ov){
+    return Array.prototype.slice.call(ov.querySelectorAll('button, a[href], input, [tabindex]:not([tabindex="-1"])'))
+      .filter(function(el){ return !el.disabled && el.offsetParent !== null; });
+  }
+  function abrirModal(ov, disparador){
+    disparadorModal = disparador || document.activeElement;
+    ov.classList.add('abierto');
+    var focables = focoAtrapable(ov);
+    if(focables.length) focables[0].focus();
+  }
+  function cerrarModal(ov){
+    ov.classList.remove('abierto');
+    if(disparadorModal && typeof disparadorModal.focus === 'function') disparadorModal.focus();
+    disparadorModal = null;
+  }
+  document.getElementById('btnIrHotmart').addEventListener('click', function(e){ abrirModal(overlayHotmart, e.currentTarget); });
+  document.getElementById('btnCerrarModal').addEventListener('click', function(){ cerrarModal(overlayHotmart); });
+  document.getElementById('btnGuardarPlan').addEventListener('click', function(){ location.href = 'login.html?origen=onboarding&plan='+planSel; });
+  document.getElementById('btnRestaurar').addEventListener('click', function(e){ abrirModal(overlayRestaurar, e.currentTarget); });
+  document.getElementById('btnCerrarRestaurar').addEventListener('click', function(){ cerrarModal(overlayRestaurar); });
+  document.getElementById('btnAhoraNo').addEventListener('click', function(e){
+    var textoAhoraNo = document.getElementById('textoAhoraNo');
+    if(textoAhoraNo){
+      var restr = respuestas.restricciones.filter(function(r){ return r!=='nada'; });
+      var nombres = restr.map(function(r){ return nombresRestr[r] || r; });
+      var fraseRestr = nombres.length ? (' cuidando tus ' + (nombres.length > 1 ? (nombres.slice(0,-1).join(', ') + ' y ' + nombres[nombres.length-1]) : nombres[0])) : '';
+      textoAhoraNo.textContent = 'Tu plan de ' + (respuestas.tiempo||'10') + ' minutos' + fraseRestr + ' ya está armado y no arriesgas nada: los 7 días son gratis, nadie te cobra si cancelas antes, y si te quedas y no te convence, te devolvemos tu dinero igual.';
+    }
+    abrirModal(overlayAhoraNo, e.currentTarget);
+  });
+  document.getElementById('btnVerPlanOtraVez').addEventListener('click', function(){ cerrarModal(overlayAhoraNo); });
+  document.getElementById('btnSalirDeTodosModos').addEventListener('click', function(){ location.href = 'novaflex-landing.html'; });
+  [overlayHotmart, overlayRestaurar, overlayAhoraNo].forEach(function(ov){
+    ov.addEventListener('click', function(e){ if(e.target===ov) cerrarModal(ov); });
+    ov.addEventListener('keydown', function(e){
+      if(e.key === 'Escape'){ cerrarModal(ov); return; }
+      if(e.key === 'Tab'){
+        var focables = focoAtrapable(ov);
+        if(!focables.length) return;
+        var primero = focables[0], ultimo = focables[focables.length-1];
+        if(e.shiftKey && document.activeElement===primero){ e.preventDefault(); ultimo.focus(); }
+        else if(!e.shiftKey && document.activeElement===ultimo){ e.preventDefault(); primero.focus(); }
+      }
+    });
+  });
+
+  function onEnter(i){
+    if(i===4) actualizarReconocimiento();
+    if(i===10) iniciarLoading();
+    if(i===11) iniciarSesion();
+    if(i===12) actualizarReco2();
+    if(i===13 || i===14 || i===15) actualizarPaywall();
+    if(i===15) pintarPlanes();
+  }
+
+  setBarra();
+})();
+</script>
+</body>
+</html>

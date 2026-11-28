@@ -18,6 +18,11 @@
 - Radios: tarjetas 16-20px, botones 14-16px, pill 999px (igual que la referencia).
 - Modo: claro, fondo blanco puro en pantallas 2 y 3, degradé sutil gris en el hero de Inicio.
 
+## Logo (CONTRATO — archivo oficial del usuario, 2026-11-22)
+- El usuario aportó el logo oficial de Novaflex (el símbolo azul-verde con forma de "S"/articulación + el nombre en azul debajo) y pidió reemplazar el ícono genérico que se había usado como marcador de posición.
+- Archivos guardados: `docs/revisiones/assets/novaflex-icono.png` (solo el símbolo, fondo transparente, para el encabezado y el favicon) y `docs/revisiones/assets/novaflex-logo-completo.png` (símbolo + nombre apilado, fondo transparente, para usos donde se necesite el lockup completo).
+- Se usa TAL CUAL, sin recolorear ni rehacer — mismo trato que la referencia visual de pantallas (REFERENCIA=CONTRATO).
+
 ## Tipografía
 - La referencia usa una geométrica redondeada (look tipo Poppins/Nunito). Se usó **Poppins**, ya instalada en este espacio de trabajo, como la familia más cercana disponible sin conexión a internet.
 

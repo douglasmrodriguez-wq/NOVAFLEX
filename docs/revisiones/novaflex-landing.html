@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novaflex — Tu rutina, adaptada a tu cuerpo y tu espacio</title>
+<meta name="description" content="Saca una foto de tu espacio y recibe tu rutina segura, adaptada a tu cuerpo. Prueba gratis 7 días.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="assets/novaflex-icono.png">
+<style>
+:root{
+  --azul:#0a5ce8; --azul-profundo:#004ac3;
+  --verde:#19b24a; --naranja:#ff7a1a; --morado:#6d41dc;
+  --texto-1:#16213a; --texto-2:#5b6478;
+  --bg-base:#ffffff; --bg-elevado:#f6f8fd; --bg-elevado-2:#eef2fb;
+  --bg-chip:#f2f6fd; --radius-card:20px; --radius-btn:14px;
+  --sombra-azul:0 10px 30px -8px rgba(10,74,195,.35);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;font-family:'Poppins',sans-serif;color:var(--texto-1);background:var(--bg-base);line-height:1.45;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><circle cx='2' cy='2' r='1.1' fill='%230a5ce8' fill-opacity='0.05'/></svg>");
+  background-size:64px 64px;}
+img,svg{display:block;}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px;}
+section{padding:72px 0;}
+.elevado{background:var(--bg-elevado);}
+.elevado2{background:var(--bg-elevado-2);}
+h2{font-size:26px;font-weight:800;line-height:1.2;margin:0 0 12px;}
+.kicker{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--azul);background:rgba(10,92,232,.08);border:1px solid rgba(10,92,232,.25);border-radius:999px;padding:5px 12px;margin-bottom:14px;}
+.accent{color:var(--azul);}
+.accent-verde{color:var(--verde);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;border-radius:var(--radius-btn);font-weight:700;font-family:inherit;transition:transform .15s ease;text-decoration:none;min-height:48px;}
+.btn:active{transform:scale(.97);}
+.btn-primario{background:linear-gradient(180deg,var(--azul),var(--azul-profundo));color:#fff;box-shadow:var(--sombra-azul);padding:16px 26px;font-size:15.5px;}
+.btn-primario:hover{box-shadow:0 14px 34px -8px rgba(10,74,195,.5);transform:translateY(-1px);}
+.btn-outline{background:#fff;color:var(--azul);border:1.5px solid var(--azul);padding:14px 22px;font-size:14.5px;}
+.btn-outline:hover{background:var(--bg-chip);}
+.btn-link{display:inline-flex;align-items:center;min-height:48px;background:none;border:none;color:var(--azul);font-weight:700;font-size:13.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-family:inherit;padding:10px 0;}
+.btn-link:hover{color:var(--azul-profundo);}
+
+/* reveal — visible por defecto SIEMPRE (nunca depende de JS/observer); la animación es un extra */
+.reveal{opacity:1;}
+.reveal.anim{animation:fadeUp .5s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion: reduce){.reveal.anim{animation:none;}}
+/* stagger elemento-por-elemento dentro de cada .reveal (50-80ms entre hijos) */
+.reveal.anim .preguntas>.pregunta,.reveal.anim .pasos>.paso,.reveal.anim .features>li,.reveal.anim #faq .faq-item,.reveal.anim .agita-list>.agita-item,.reveal.anim .planes>.plan{
+  opacity:0;animation:fadeUp .5s ease both;}
+.reveal.anim .preguntas>.pregunta:nth-child(1),.reveal.anim .pasos>.paso:nth-child(1),.reveal.anim .features>li:nth-child(1),.reveal.anim #faq .faq-item:nth-child(1),.reveal.anim .agita-list>.agita-item:nth-child(1),.reveal.anim .planes>.plan:nth-child(1){animation-delay:.05s;}
+.reveal.anim .preguntas>.pregunta:nth-child(2),.reveal.anim .pasos>.paso:nth-child(2),.reveal.anim .features>li:nth-child(2),.reveal.anim #faq .faq-item:nth-child(2),.reveal.anim .agita-list>.agita-item:nth-child(2),.reveal.anim .planes>.plan:nth-child(2){animation-delay:.11s;}
+.reveal.anim .preguntas>.pregunta:nth-child(3),.reveal.anim .pasos>.paso:nth-child(3),.reveal.anim .features>li:nth-child(3),.reveal.anim #faq .faq-item:nth-child(3){animation-delay:.17s;}
+.reveal.anim .preguntas>.pregunta:nth-child(4),.reveal.anim #faq .faq-item:nth-child(4){animation-delay:.23s;}
+.reveal.anim .preguntas>.pregunta:nth-child(5),.reveal.anim #faq .faq-item:nth-child(5){animation-delay:.29s;}
+.reveal.anim #faq .faq-item:nth-child(6){animation-delay:.35s;}
+@media (prefers-reduced-motion: reduce){.reveal.anim .preguntas>.pregunta,.reveal.anim .pasos>.paso,.reveal.anim .features>li,.reveal.anim #faq .faq-item,.reveal.anim .agita-list>.agita-item,.reveal.anim .planes>.plan{animation:none;opacity:1;}}
+
+/* header */
+header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border-bottom:1px solid #eef1f8;}
+.header-row{display:flex;align-items:center;justify-content:space-between;padding-block:14px;}
+.marca{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;}
+.marca .logo{width:30px;height:30px;}
+.marca b{font-size:16px;font-weight:800;color:var(--azul);letter-spacing:.01em;}
+.entrar{display:inline-flex;align-items:center;min-height:44px;font-size:13.5px;font-weight:600;color:var(--texto-2);text-decoration:none;}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:48px 0 56px;}
+.hero-mesh{position:absolute;inset:-20% -10% auto -10%;height:480px;z-index:0;
+  background:
+    radial-gradient(420px 320px at 15% 10%, rgba(10,92,232,.14), transparent 60%),
+    radial-gradient(380px 300px at 85% 30%, rgba(25,178,74,.12), transparent 60%);
+  filter:blur(10px);}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;}
+@media (max-width:860px){.hero-grid{grid-template-columns:1fr;}}
+h1{font-size:40px;font-weight:800;line-height:1.12;margin:0 0 16px;}
+@media (max-width:600px){h1{font-size:30px;}}
+.subt{font-size:17px;color:var(--texto-2);margin:0 0 24px;max-width:48ch;}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px;}
+.prueba-social{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--texto-2);}
+
+/* mini-demo honesto del mecanismo (hero visual) */
+.demo-card{position:relative;background:#fff;border:1px solid #eef1f8;border-radius:24px;box-shadow:0 24px 60px -20px rgba(10,30,70,.25);padding:20px;}
+.demo-steps{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.demo-step{flex:1;text-align:center;}
+.demo-icon{width:56px;height:56px;border-radius:16px;background:var(--bg-chip);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;color:var(--azul);}
+.demo-step p{font-size:11.5px;font-weight:600;color:var(--texto-2);margin:0;}
+.demo-arrow{color:#c7d3ea;flex-shrink:0;}
+.demo-result{margin-top:16px;background:var(--bg-chip);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;}
+.demo-result .foto{width:46px;height:46px;border-radius:12px;background:linear-gradient(160deg,#c9d6f5,#7fa0e8);flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.demo-result b{font-size:13.5px;display:block;}
+.demo-result span{font-size:11.5px;color:var(--texto-2);}
+.demo-badge{position:absolute;top:-10px;right:18px;background:var(--verde);color:#fff;font-size:10.5px;font-weight:700;padding:5px 11px;border-radius:999px;box-shadow:0 6px 14px -4px rgba(25,178,74,.5);}
+
+/* problema */
+.preguntas{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:28px;}
+@media (max-width:700px){.preguntas{grid-template-columns:1fr;}}
+.pregunta{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid #eef1f8;border-radius:16px;padding:16px;}
+.pregunta .chip{width:40px;height:40px;border-radius:12px;background:var(--bg-chip);display:flex;align-items:center;justify-content:center;color:var(--azul);flex-shrink:0;position:relative;}
+/* anillo-firma: dispositivo ownable repetido en todo chip/ícono de la marca (ver 'chip' base abajo) */
+.chip, .demo-icon, .shield, .paso .num{position:relative;}
+.chip::after, .demo-icon::after, .shield::after{content:'';position:absolute;inset:-5px;border-radius:inherit;border:1.5px dashed rgba(10,92,232,.3);pointer-events:none;}
+.demo-icon[style*="verde"]::after{border-color:rgba(25,178,74,.35);}
+.pregunta p{font-size:14.5px;font-weight:600;margin:0;line-height:1.35;}
+
+/* agitacion */
+.agita-list{display:flex;flex-direction:column;gap:14px;margin-top:24px;max-width:70ch;}
+.agita-item{display:flex;gap:12px;align-items:flex-start;}
+.agita-item .dot{width:8px;height:8px;border-radius:50%;background:var(--naranja);margin-top:8px;flex-shrink:0;}
+.agita-item p{margin:0;font-size:15.5px;color:var(--texto-1);}
+
+/* solucion */
+.hairline{position:relative;border-radius:var(--radius-card);padding:1.5px;background:linear-gradient(135deg,var(--azul),var(--verde));}
+.hairline>div{background:#fff;border-radius:calc(var(--radius-card) - 1.5px);padding:28px;}
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:24px;}
+@media (max-width:760px){.pasos{grid-template-columns:1fr;}}
+.paso{text-align:left;}
+.paso .num{width:32px;height:32px;border-radius:50%;background:var(--azul);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+.paso p{font-size:14.5px;font-weight:600;margin:0;}
+.antes-despues{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px;}
+@media (max-width:700px){.antes-despues{grid-template-columns:1fr;}}
+.ad-card{border-radius:16px;padding:18px;}
+.ad-card.antes{background:var(--bg-elevado-2);border:1px dashed #d7dbe6;}
+.ad-card.despues{background:var(--bg-chip);border:1px solid rgba(10,92,232,.2);}
+.ad-card .lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--texto-2);margin-bottom:6px;}
+.ad-card p{font-size:14.5px;margin:0;font-weight:600;}
+
+/* carrusel */
+.carrusel-wrap{margin-top:28px;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;}
+.frame{flex:0 0 78%;max-width:260px;scroll-snap-align:center;}
+@media (min-width:700px){.frame{flex:0 0 220px;}}
+.frame .tel{aspect-ratio:9/18;border-radius:28px;border:7px solid #14171c;background:linear-gradient(180deg,#fff,var(--bg-chip));display:flex;flex-direction:column;gap:8px;color:var(--texto-2);padding:18px 14px;overflow:hidden;position:relative;}
+.frame .tel .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:46%;height:14px;background:#14171c;border-radius:0 0 10px 10px;}
+.frame .tel .pantalla-cap{font-size:10px;font-weight:700;color:var(--azul);text-transform:uppercase;letter-spacing:.03em;margin-top:16px;}
+.frame .tel .fila{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:8px 10px;box-shadow:0 2px 6px -2px rgba(10,30,70,.08);}
+.frame .tel .fila .ic{width:22px;height:22px;border-radius:8px;background:var(--bg-chip);display:flex;align-items:center;justify-content:center;color:var(--azul);flex-shrink:0;}
+.frame .tel .fila .barra{height:7px;border-radius:4px;background:#e3e9f8;flex:1;}
+.frame .tel .fila .barra.corta{flex:0 0 40%;}
+.frame .tel .fila .fila-texto{font-size:10.5px;font-weight:600;color:var(--texto-1);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.frame .tel .visor{position:relative;flex:1;border-radius:14px;border:2px dashed rgba(10,92,232,.35);display:flex;align-items:center;justify-content:center;background:rgba(10,92,232,.04);}
+.frame .tel .visor .esquina{position:absolute;width:14px;height:14px;border:2.5px solid var(--verde);}
+.frame .tel .visor .esquina.tl{top:8px;left:8px;border-right:none;border-bottom:none;}
+.frame .tel .visor .esquina.tr{top:8px;right:8px;border-left:none;border-bottom:none;}
+.frame .tel .visor .esquina.bl{bottom:8px;left:8px;border-right:none;border-top:none;}
+.frame .tel .visor .esquina.br{bottom:8px;right:8px;border-left:none;border-top:none;}
+.frame .tel .anillo-wrap{display:flex;align-items:center;justify-content:center;flex:1;position:relative;}
+.insignia-hex{position:absolute;bottom:-4px;right:calc(50% - 46px);filter:drop-shadow(0 4px 8px rgba(109,65,220,.35));}
+.anillo-progreso{transition:stroke-dashoffset 1s ease;}
+@media (prefers-reduced-motion: reduce){.anillo-progreso{transition:none;}}
+.frame .tel .mini-bars{display:flex;align-items:flex-end;gap:5px;height:40px;margin-top:6px;}
+.frame .tel .mini-bars .mini-bar{flex:1;height:0;background:var(--azul);border-radius:3px 3px 0 0;opacity:.75;transition:height .6s cubic-bezier(.22,.9,.3,1);}
+@media (prefers-reduced-motion: reduce){.frame .tel .mini-bars .mini-bar{transition:none;}}
+.frame p.nombre{text-align:center;font-size:12.5px;font-weight:700;margin-top:10px;color:var(--texto-1);}
+.carrusel-shell{position:relative;}
+.carrusel-flecha{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:36px;height:36px;border-radius:50%;border:1px solid #e3e8f5;background:#fff;color:var(--azul);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 16px -6px rgba(10,30,70,.25);}
+.carrusel-flecha:hover{background:var(--bg-chip);}
+.carrusel-flecha.izq{left:-6px;}
+.carrusel-flecha.der{right:-6px;}
+@media (max-width:860px){.carrusel-flecha{display:none;}}
+.desliza-hint{display:none;align-items:center;justify-content:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--texto-2);margin:10px 0 0;}
+.desliza-hint svg{animation:deslizar 1.4s ease-in-out infinite;}
+@media (max-width:860px){.desliza-hint{display:flex;}}
+@keyframes deslizar{0%,100%{transform:translateX(0);opacity:.5;}50%{transform:translateX(5px);opacity:1;}}
+@media (prefers-reduced-motion: reduce){.desliza-hint svg{animation:none;}}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:4px;}
+.dots button{width:18px;height:18px;padding:0;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.dots button::before{content:'';width:7px;height:7px;border-radius:50%;background:#d8deed;transition:background .2s ease,transform .2s ease;}
+.dots button.activo::before{background:var(--azul);transform:scale(1.3);}
+
+/* oferta */
+.planes{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px;}
+@media (max-width:700px){.planes{grid-template-columns:1fr;}}
+.plan{background:#fff;border:1.5px solid #eef1f8;border-radius:20px;padding:26px;position:relative;}
+.plan.recomendado{border:none;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,var(--azul),var(--verde)) border-box;border:2px solid transparent;}
+.badge-popular{position:absolute;top:-13px;left:24px;background:var(--azul);color:#fff;font-size:11px;font-weight:700;padding:5px 12px;border-radius:999px;}
+.plan h3{font-size:14px;color:var(--texto-2);font-weight:700;margin:0 0 6px;}
+.plan .precio{font-size:32px;font-weight:800;margin:0;}
+.plan .precio span{font-size:14px;font-weight:600;color:var(--texto-2);}
+.plan .total-anual{font-size:12px;color:var(--texto-2);margin:2px 0 14px;}
+.ahorro-pill{display:inline-block;background:var(--verde);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:12px;}
+.features{list-style:none;padding:0;margin:14px 0 20px;display:flex;flex-direction:column;gap:10px;}
+.features li{display:flex;gap:10px;align-items:center;font-size:13.5px;}
+.check{width:20px;height:20px;border-radius:50%;background:rgba(25,178,74,.12);color:var(--verde);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.plan .btn{width:100%;}
+.stack{margin-top:36px;background:var(--bg-chip);border-radius:20px;padding:24px;}
+.stack h4{font-size:15px;margin:0 0 14px;}
+.stack-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed #d7defa;font-size:13.5px;}
+.stack-row:last-of-type{border-bottom:none;}
+.stack-total{display:flex;justify-content:space-between;margin-top:10px;padding-top:12px;border-top:2px solid #d7defa;font-weight:700;}
+.stack-total .tachado{text-decoration:line-through;color:var(--texto-2);font-weight:500;margin-right:8px;}
+
+/* garantia */
+.garantia-box{display:flex;gap:20px;align-items:flex-start;background:#fff;border-radius:20px;padding:26px;max-width:760px;}
+.shield{width:56px;height:56px;border-radius:16px;background:rgba(10,92,232,.08);color:var(--azul);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.garantia-box h3{font-size:16.5px;margin:0 0 6px;}
+.garantia-box p{font-size:14px;color:var(--texto-2);margin:0;max-width:60ch;}
+
+/* faq */
+.faq-item{border-bottom:1px solid #eef1f8;}
+.faq-q{width:100%;text-align:left;background:none;border:none;padding:18px 0;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--texto-1);}
+.faq-q svg{transition:transform .2s ease;flex-shrink:0;color:var(--texto-2);}
+.faq-item[open] .faq-q svg{transform:rotate(180deg);}
+.faq-a-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease;}
+.faq-item[open] .faq-a-wrap{grid-template-rows:1fr;}
+.faq-a-inner{overflow:hidden;}
+.faq-a{padding:0 0 18px;margin:0;font-size:13.5px;color:var(--texto-2);max-width:65ch;}
+@media (prefers-reduced-motion: reduce){.faq-a-wrap{transition:none;}}
+
+/* cta final */
+.cta-final{background:linear-gradient(135deg,var(--azul),var(--azul-profundo));color:#fff;text-align:center;}
+.cta-final h2{color:#fff;font-size:28px;}
+.cta-final p.lead{font-size:16px;opacity:.92;max-width:50ch;margin:0 auto 26px;}
+.cta-final .btn-primario{background:#fff;color:var(--azul);box-shadow:0 14px 30px -8px rgba(0,0,0,.25);}
+.ps{margin-top:28px;font-size:12.5px;opacity:.85;max-width:60ch;margin-left:auto;margin-right:auto;}
+
+/* footer */
+footer{padding:40px 0 100px;font-size:12.5px;color:var(--texto-2);}
+.footer-row{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;border-top:1px solid #eef1f8;padding-top:24px;}
+.footer-links{display:flex;gap:18px;flex-wrap:wrap;}
+.footer-links a{color:var(--texto-2);text-decoration:none;}
+.disclaimer{max-width:640px;margin-top:18px;font-size:11.5px;line-height:1.5;color:var(--texto-2);}
+
+/* sticky cta mobile */
+.sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid #eef1f8;padding:10px 16px max(10px, env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 -8px 24px -12px rgba(0,0,0,.1);
+  opacity:0;transform:translateY(100%);pointer-events:none;transition:opacity .25s ease,transform .25s ease;}
+.sticky-cta.visible{opacity:1;transform:translateY(0);pointer-events:auto;}
+.sticky-cta .btn{flex:1;}
+.sticky-cerrar{flex-shrink:0;width:32px;height:32px;border-radius:50%;border:none;background:var(--bg-chip);color:var(--texto-2);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
+.sticky-cerrar:hover{background:var(--bg-elevado-2);}
+@media (min-width:768px){.sticky-cta{display:none!important;}}
+@media (prefers-reduced-motion: reduce){.sticky-cta{transition:opacity .01s linear;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-row">
+    <a class="marca" href="#inicio">
+      <img class="logo" src="assets/novaflex-icono.png" width="30" height="30" alt="" loading="eager">
+      <b>NOVAFLEX</b>
+    </a>
+    <a class="entrar" href="login.html">Entrar</a>
+  </div>
+</header>
+
+<!-- 1. HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-mesh"></div>
+  <div class="wrap hero-grid">
+    <div class="reveal">
+      <span class="kicker">Para personas de 40 a 70 años</span>
+      <h1>Saca una <span class="accent">foto</span> de tu espacio.<br>Recibe tu <span class="accent">rutina segura</span>.</h1>
+      <p class="subt">El <b>Escáner de Espacio</b> arma tu rutina, a tu ritmo y sin lastimarte.</p>
+      <div class="cta-row">
+        <a class="btn btn-primario" href="#oferta">Quiero mi rutina de hoy
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+      <div class="prueba-social">
+        <span>Así funciona el Escáner de Espacio — pruébalo tú mismo abajo ↓</span>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div class="demo-card">
+        <span class="demo-badge">En segundos</span>
+        <div class="demo-steps">
+          <div class="demo-step">
+            <div class="demo-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/></svg></div>
+            <p>Tu foto</p>
+          </div>
+          <svg class="demo-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <div class="demo-step">
+            <div class="demo-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+            <p>El Escáner detecta</p>
+          </div>
+          <svg class="demo-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <div class="demo-step">
+            <div class="demo-icon" style="color:var(--verde);background:rgba(25,178,74,.1)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div>
+            <p>Tu rutina</p>
+          </div>
+        </div>
+        <div class="demo-result">
+          <div class="foto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg></div>
+          <div>
+            <b>Fuerza en Casa · Principiante</b>
+            <span>Con silla, sin equipo · 20 min</span>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:11px;color:var(--texto-2);margin-top:10px;text-align:center">Así se verá el mecanismo en la app — ilustración del funcionamiento real.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. PROBLEMA -->
+<section class="elevado reveal" id="problema">
+  <div class="wrap">
+    <span class="kicker">¿Te suena?</span>
+    <h2>No eres la única a la que esto le pasa</h2>
+    <div class="preguntas">
+      <div class="pregunta"><span class="chip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 12h6M3 12l3-3M3 12l3 3"/></svg></span><p>¿Dejaste una app de ejercicio porque no entendía tu cuerpo?</p></div>
+      <div class="pregunta"><span class="chip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span><p>¿Te preocupa lastimarte si haces el ejercicio equivocado?</p></div>
+      <div class="pregunta"><span class="chip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 18-5v12L3 14v-3Z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span><p>¿Sientes que ninguna rutina se adapta a dónde estás?</p></div>
+      <div class="pregunta"><span class="chip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 0 9 9"/><path d="m9 9 6 6m0-6-6 6"/><circle cx="12" cy="12" r="9"/></svg></span><p>¿Perdiste tu progreso cuando una app falló o se trabó?</p></div>
+      <div class="pregunta"><span class="chip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"/></svg></span><p>¿Te sientes fuera de lugar en apps hechas para gente más joven?</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. AGITACION -->
+<section class="reveal" id="agitacion">
+  <div class="wrap">
+    <span class="kicker">Lo que cuesta seguir igual</span>
+    <h2>Esperar no te deja donde estás — te deja un paso atrás</h2>
+    <div class="agita-list">
+      <div class="agita-item"><span class="dot"></span><p>Cada semana sin moverte con seguridad, tu cuerpo pierde la movilidad que ya tenías.</p></div>
+      <div class="agita-item"><span class="dot"></span><p>Seguir esperando el momento perfecto para empezar solo le da más tiempo al dolor.</p></div>
+      <div class="agita-item"><span class="dot"></span><p>Las apps genéricas no preguntan por tus lesiones — adaptas por tu cuenta, sin saber si está bien.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. SOLUCION -->
+<section class="elevado reveal" id="solucion">
+  <div class="wrap">
+    <span class="kicker">Cómo funciona</span>
+    <h2>No te falta disciplina — te faltaba una rutina que te entendiera</h2>
+    <p class="subt" style="max-width:62ch">El <b>Escáner de Espacio</b> lo resuelve con una foto: combina una biblioteca de ejercicios revisada con reglas de adaptación — no una IA que inventa ejercicios al azar.</p>
+    <div class="hairline">
+      <div>
+        <div class="pasos">
+          <div class="paso"><div class="num">1</div><p>Sacas una foto de donde estás</p></div>
+          <div class="paso"><div class="num">2</div><p>El Escáner de Espacio detecta tu lugar y equipo</p></div>
+          <div class="paso"><div class="num">3</div><p>Recibes tu rutina, adaptada a tu cuerpo</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="antes-despues">
+      <div class="ad-card antes"><div class="lbl">Antes</div><p>Una rutina igual para todos, sin importar tu cuerpo o tu espacio.</p></div>
+      <div class="ad-card despues"><div class="lbl">Con Novaflex</div><p>Tu rutina, hecha para tu cuerpo y tu espacio de hoy.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. APP POR DENTRO -->
+<section class="reveal" id="app">
+  <div class="wrap">
+    <span class="kicker">Novaflex por dentro</span>
+    <h2>Así se ve usarla cada día</h2>
+    <div class="carrusel-shell">
+    <button class="carrusel-flecha izq" id="flechaIzq" type="button" aria-label="Pantalla anterior">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <div class="carrusel-wrap" id="carruselApp" tabindex="0" role="group" aria-label="Vistas previas de Novaflex, usa las flechas del teclado o los botones para navegar">
+      <div class="frame">
+        <div class="tel">
+          <div class="notch"></div>
+          <p class="pantalla-cap">Tu rutina de hoy</p>
+          <div class="fila"><span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 12 2 2 4-4"/></svg></span><span class="fila-texto">Sentadilla asistida · 10 reps</span></div>
+          <div class="fila"><span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="7"/></svg></span><span class="fila-texto">Puente de glúteos · 12 reps</span></div>
+          <div class="fila"><span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="7"/></svg></span><span class="fila-texto">Estiramiento de espalda</span></div>
+          <div class="anillo-wrap" style="flex-direction:column;gap:6px">
+            <svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="var(--azul)" stroke-width="1.6" opacity=".55"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="4"/></svg>
+            <span style="font-size:10.5px;font-weight:700;color:var(--texto-2)">20 min · 3 niveles</span>
+          </div>
+          <div class="fila" style="background:var(--azul);color:#fff;justify-content:center;font-size:11.5px;font-weight:700">Empezar</div>
+        </div>
+        <p class="nombre">Inicio</p>
+      </div>
+      <div class="frame">
+        <div class="tel">
+          <div class="notch"></div>
+          <p class="pantalla-cap">El Escáner de Espacio</p>
+          <div class="visor"><span class="esquina tl"></span><span class="esquina tr"></span><span class="esquina bl"></span><span class="esquina br"></span>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--azul)" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          </div>
+          <div class="fila" style="margin-top:8px"><span class="ic" style="color:var(--verde);background:rgba(25,178,74,.12)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 12 2 2 4-4"/></svg></span><span class="barra corta"></span></div>
+        </div>
+        <p class="nombre">Tu Entrenamiento</p>
+      </div>
+      <div class="frame">
+        <div class="tel">
+          <div class="notch"></div>
+          <p class="pantalla-cap">Mi Progreso</p>
+          <div class="anillo-wrap">
+            <svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="#e3e9f8" stroke-width="8"/><circle class="anillo-progreso" cx="36" cy="36" r="30" fill="none" stroke="var(--verde)" stroke-width="8" stroke-linecap="round" stroke-dasharray="188.5 188.5" stroke-dashoffset="188.5" data-fraccion="0.8" transform="rotate(-90 36 36)"/><text x="36" y="41" text-anchor="middle" font-size="16" font-weight="800" fill="var(--texto-1)">4/5</text></svg>
+            <div class="insignia-hex" title="Logro: Constancia">
+              <svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 1.5 21.5 7v10L12 22.5 2.5 17V7Z" fill="var(--morado)"/><path d="m9 12 2 2 4-4.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="mini-bars"><span class="mini-bar" data-h="35"></span><span class="mini-bar" data-h="55"></span><span class="mini-bar" data-h="40"></span><span class="mini-bar" data-h="70"></span><span class="mini-bar" data-h="50" style="background:var(--verde)"></span></div>
+        </div>
+        <p class="nombre">Tu progreso, sin presión</p>
+      </div>
+    </div>
+    <button class="carrusel-flecha der" id="flechaDer" type="button" aria-label="Siguiente pantalla">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    </div>
+    <div class="dots" id="dotsApp">
+      <button type="button" class="activo" aria-label="Ver pantalla: Inicio"></button>
+      <button type="button" aria-label="Ver pantalla: Tu Entrenamiento"></button>
+      <button type="button" aria-label="Ver pantalla: Mi Progreso"></button>
+    </div>
+    <p class="desliza-hint">Desliza para ver más
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </p>
+    <p style="font-size:12px;color:var(--texto-2);margin-top:14px">Vista previa de cómo se usará Novaflex — las capturas reales se suman cuando la app esté construida.</p>
+  </div>
+</section>
+
+<!-- 6. OFERTA -->
+<section class="elevado reveal" id="oferta">
+  <div class="wrap">
+    <span class="kicker">Empieza gratis</span>
+    <h2>Dos formas de empezar, ambas con 7 días gratis</h2>
+    <div class="planes">
+      <div class="plan">
+        <h3>Mensual</h3>
+        <p class="precio">$<span class="num-cuenta" data-final="12">0</span><span>/mes</span></p>
+        <p class="total-anual">Se cobra $12 cada mes</p>
+        <ul class="features">
+          <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Rutinas ilimitadas con el Escáner de Espacio</li>
+          <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Perfil de lesiones y restricciones</li>
+          <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>3 niveles · sesiones de 10 o 30 min</li>
+        </ul>
+        <a class="btn-link" href="onboarding.html?plan=mensual">Quiero mi rutina de hoy, con el plan mensual</a>
+      </div>
+      <div class="plan recomendado">
+        <span class="badge-popular">Mejor valor</span>
+        <h3>Anual</h3>
+        <p class="precio">$<span class="num-cuenta" data-final="5.75" data-dec="2">0</span><span>/mes</span></p>
+        <p class="total-anual">Se cobra $69/año</p>
+        <span class="ahorro-pill">6 MESES GRATIS (≈52%)</span>
+        <ul class="features">
+          <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Todo lo del plan mensual</li>
+          <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Tu precio queda congelado todo el año</li>
+          <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>La Garantía del Primer Movimiento Seguro</li>
+        </ul>
+        <a class="btn btn-primario" style="width:100%" href="onboarding.html?plan=anual">Quiero mi rutina de hoy</a>
+      </div>
+    </div>
+    <div class="stack">
+      <h4>Todo lo que incluye tu plan</h4>
+      <div class="stack-row"><span>Novaflex con el Escáner de Espacio (rutinas adaptadas, ilimitadas)</span><b>$240/año</b></div>
+      <div class="stack-row"><span>Perfil de lesiones que ajusta cada ejercicio automáticamente</span><b>$30/año</b></div>
+      <div class="stack-row"><span>3 niveles + sesiones de 10 o 30 minutos</span><b>$20/año</b></div>
+      <div class="stack-total"><span><span class="tachado">$290</span> Hoy</span><span>$5.75/mes</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. GARANTIA -->
+<section class="reveal" id="garantia">
+  <div class="wrap">
+    <span class="kicker">Cero riesgo</span>
+    <h2>La Garantía del Primer Movimiento Seguro</h2>
+    <div class="garantia-box">
+      <span class="shield"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 5v6c0 5 3.4 8.4 8 11 4.6-2.6 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+      <div>
+        <h3>Si no sientes que se adapta a ti, te devolvemos todo</h3>
+        <p>Si en tus primeros 7 días de prueba sientes que Novaflex no se adapta a ti, escríbenos y te devolvemos el 100% — un correo, sin preguntas. Pago procesado por Hotmart.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. FAQ -->
+<section class="elevado reveal" id="faq">
+  <div class="wrap" style="max-width:720px">
+    <span class="kicker">Antes de empezar</span>
+    <h2>Preguntas frecuentes</h2>
+    <div style="margin-top:12px">
+      <details class="faq-item" open>
+        <summary class="faq-q">¿Necesito tener experiencia con ejercicio?
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="faq-a-wrap"><div class="faq-a-inner"><p class="faq-a">No. El Escáner de Espacio arma tu rutina desde donde estás hoy, sin experiencia previa.</p></div></div>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q">¿Y si tengo una lesión o dolor específico?
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="faq-a-wrap"><div class="faq-a-inner"><p class="faq-a">Te preguntamos antes de darte cualquier ejercicio, y puedes cambiar lo que no te funcione.</p></div></div>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q">¿Cuánto tiempo necesito al día?
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="faq-a-wrap"><div class="faq-a-inner"><p class="faq-a">Eliges: sesiones de 10 o 30 minutos, según tu día.</p></div></div>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q">¿Es caro?
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="faq-a-wrap"><div class="faq-a-inner"><p class="faq-a">Menos de $0.20 al día en el plan anual — y los primeros 7 días son gratis.</p></div></div>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q">¿Es segura mi tarjeta?
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="faq-a-wrap"><div class="faq-a-inner"><p class="faq-a">El pago lo procesa Hotmart, la misma pasarela que usan miles de compras en español cada día.</p></div></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- 9. CTA FINAL -->
+<section class="cta-final reveal" id="empezar">
+  <div class="wrap">
+    <h2>Imagina terminar tu rutina de hoy y sentir que tu cuerpo te lo agradece</h2>
+    <p class="lead">Empieza gratis hoy — el Escáner de Espacio arma tu primera rutina en minutos.</p>
+    <a class="btn btn-primario" href="#oferta">Quiero mi rutina de hoy</a>
+    <p class="ps">PS: Novaflex convierte una foto de tu espacio en tu rutina segura con el Escáner de Espacio. Hoy entras gratis por 7 días; después, $5.75/mes (se cobra $69/año) con la Garantía del Primer Movimiento Seguro.</p>
+  </div>
+</section>
+
+<!-- 10. FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="footer-row">
+      <span>© 2026 Novaflex — Douglas Rodríguez, Costa Rica</span>
+      <div class="footer-links">
+        <a href="terminos.html">Términos y Condiciones</a>
+        <a href="privacidad.html">Política de Privacidad</a>
+        <a href="reembolso.html">Política de Reembolso</a>
+        <a href="contacto.html">Contacto / Soporte</a>
+      </div>
+    </div>
+    <p class="disclaimer">Novaflex usa una biblioteca de ejercicios revisada y reglas automáticas para adaptar tu rutina — no reemplaza la indicación de tu médico o fisioterapeuta. Consulta a un profesional si tienes una condición médica seria.</p>
+  </div>
+</footer>
+
+<div class="sticky-cta" id="stickyCta">
+  <span style="font-size:13px;font-weight:700">$5.75/mes</span>
+  <a class="btn btn-primario" style="padding:12px 20px;font-size:14px" href="#oferta">Quiero mi rutina de hoy</a>
+  <button class="sticky-cerrar" id="stickyCerrar" type="button" aria-label="Cerrar">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+</div>
+
+<script>
+  // reveal on scroll
+  var els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('anim'); io.unobserve(e.target);} });
+    }, {threshold:.12});
+    els.forEach(function(el){ io.observe(el); });
+  }
+
+  // conteo animado de los precios héroe (nunca estáticos)
+  var contadores = document.querySelectorAll('.num-cuenta');
+  function animarContador(el){
+    var fin = parseFloat(el.getAttribute('data-final'));
+    var dec = parseInt(el.getAttribute('data-dec') || '0', 10);
+    var dur = 700, t0 = null;
+    function paso(ts){
+      if(!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      var val = fin * (1 - Math.pow(1 - p, 3)); // ease-out cúbico
+      el.textContent = val.toFixed(dec);
+      if (p < 1) requestAnimationFrame(paso);
+    }
+    requestAnimationFrame(paso);
+  }
+  if ('IntersectionObserver' in window && contadores.length) {
+    var ioPrecio = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ animarContador(e.target); ioPrecio.unobserve(e.target);} });
+    }, {threshold:.4});
+    contadores.forEach(function(el){ ioPrecio.observe(el); });
+  } else {
+    contadores.forEach(function(el){ el.textContent = el.getAttribute('data-final'); });
+  }
+
+  // anillo de progreso que se dibuja al entrar en viewport (frame "Mi Progreso")
+  var anillos = document.querySelectorAll('.anillo-progreso');
+  if ('IntersectionObserver' in window && anillos.length) {
+    var ioAnillo = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          var circ = parseFloat(e.target.getAttribute('stroke-dasharray'));
+          var frac = parseFloat(e.target.getAttribute('data-fraccion'));
+          requestAnimationFrame(function(){ e.target.style.strokeDashoffset = (circ * (1 - frac)).toFixed(1); });
+          ioAnillo.unobserve(e.target);
+        }
+      });
+    }, {threshold:.4});
+    anillos.forEach(function(el){ ioAnillo.observe(el); });
+  } else {
+    anillos.forEach(function(el){
+      var circ = parseFloat(el.getAttribute('stroke-dasharray'));
+      var frac = parseFloat(el.getAttribute('data-fraccion'));
+      el.style.strokeDashoffset = (circ * (1 - frac)).toFixed(1);
+    });
+  }
+
+  // barras del mini-gráfico de progreso que crecen al entrar en viewport
+  var gruposBarras = document.querySelectorAll('.mini-bars');
+  if ('IntersectionObserver' in window && gruposBarras.length) {
+    var ioBarras = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          var grupo = e.target.querySelectorAll('.mini-bar');
+          grupo.forEach(function(b, i){
+            setTimeout(function(){ b.style.height = b.getAttribute('data-h') + '%'; }, i * 70);
+          });
+          ioBarras.unobserve(e.target);
+        }
+      });
+    }, {threshold:.4});
+    gruposBarras.forEach(function(el){ ioBarras.observe(el); });
+  } else {
+    document.querySelectorAll('.mini-bar').forEach(function(el){ el.style.height = el.getAttribute('data-h') + '%'; });
+  }
+
+  // carrusel "Novaflex por dentro": dots, flechas y teclado, todo operable
+  var carrusel = document.getElementById('carruselApp');
+  var dotsWrap = document.getElementById('dotsApp');
+  var flechaIzq = document.getElementById('flechaIzq');
+  var flechaDer = document.getElementById('flechaDer');
+  if (carrusel && dotsWrap) {
+    var dots = dotsWrap.querySelectorAll('button');
+    var frames = carrusel.querySelectorAll('.frame');
+    function activoActual(){
+      var centro = carrusel.scrollLeft + carrusel.clientWidth / 2;
+      var activo = 0, mejor = Infinity;
+      frames.forEach(function(f, i){
+        var centroFrame = f.offsetLeft + f.offsetWidth / 2;
+        var dist = Math.abs(centroFrame - centro);
+        if (dist < mejor) { mejor = dist; activo = i; }
+      });
+      return activo;
+    }
+    var hintDesliza = document.querySelector('.desliza-hint');
+    function onCarruselScroll(){
+      var activo = activoActual();
+      dots.forEach(function(d, i){ d.classList.toggle('activo', i === activo); });
+      if (hintDesliza) hintDesliza.style.visibility = (activo === frames.length - 1) ? 'hidden' : 'visible';
+    }
+    function irA(i){
+      i = Math.max(0, Math.min(frames.length - 1, i));
+      frames[i].scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
+    }
+    carrusel.addEventListener('scroll', onCarruselScroll, {passive:true});
+    dots.forEach(function(d, i){ d.addEventListener('click', function(){ irA(i); }); });
+    if (flechaIzq) flechaIzq.addEventListener('click', function(){ irA(activoActual() - 1); });
+    if (flechaDer) flechaDer.addEventListener('click', function(){ irA(activoActual() + 1); });
+    carrusel.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowRight') { irA(activoActual() + 1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { irA(activoActual() - 1); e.preventDefault(); }
+    });
+    onCarruselScroll();
+  }
+
+  // sticky cta: show after hero, hide near oferta/final — y respeta si el usuario la cerró
+  var sticky = document.getElementById('stickyCta');
+  var hero = document.getElementById('inicio');
+  var ofertaEl = document.getElementById('oferta');
+  var finalEl = document.getElementById('empezar');
+  var stickyCerrar = document.getElementById('stickyCerrar');
+  var stickyCerrada = false;
+  function onScroll(){
+    if (stickyCerrada) { sticky.classList.remove('visible'); return; }
+    var heroBottom = hero.getBoundingClientRect().bottom;
+    var ofertaTop = ofertaEl.getBoundingClientRect().top;
+    var finalTop = finalEl.getBoundingClientRect().top;
+    var winH = window.innerHeight;
+    var pastHero = heroBottom < 0;
+    var nearOfertaOrFinal = (ofertaTop < winH && ofertaTop > -ofertaEl.offsetHeight) || (finalTop < winH);
+    if (pastHero && !nearOfertaOrFinal) sticky.classList.add('visible');
+    else sticky.classList.remove('visible');
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  if (stickyCerrar) {
+    stickyCerrar.addEventListener('click', function(){
+      stickyCerrada = true;
+      sticky.classList.remove('visible');
+    });
+  }
+  onScroll();
+</script>
+</body>
+</html>

@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novaflex — Tu app</title>
+<meta name="description" content="Tu rutina de hoy, tu semana y tu progreso en Novaflex.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="assets/novaflex-icono.png">
+<style>
+:root{
+  --azul:#0a5ce8; --azul-profundo:#004ac3;
+  --verde:#19b24a; --naranja:#ff7a1a; --morado:#6d41dc;
+  --texto-1:#16213a; --texto-2:#5b6478;
+  --bg-base:#ffffff; --bg-elevado:#f6f8fd; --bg-elevado-2:#eef2fb;
+  --bg-chip:#f2f6fd; --radius-card:20px; --radius-btn:14px;
+  --sombra-azul:0 10px 30px -8px rgba(10,74,195,.35);
+}
+*{box-sizing:border-box;}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2.5px solid var(--azul);outline-offset:2px;border-radius:8px;}
+body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--texto-1);background:var(--bg-elevado);line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><circle cx='2' cy='2' r='1.1' fill='%230a5ce8' fill-opacity='0.05'/></svg>");
+  background-size:64px 64px;}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative;background:var(--bg-elevado);}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}}
+
+/* ===== header superior ===== */
+.topbar{position:sticky;top:0;z-index:5;background:var(--bg-elevado);padding:18px 20px 12px;}
+.topbar-fila{display:flex;align-items:center;justify-content:space-between;}
+.saludo-kicker{font-size:12.5px;font-weight:600;color:var(--texto-2);margin:0 0 2px;}
+.saludo-titulo{font-size:17px;font-weight:700;margin:0;}
+.avatar-mini{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--azul),var(--verde));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex-shrink:0;border:none;cursor:pointer;font-family:inherit;padding:0;transition:transform .1s ease;}
+.avatar-mini:active{transform:scale(.92);}
+
+/* ===== vistas ===== */
+.vista{display:none;padding:0 20px calc(118px + env(safe-area-inset-bottom));flex:1;}
+.vista.activa{display:block;animation:entraCard .3s cubic-bezier(.16,1,.3,1);}
+
+/* ===== card héroe (Hoy) ===== */
+.hero-rutina{position:relative;border-radius:16px;padding:22px 20px 20px;overflow:hidden;background:linear-gradient(160deg,var(--azul),var(--azul-profundo));color:#fff;box-shadow:var(--sombra-azul);opacity:0;animation:entraCard .45s cubic-bezier(.16,1,.3,1) both;}
+.hero-rutina::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 90% 70% at 110% -10%,rgba(25,178,74,.35),transparent 60%);pointer-events:none;}
+.hero-firma{position:absolute;right:-18px;top:-18px;width:130px;height:130px;pointer-events:none;}
+.hero-progreso{height:9px;border-radius:999px;background:rgba(255,255,255,.22);box-shadow:inset 0 1px 2px rgba(0,0,0,.3);margin:2px 0 16px;overflow:hidden;position:relative;}
+.hero-progreso b{position:absolute;inset:0 auto 0 0;background:#fff;border-radius:999px;width:0;transition:width .35s cubic-bezier(.16,1,.3,1);}
+.hero-rutina-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;}
+.hero-kicker{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;background:rgba(255,255,255,.16);padding:5px 10px;border-radius:999px;}
+.racha-chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.14);padding:5px 10px 5px 8px;border-radius:999px;color:#fff;}
+.racha-chip svg{color:#ffb74d;}
+.hero-titulo{font-size:29px;font-weight:800;margin:14px 0 4px;position:relative;line-height:1.2;}
+.hero-sub{font-size:13.5px;color:rgba(255,255,255,.82);margin:0 0 18px;position:relative;max-width:34ch;}
+.hero-meta{display:flex;gap:18px;position:relative;margin-bottom:18px;}
+.hero-meta-item{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:rgba(255,255,255,.92);}
+.btn-hero{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:none;border-radius:14px;background:#fff;color:var(--azul-profundo);font-weight:800;font-size:15.5px;font-family:inherit;cursor:pointer;position:relative;transition:transform .12s ease,color .15s ease;}
+.btn-hero:active{transform:scale(.97);}
+.btn-hero.completo{color:#146123;}
+.btn-hero:disabled{cursor:default;}
+.btn-hero.celebrar{animation:punzadaExito .55s cubic-bezier(.34,1.56,.64,1);}
+@keyframes punzadaExito{0%{transform:scale(1);}35%{transform:scale(1.06);}60%{transform:scale(.98);}100%{transform:scale(1);}}
+
+.insight-fila{display:flex;gap:10px;background:var(--bg-chip);border-radius:16px;padding:12px 14px;margin:16px 0;align-items:flex-start;opacity:0;animation:entraCard .4s cubic-bezier(.16,1,.3,1) .1s both;}
+.insight-fila svg{color:var(--azul);flex-shrink:0;margin-top:1px;}
+.insight-fila p{margin:0;font-size:13px;color:var(--texto-2);line-height:1.5;}
+.insight-fila b{color:var(--texto-1);}
+
+.seccion-titulo{font-size:16px;font-weight:700;margin:22px 0 10px;}
+.lista-ejercicios{display:flex;flex-direction:column;gap:10px;}
+.fila-ejercicio{display:flex;align-items:stretch;width:100%;min-height:64px;border-radius:16px;border:1px solid #e3e8f5;background:#fff;box-shadow:0 2px 6px rgba(22,33,58,.07);overflow:hidden;transition:border-color .15s ease;opacity:0;animation:entraStagger .35s cubic-bezier(.16,1,.3,1) both;}
+.fila-ejercicio.hecho{border-color:rgba(25,178,74,.35);background:rgba(25,178,74,.05);}
+.fila-ejercicio.saltado{opacity:.55;}
+.fila-ejercicio.saltado .fe-nombre{text-decoration:line-through;}
+.fila-ejercicio:nth-child(1){animation-delay:.05s;} .fila-ejercicio:nth-child(2){animation-delay:.11s;} .fila-ejercicio:nth-child(3){animation-delay:.17s;}
+.fe-principal{display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:11px 0 11px 14px;}
+.fe-check-btn{width:44px;flex-shrink:0;border:none;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;transition:transform .08s ease;}
+.fe-check-btn:active{transform:scale(.9);}
+.fe-saltar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:56px;flex-shrink:0;border:none;border-left:1px solid #eef0f6;background:none;color:var(--texto-2);cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:500;padding:6px 4px;opacity:.72;}
+.fila-ejercicio.saltado .fe-saltar{color:var(--azul);opacity:1;}
+.fe-saltar:active{background:var(--bg-chip);}
+.fe-ic{width:42px;height:42px;border-radius:12px;background:var(--bg-chip);color:var(--azul);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.fila-ejercicio.hecho .fe-ic{background:rgba(25,178,74,.12);color:var(--verde);}
+.fe-texto{flex:1;min-width:0;}
+.fe-nombre{font-size:14.5px;font-weight:700;margin:0 0 2px;}
+.fe-meta{font-size:12px;color:var(--texto-2);margin:0;}
+.fe-instruccion{font-size:11.5px;color:var(--texto-2);margin:3px 0 0;line-height:1.35;}
+.fe-check{width:26px;height:26px;border-radius:50%;border:1.75px dashed var(--azul);background:var(--bg-chip);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;transition:background .15s ease,border-color .15s ease;}
+.fila-ejercicio.hecho .fe-check{background:var(--verde);border:1.5px solid var(--verde);}
+
+.estado-error{display:none;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:28px 20px;background:var(--bg-chip);border-radius:16px;margin-bottom:14px;}
+.estado-error.visible{display:flex;}
+.estado-error svg{color:#c45a00;}
+.estado-error p{font-size:13.5px;color:var(--texto-2);margin:0;max-width:30ch;}
+.estado-error button{border:1.5px solid #e3e8f5;background:#fff;color:var(--azul);font-size:13px;font-weight:700;font-family:inherit;padding:9px 18px;border-radius:999px;cursor:pointer;}
+.confianza-linea{display:flex;margin-top:20px;justify-content:center;}
+.confianza-linea span{display:inline-flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--texto-2);text-align:left;max-width:280px;}
+.confianza-linea svg{flex-shrink:0;color:#9aa4bd;margin-top:1px;}
+.btn-compartir-racha{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1.5px dashed #d7deee;background:none;color:var(--texto-2);font-size:13.5px;font-weight:700;font-family:inherit;padding:12px;border-radius:14px;margin-top:14px;cursor:pointer;transition:transform .1s ease;}
+.btn-compartir-racha:active{transform:scale(.97);}
+.btn-compartir-racha svg{color:var(--azul);}
+.tag-proximamente{font-size:10px;font-weight:700;color:var(--texto-2);background:var(--bg-chip);padding:2px 7px;border-radius:999px;}
+
+/* ===== Semana ===== */
+.semana-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.semana-nav b{font-size:14.5px;font-weight:700;}
+.semana-nav-btn{width:44px;height:44px;border-radius:50%;border:1px solid #e3e8f5;background:#fff;color:var(--texto-1);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .1s ease;}
+.semana-nav-btn:active{transform:scale(.9);}
+.semana-nav-btn:disabled{opacity:.35;pointer-events:none;}
+.btn-volver-hoy{display:inline-flex;align-items:center;gap:6px;border:none;background:var(--bg-chip);color:var(--azul);font-size:12px;font-weight:700;font-family:inherit;padding:7px 12px;border-radius:999px;margin:-4px 0 14px;cursor:pointer;}
+.btn-volver-hoy:active{transform:scale(.96);}
+.semana-insight{background:linear-gradient(135deg,rgba(10,92,232,.07),rgba(25,178,74,.07));border-radius:16px;padding:14px 16px;margin-bottom:14px;box-shadow:0 2px 6px rgba(22,33,58,.05);opacity:0;animation:entraCard .4s cubic-bezier(.16,1,.3,1) both;}
+.semana-insight b{display:flex;align-items:baseline;gap:6px;margin-bottom:2px;font-weight:800;}
+.semana-insight span{font-size:13px;color:var(--texto-2);}
+.semana-insight b .semana-num{font-size:28px;font-weight:800;color:var(--texto-1);}
+.semana-insight b .semana-de{font-size:13.5px;font-weight:600;color:var(--texto-2);}
+.semana-insight{position:relative;overflow:hidden;}
+.semana-firma{position:absolute;right:-14px;top:-14px;width:70px;height:70px;pointer-events:none;}
+.progreso-firma{position:absolute;right:6px;top:95px;width:48px;height:48px;pointer-events:none;overflow:hidden;}
+.dias-grid{display:flex;flex-direction:column;gap:6px;}
+.dia-fila{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;border:1px solid #e3e8f5;background:#fff;box-shadow:0 2px 6px rgba(22,33,58,.06);opacity:0;animation:entraStagger .3s cubic-bezier(.16,1,.3,1) both;width:100%;font-family:inherit;text-align:left;cursor:pointer;transition:border-color .15s ease,transform .08s ease;}
+.dia-fila:active{transform:scale(.985);}
+.dia-fila.es-hoy{border-color:var(--azul);background:rgba(10,92,232,.09);}
+.dia-fecha{width:46px;flex-shrink:0;text-align:center;}
+.dia-fecha .dow{font-size:11px;font-weight:700;color:var(--texto-2);text-transform:uppercase;display:block;}
+.dia-fecha .num{font-size:16px;font-weight:800;display:block;}
+.dia-info{flex:1;min-width:0;}
+.dia-info .nombre{font-size:13.5px;font-weight:700;margin:0 0 2px;}
+.dia-info .meta{font-size:12px;color:var(--texto-2);margin:0;}
+.dia-nota{font-size:11px;color:var(--texto-2);margin:0;max-height:0;overflow:hidden;opacity:0;transition:max-height .22s ease,opacity .22s ease;}
+.dia-fila.abierta .dia-nota{max-height:30px;opacity:1;margin-top:3px;}
+.dia-estado{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap;flex-shrink:0;}
+.dia-estado.completado{background:rgba(25,178,74,.12);color:#146123;}
+.dia-estado.pendiente{background:var(--bg-chip);color:var(--azul);}
+.dia-estado.hoy{background:var(--azul);color:#fff;}
+.dia-estado.sinSesion{background:#f0f1f5;color:#5c6578;}
+.dia-estado.reprogramado{background:rgba(255,122,26,.12);color:#9a4d0f;}
+.dia-estado.antesRegistro{background:#f0f1f5;color:#5c6578;}
+.dia-chevron{flex-shrink:0;color:#c3cadf;transition:transform .2s ease;}
+.dia-fila.abierta .dia-chevron{transform:rotate(90deg);}
+
+/* ===== Progreso ===== */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.stat-card{background:#fff;border:1px solid #e3e8f5;border-radius:16px;padding:14px;box-shadow:0 2px 7px rgba(22,33,58,.09);opacity:0;animation:entraStagger .35s cubic-bezier(.16,1,.3,1) both;}
+.stat-card.full{grid-column:1 / -1;}
+.stat-card:nth-child(1){animation-delay:.04s;} .stat-card:nth-child(2){animation-delay:.09s;} .stat-card:nth-child(3){animation-delay:.14s;} .stat-card:nth-child(4){animation-delay:.19s;}
+.stat-label{font-size:12px;color:var(--texto-2);font-weight:600;margin:0 0 6px;}
+.stat-valor{font-size:26px;font-weight:800;margin:0;}
+.stat-valor span{font-size:14px;font-weight:600;color:var(--texto-2);}
+.stat-frase{font-size:14px;font-weight:600;line-height:1.45;margin:4px 0 0;color:var(--texto-1);}
+.stat-tendencia{font-size:11.5px;font-weight:700;margin-top:4px;display:flex;align-items:flex-start;gap:3px;}
+.stat-tendencia svg{margin-top:2px;flex-shrink:0;}
+.stat-tendencia.sube{color:#146123;}
+.stat-tendencia.baja{color:#9a4d0f;}
+.barras-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
+.progreso-nav-btn{width:44px;height:44px;border-radius:50%;border:1px solid #e3e8f5;background:#fff;color:var(--texto-1);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:transform .1s ease;}
+.progreso-nav-btn:active{transform:scale(.9);}
+.progreso-nav-btn:disabled{opacity:.35;pointer-events:none;}
+.barras-nav{display:flex;align-items:center;gap:8px;}
+.barras-rango{font-size:11.5px;font-weight:700;color:var(--texto-2);min-width:88px;text-align:center;}
+.barras-leyenda{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--texto-2);margin:20px 0 0;}
+.barras-leyenda .punto{width:6px;height:6px;border-radius:50%;background:var(--verde);display:inline-block;}
+.frase-fila{display:flex;align-items:flex-start;gap:12px;}
+.frase-ic{width:38px;height:38px;border-radius:10px;background:rgba(10,92,232,.1);color:var(--azul);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.barras-fila{display:flex;align-items:flex-end;gap:7px;height:64px;margin-top:24px;}
+.barra{flex:1;height:100%;background:var(--bg-elevado-2);box-shadow:inset 0 1px 3px rgba(22,33,58,.08);border-radius:6px 6px 2px 2px;position:relative;}
+.barra b{position:absolute;inset:0;background:var(--azul);border-radius:6px 6px 2px 2px;transform-origin:bottom;transform:scaleY(0);animation:crecerBarra .6s cubic-bezier(.16,1,.3,1) forwards;}
+.barra span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--texto-2);font-weight:600;}
+.barra .valor{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:10.5px;font-weight:700;color:var(--texto-1);}
+.barra .marca-actual{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--verde);}
+.hitos-lista{display:flex;flex-direction:column;gap:12px;}
+.hito-fila{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #e3e8f5;box-shadow:0 2px 6px rgba(22,33,58,.07);opacity:0;animation:entraStagger .3s cubic-bezier(.16,1,.3,1) both;}
+.hito-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.hito-ic.c-naranja{background:rgba(255,122,26,.12);color:#c45a00;}
+.hito-ic.c-oro{background:rgba(255,193,7,.18);color:#8a6400;}
+.hito-ic.c-verde{background:rgba(25,178,74,.12);color:var(--verde);}
+.hito-fila .texto b{font-size:13.5px;display:flex;align-items:center;gap:7px;}
+.hito-badge{font-size:10px;font-weight:700;color:var(--verde);background:rgba(25,178,74,.12);padding:2px 7px;border-radius:999px;}
+.hito-fila .texto span{font-size:12px;color:var(--texto-2);}
+@keyframes hitoGlow{0%{box-shadow:0 0 0 0 rgba(25,178,74,.4);}70%{box-shadow:0 0 0 9px rgba(25,178,74,0);}100%{box-shadow:0 0 0 0 rgba(25,178,74,0);}}
+.hito-fila.hito-actual .hito-ic{animation:hitoGlow 1.6s ease-out .5s 1;}
+
+/* ===== Perfil ===== */
+.perfil-card{background:#fff;border:1px solid #e3e8f5;border-radius:16px;padding:4px;margin-bottom:16px;}
+.perfil-fila{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:12px 14px;border:none;background:none;border-radius:12px;cursor:pointer;text-align:left;font-family:inherit;color:var(--texto-1);font-size:14px;font-weight:600;}
+.perfil-fila:not(:last-child){border-bottom:1px solid #f0f2f8;}
+.perfil-fila .ic{width:34px;height:34px;border-radius:10px;background:var(--bg-chip);color:var(--azul);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.perfil-fila .valor{margin-left:auto;font-size:12.5px;color:var(--texto-2);font-weight:600;}
+.plan-card{background:linear-gradient(135deg,var(--azul),var(--azul-profundo));border-radius:16px;padding:16px;color:#fff;margin-bottom:16px;}
+.plan-card .fila1{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.plan-card b{font-size:16px;font-weight:800;}
+.plan-card .badge{background:rgba(255,255,255,.18);font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;}
+.plan-card p{margin:2px 0 0;font-size:12.5px;color:rgba(255,255,255,.82);}
+.tono-opciones{display:flex;gap:8px;margin-bottom:16px;}
+.tono-op{flex:1;padding:10px 8px;border-radius:12px;border:1.5px solid #e3e8f5;background:#fff;font-size:12.5px;font-weight:700;cursor:pointer;text-align:center;color:var(--texto-2);font-family:inherit;}
+.tono-op.sel{border-color:var(--azul);background:rgba(10,92,232,.06);color:var(--azul);}
+
+/* ===== bottom nav (flotante) ===== */
+.bottom-nav-wrap{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:10;pointer-events:none;padding:0 16px;}
+.bottom-nav{pointer-events:auto;width:100%;max-width:448px;background:#fff;border-radius:22px;box-shadow:0 14px 32px -10px rgba(22,33,58,.22),0 2px 10px rgba(22,33,58,.08);border:1px solid rgba(22,33,58,.04);display:flex;padding:7px 8px;}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--texto-1);color:#fff;font-size:13px;font-weight:600;line-height:1.4;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:50;max-width:86%;text-align:center;box-shadow:0 8px 24px -6px rgba(22,33,58,.35);}
+.toast.visible{opacity:1;transform:translateX(-50%) translateY(0);}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;background:none;border:none;cursor:pointer;color:#9aa4bd;font-family:inherit;min-height:48px;position:relative;transition:color .15s ease;}
+.nav-item .nav-ic{width:34px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:12px;transition:background .18s ease,transform .12s ease;}
+.nav-item span{font-size:10.5px;font-weight:600;}
+.nav-item:active .nav-ic{transform:scale(.9);}
+.nav-item.activo{color:var(--azul);}
+.nav-item.activo .nav-ic{background:rgba(10,92,232,.12);}
+
+/* ===== celebración al completar un ejercicio ===== */
+.celebracion-check{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);width:120px;height:120px;pointer-events:none;z-index:60;opacity:0;}
+.celebracion-check.activa{opacity:1;animation:celebFade .9s ease forwards;}
+.celeb-badge{position:absolute;inset:0;}
+.celeb-circulo{fill:var(--verde);}
+.celeb-anillo{fill:none;stroke:var(--verde);stroke-width:2;opacity:0;}
+.celeb-check{stroke:#fff;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.celeb-particula{position:absolute;left:60px;top:60px;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--verde);opacity:0;}
+@keyframes celebFade{0%{opacity:0;}9%{opacity:1;}72%{opacity:1;}100%{opacity:0;}}
+@media (prefers-reduced-motion: no-preference){
+  .celebracion-check.activa .celeb-badge{animation:celebPop .5s cubic-bezier(.34,1.56,.64,1) forwards;}
+  .celebracion-check.activa .celeb-anillo{animation:celebAnillo .7s ease-out forwards .05s;}
+  .celebracion-check.activa .celeb-check{stroke-dasharray:40;stroke-dashoffset:40;animation:celebDraw .35s ease forwards .28s;}
+  .celebracion-check.activa .celeb-particula{animation:celebParticula .7s ease-out forwards .1s;}
+  @keyframes celebPop{0%{transform:scale(.4);opacity:0;}55%{transform:scale(1.14);opacity:1;}100%{transform:scale(1);opacity:1;}}
+  @keyframes celebAnillo{0%{transform:scale(.6);opacity:.55;}100%{transform:scale(2);opacity:0;}}
+  @keyframes celebDraw{to{stroke-dashoffset:0;}}
+  @keyframes celebParticula{0%{transform:translate(0,0) scale(1);opacity:1;}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0;}}
+}
+@media (prefers-reduced-motion: reduce){
+  .celeb-check{stroke-dasharray:none;stroke-dashoffset:0;}
+}
+
+@keyframes entraCard{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+@keyframes entraStagger{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+@keyframes crecerBarra{to{transform:scaleY(var(--h));}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="topbar-fila">
+      <div>
+        <p class="saludo-kicker" id="fechaHoy">Miércoles 25 de noviembre</p>
+        <h1 class="saludo-titulo" id="saludoNombre">Hola, Marta</h1>
+      </div>
+      <button class="avatar-mini" id="avatarBtn" aria-label="Ir a tu cuenta">M</button>
+    </div>
+  </div>
+
+  <!-- ===== VISTA: HOY ===== -->
+  <section class="vista activa" data-vista="hoy">
+    <div class="hero-rutina">
+      <svg class="hero-firma" viewBox="0 0 100 100" aria-hidden="true"><path d="M15 70 Q55 5 95 25" stroke="rgba(255,255,255,.3)" stroke-width="9" fill="none" stroke-linecap="round"/></svg>
+      <div class="hero-rutina-top">
+        <span class="hero-kicker">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 0 1 4 4v1a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4z"/><path d="M5 20c.6-3.6 3.4-6 7-6s6.4 2.4 7 6"/></svg>
+          Tu rutina de hoy
+        </span>
+        <span class="racha-chip" id="rachaChip">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3-2 4-2 7a4 4 0 0 0 8 0c0-1-.3-2-1-3 2 1 3 3.5 3 6a7 7 0 0 1-14 0c0-5 4-6 6-10z"/></svg>
+          4 días
+        </span>
+      </div>
+      <h2 class="hero-titulo" id="heroTitulo">10 minutos, en tu sala</h2>
+      <p class="hero-sub" id="heroSub">Ajustada para cuidar tus rodillas, a tu ritmo.</p>
+      <div class="hero-meta">
+        <span class="hero-meta-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          10 min
+        </span>
+        <span class="hero-meta-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+          Nivel intermedio
+        </span>
+      </div>
+      <div class="hero-progreso" aria-hidden="true"><b id="heroProgresoBarra" style="width:0%"></b></div>
+      <button class="btn-hero" id="btnEmpezar">
+        <span id="btnEmpezarTexto">Empezar mi rutina</span>
+        <svg id="btnEmpezarIcono" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <div class="insight-fila" id="insightFila">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>
+      <p id="insightTexto">Lo que notamos: te mueves mejor los <b>martes y jueves</b>. Esta semana vamos a aprovechar eso.</p>
+    </div>
+
+    <h3 class="seccion-titulo" id="seccionPlanTitulo">Tu plan de hoy</h3>
+    <div class="estado-error" id="errorEjercicios">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L2.5 17a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <p>No pudimos cargar tu plan de hoy. Revisa tu conexión e intenta de nuevo.</p>
+      <button type="button" data-reintentar="ejercicios">Reintentar</button>
+    </div>
+    <div class="lista-ejercicios" id="listaEjercicios"></div>
+
+    <div class="confianza-linea">
+      <span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        Cada ejercicio ya pasó por tus restricciones. Si algo no te funciona, lo cambias al toque.
+      </span>
+    </div>
+  </section>
+
+  <!-- ===== VISTA: SEMANA ===== -->
+  <section class="vista" data-vista="semana">
+    <h2 style="font-size:20px;font-weight:800;margin:4px 0 12px;">Tu semana, a tu ritmo</h2>
+    <div class="semana-nav">
+      <button class="semana-nav-btn" id="btnSemanaAnt" aria-label="Semana anterior">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <b id="semanaRango">24 – 30 nov</b>
+      <button class="semana-nav-btn" id="btnSemanaSig" aria-label="Semana siguiente">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+    <button class="btn-volver-hoy" id="btnVolverHoy" style="display:none;">Volver a esta semana</button>
+    <div class="semana-insight" id="semanaInsight">
+      <svg class="semana-firma" viewBox="0 0 100 100" aria-hidden="true"><path d="M15 70 Q55 5 95 25" stroke="var(--azul)" stroke-width="7" fill="none" stroke-linecap="round" opacity=".18"/></svg>
+      <b>4 de 5 sesiones</b>
+      <span id="semanaInsightTexto">Es tu mejor semana del mes. Vas muy bien.</span>
+    </div>
+    <div class="estado-error" id="errorDias">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L2.5 17a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <p>No pudimos cargar tu semana. Revisa tu conexión e intenta de nuevo.</p>
+      <button type="button" data-reintentar="dias">Reintentar</button>
+    </div>
+    <div class="dias-grid" id="diasGrid"></div>
+  </section>
+
+  <!-- ===== VISTA: PROGRESO ===== -->
+  <section class="vista" data-vista="progreso">
+    <h2 style="font-size:20px;font-weight:800;margin:4px 0 16px;">Tu progreso es tu motivación</h2>
+    <div class="estado-error" id="errorProgreso">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L2.5 17a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <p>No pudimos cargar tu progreso. Revisa tu conexión e intenta de nuevo.</p>
+      <button type="button" data-reintentar="progreso">Reintentar</button>
+    </div>
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <p class="stat-label">Sesiones este mes</p>
+        <p class="stat-valor"><span id="numSesiones">0</span></p>
+        <p class="stat-tendencia sube" id="tendenciaSesiones">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 16l6-6 4 4 6-8"/></svg>
+          <span></span>
+        </p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Constancia semanal</p>
+        <p class="stat-valor"><span id="numConstancia">0</span><span>%</span></p>
+        <p class="stat-tendencia sube" id="tendenciaConstancia">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 16l6-6 4 4 6-8"/></svg>
+          <span></span>
+        </p>
+      </div>
+      <div class="stat-card full" style="position:relative;overflow:hidden;">
+        <svg class="progreso-firma" viewBox="0 0 100 100" aria-hidden="true"><path d="M15 70 Q55 5 95 25" stroke="var(--azul)" stroke-width="7" fill="none" stroke-linecap="round" opacity=".16"/></svg>
+        <div class="barras-header">
+          <p class="stat-label" style="margin:0;">Sesiones por semana</p>
+          <div class="barras-nav">
+            <button class="progreso-nav-btn" id="btnProgAnt" aria-label="Periodo anterior">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <span class="barras-rango" id="progRango"></span>
+            <button class="progreso-nav-btn" id="btnProgSig" aria-label="Periodo siguiente">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="barras-fila" id="barrasSesiones"></div>
+        <p class="barras-leyenda" id="barrasLeyenda" style="display:none;"><span class="punto"></span>Esta semana</p>
+      </div>
+      <div class="stat-card full">
+        <div class="frase-fila">
+          <span class="frase-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></span>
+          <span>
+            <p class="stat-label" style="margin:0 0 4px;">Cómo te sentiste después de entrenar <span style="font-weight:400;">· últimos 7 días</span></p>
+            <p class="stat-frase">Con buena energía la mayoría de las veces</p>
+          </span>
+        </div>
+      </div>
+    </div>
+    <h3 class="seccion-titulo" style="margin-top:14px;">Tus hitos</h3>
+    <div class="hitos-lista" id="hitosLista"></div>
+    <div class="confianza-linea">
+      <span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.9 6.6L22 9.3l-5 4.9 1.2 7-6.2-3.6L5.8 21.2l1.2-7-5-4.9 7.1-.7L12 2z"/></svg>
+        Sigue sumando sesiones para desbloquear tu próximo logro.
+      </span>
+    </div>
+    <button class="btn-compartir-racha" id="btnCompartirRacha">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-3.9M8.6 13.5l6.8 3.9"/></svg>
+      Compartir tu racha
+      <span class="tag-proximamente">Próximamente</span>
+    </button>
+  </section>
+
+  <!-- ===== VISTA: PERFIL ===== -->
+  <section class="vista" data-vista="perfil">
+    <h2 style="font-size:20px;font-weight:800;margin:4px 0 16px;">Tu cuenta</h2>
+    <div class="plan-card">
+      <div class="fila1"><b>Plan anual</b><span class="badge">Activo</span></div>
+      <p>Próximo cobro: 12 de junio de 2027 · $69/año</p>
+    </div>
+
+    <h3 class="seccion-titulo" style="margin-top:0;">Cómo te hablamos</h3>
+    <div class="tono-opciones" id="tonoOpciones">
+      <button class="tono-op" data-tono="calma">Calma</button>
+      <button class="tono-op" data-tono="practico">Práctico</button>
+      <button class="tono-op" data-tono="energico">Enérgico</button>
+    </div>
+
+    <div class="perfil-card">
+      <button class="perfil-fila">
+        <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 0 1 4 4v1a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4z"/><path d="M5 20c.6-3.6 3.4-6 7-6s6.4 2.4 7 6"/></svg></span>
+        Tus restricciones
+        <span class="valor" id="valorRestricciones">Rodillas</span>
+      </button>
+      <button class="perfil-fila">
+        <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 4-1.5 5.5-2 6.5h16c-.5-1-2-2.5-2-6.5z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></span>
+        Recordatorio diario
+        <span class="valor">7:30 p. m.</span>
+      </button>
+      <button class="perfil-fila">
+        <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></span>
+        Reprogramar mi semana
+      </button>
+    </div>
+
+    <div class="perfil-card">
+      <button class="perfil-fila">
+        <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 1 1 4 2.8c-.8.3-1.1 1-1.1 1.7v.3M12 17h.01"/></svg></span>
+        Ayuda y soporte
+      </button>
+      <button class="perfil-fila">
+        <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span>
+        Cerrar sesión
+      </button>
+    </div>
+  </section>
+
+  <div class="bottom-nav-wrap">
+  <nav class="bottom-nav">
+    <button class="nav-item activo" data-nav="hoy">
+      <span class="nav-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>
+      <span>Hoy</span>
+    </button>
+    <button class="nav-item" data-nav="semana">
+      <span class="nav-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></span>
+      <span>Semana</span>
+    </button>
+    <button class="nav-item" data-nav="progreso">
+      <span class="nav-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V10M11 19V5M18 19v-7"/></svg></span>
+      <span>Progreso</span>
+    </button>
+    <button class="nav-item" data-nav="perfil">
+      <span class="nav-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span>
+      <span>Perfil</span>
+    </button>
+  </nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="celebracion-check" id="celebracionCheck" aria-hidden="true">
+    <svg class="celeb-badge" width="120" height="120" viewBox="0 0 120 120">
+      <circle class="celeb-anillo" cx="60" cy="60" r="40"/>
+      <circle class="celeb-circulo" cx="60" cy="60" r="34"/>
+      <path class="celeb-check" d="M44 61l11 11 23-23"/>
+    </svg>
+    <span class="celeb-particula" style="--dx:0px;--dy:-72px"></span>
+    <span class="celeb-particula" style="--dx:51px;--dy:-51px"></span>
+    <span class="celeb-particula" style="--dx:72px;--dy:0px"></span>
+    <span class="celeb-particula" style="--dx:51px;--dy:51px"></span>
+    <span class="celeb-particula" style="--dx:0px;--dy:72px"></span>
+    <span class="celeb-particula" style="--dx:-51px;--dy:51px"></span>
+    <span class="celeb-particula" style="--dx:-72px;--dy:0px"></span>
+    <span class="celeb-particula" style="--dx:-51px;--dy:-51px"></span>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ===== datos semilla (localStorage) =====
+  var HOY = new Date(2026,10,25); // miércoles 25 nov 2026 — fecha fija de referencia del prototipo
+  function iso(d){ return d.toISOString().slice(0,10); }
+  function claveDia(offsetDesdeLunes){
+    var lunes = new Date(HOY); lunes.setDate(HOY.getDate() - (HOY.getDay()===0?6:HOY.getDay()-1));
+    var d = new Date(lunes); d.setDate(lunes.getDate()+offsetDesdeLunes);
+    return d;
+  }
+
+  var SEED = {
+    tono: 'calma',
+    restricciones: ['rodillas'],
+    racha: 4,
+    mejorRacha: 9,
+    ejercicios: [
+      {id:'e1', nombre:'Movilidad de cadera sentada', meta:'3 series · sin equipo', instruccion:'Siéntate al borde de la silla y gira las caderas en círculos lentos.', hecho:true, saltado:false, icono:'cadera'},
+      {id:'e2', nombre:'Sentadilla asistida en silla', meta:'10 reps · silla', instruccion:'Apóyate en el respaldo y baja solo hasta donde te sientas firme.', hecho:true, saltado:false, icono:'sentadilla'},
+      {id:'e3', nombre:'Elevación de pierna', meta:'12 reps por lado', instruccion:'De pie y sostenida de una silla, eleva la pierna hacia el costado.', hecho:false, saltado:false, icono:'elevacion'}
+    ],
+    semana: [
+      {dow:0, nombre:'Movilidad suave', estado:'completado', min:10},
+      {dow:1, nombre:'Fuerza en silla', estado:'completado', min:15},
+      {dow:2, nombre:'Tu rutina de hoy', estado:'hoy', min:10},
+      {dow:3, nombre:'Equilibrio y core', estado:'pendiente', min:12},
+      {dow:4, nombre:'Movilidad suave', estado:'pendiente', min:10},
+      {dow:5, nombre:'Descanso activo', estado:'sinSesion', min:0},
+      {dow:6, nombre:'Descanso activo', estado:'sinSesion', min:0}
+    ],
+    sesionesMes: 11,
+    sesionesMesAnterior: 8,
+    constancia: 82,
+    constanciaAnterior: 76,
+    fechaRegistro: new Date(2026,9,12), // 12 oct 2026 — cuándo Marta empezó a usar Novaflex
+    // historial real de sesiones por semana para el gráfico de Progreso, por bloque de 4 semanas
+    // (0 = últimas 4 semanas hasta hoy; cada bloque anterior son 4 semanas más atrás)
+    historialBarras: { 0:[3,4,2,4], '-1':[2,3,4,3], '-2':[1,2,3,3], '-3':[1,2,2,3] },
+    hitos: [
+      {titulo:'4 días seguidos', detalle:'Tu racha actual', icono:'fuego'},
+      {titulo:'Primera semana completa', detalle:'Lograda el 9 de noviembre', icono:'medalla'},
+      {titulo:'10 sesiones completadas', detalle:'Lograda el 18 de noviembre', icono:'check'}
+    ]
+  };
+
+  // historial realista para semanas pasadas en la vista "Semana" (nunca repite el nombre/estado
+  // de la semana vigente, y jamás usa el texto "Tu rutina de hoy" fuera de la semana actual)
+  var NOMBRES_HISTORIAL = ['Movilidad suave','Fuerza en silla','Equilibrio y core','Estiramiento guiado','Fuerza funcional','Movilidad de hombros'];
+  var MINUTOS_HISTORIAL = [10,15,12,8,15,10];
+  function diaHistorico(offsetSemana, i, fecha){
+    if(fecha && fecha < SEED.fechaRegistro) return {nombre:'Aún no estabas aquí', estado:'antesRegistro', min:0};
+    if(i>=5) return {nombre:'Descanso activo', estado:'sinSesion', min:0};
+    var idx = (Math.abs(offsetSemana)*3 + i) % NOMBRES_HISTORIAL.length;
+    var reprogramado = (Math.abs(offsetSemana)+i) % 7 === 0;
+    return {nombre:NOMBRES_HISTORIAL[idx], min:MINUTOS_HISTORIAL[idx], estado: reprogramado ? 'reprogramado' : 'completado'};
+  }
+
+  var DOW = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+  var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var DIAS_LARGO = ['miércoles','jueves','viernes','sábado','domingo','lunes','martes'];
+
+  function fechaLarga(d){
+    var dias = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+    return dias[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()];
+  }
+  document.getElementById('fechaHoy').textContent = fechaLarga(HOY).replace(/^./, function(c){return c.toUpperCase();});
+
+  // ===== render: Hoy =====
+  var lista = document.getElementById('listaEjercicios');
+  var ES_DESCANSO = (HOY.getDay()===0 || HOY.getDay()===6); // domingo o sábado: día de descanso
+  var ICONOS_EJERCICIO = {
+    cadera: '<path d="M6 12h12M8 7l-2 5 2 5M16 7l2 5-2 5"/>',
+    sentadilla: '<path d="M12 4v15M8 8l4-4 4 4M8 15l4 4 4-4"/>',
+    elevacion: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'
+  };
+  function renderEjercicios(){
+    lista.innerHTML = '';
+    SEED.ejercicios.forEach(function(ej){
+      var fila = document.createElement('div');
+      fila.className = 'fila-ejercicio' + (ej.hecho ? ' hecho' : '') + (ej.saltado ? ' saltado' : '');
+      fila.dataset.id = ej.id;
+      var pathIcono = ICONOS_EJERCICIO[ej.icono] || ICONOS_EJERCICIO.cadera;
+      fila.innerHTML =
+        '<div class="fe-principal">' +
+          '<span class="fe-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+pathIcono+'</svg></span>' +
+          '<span class="fe-texto"><p class="fe-nombre">'+ej.nombre+'</p><p class="fe-meta">'+ej.meta+'</p><p class="fe-instruccion">'+ej.instruccion+'</p></span>' +
+        '</div>' +
+        '<button type="button" class="fe-check-btn" aria-label="'+(ej.hecho ? 'Marcar como pendiente' : 'Marcar como hecho')+'">' +
+          '<span class="fe-check">'+(ej.hecho ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>' : '')+'</span>' +
+        '</button>' +
+        (ej.hecho ? '' : ej.saltado ?
+          '<button type="button" class="fe-saltar" title="Deshacer" aria-label="Deshacer, incluir este ejercicio de nuevo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4-4 4-4"/><path d="M5 10h8a5 5 0 0 1 0 10h-1"/></svg><span>Deshacer</span></button>'
+          : '<button type="button" class="fe-saltar" title="Omitir por hoy" aria-label="Omitir este ejercicio por hoy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l6 7-6 7"/><path d="M13 5l6 7-6 7"/></svg><span>Omitir</span></button>');
+      fila.querySelector('.fe-check-btn').addEventListener('click', function(){
+        var vaACompletarse = !ej.hecho;
+        ej.hecho = !ej.hecho;
+        if(ej.hecho) ej.saltado = false;
+        renderEjercicios();
+        if(vaACompletarse) celebrarCompletado();
+      });
+      var btnSaltar = fila.querySelector('.fe-saltar');
+      if(btnSaltar){
+        btnSaltar.addEventListener('click', function(){
+          ej.saltado = !ej.saltado;
+          renderEjercicios();
+        });
+      }
+      lista.appendChild(fila);
+    });
+    actualizarBotonHero();
+  }
+
+  function actualizarBotonHero(){
+    var pendientes = SEED.ejercicios.filter(function(e){ return !e.saltado; });
+    var total = pendientes.length;
+    var hechos = pendientes.filter(function(e){ return e.hecho; }).length;
+    var texto = document.getElementById('btnEmpezarTexto');
+    var btn = document.getElementById('btnEmpezar');
+    var barra = document.getElementById('heroProgresoBarra');
+    barra.style.width = total>0 ? Math.round((hechos/total)*100)+'%' : '100%';
+    if(total===0){
+      texto.textContent = 'Sin ejercicios pendientes hoy';
+      btn.classList.remove('completo');
+      btn.disabled = true;
+    } else if(hechos >= total){
+      var yaCelebrado = btn.classList.contains('completo');
+      texto.textContent = '¡Rutina completa de hoy!';
+      btn.classList.add('completo');
+      btn.disabled = true;
+      if(!yaCelebrado){
+        btn.classList.remove('celebrar'); void btn.offsetWidth; btn.classList.add('celebrar');
+      }
+    } else if(hechos === 0){
+      texto.textContent = 'Empezar mi rutina';
+      btn.classList.remove('completo');
+      btn.disabled = false;
+    } else {
+      texto.textContent = 'Siguiente ejercicio (' + hechos + ' de ' + total + ')';
+      btn.classList.remove('completo');
+      btn.disabled = false;
+    }
+  }
+
+  if(ES_DESCANSO){
+    document.querySelector('.hero-kicker').lastChild.textContent = ' Día de descanso';
+    document.getElementById('heroTitulo').textContent = 'Hoy no hay rutina';
+    document.getElementById('heroSub').textContent = 'El descanso también construye tu constancia. Mañana seguimos.';
+    document.querySelector('.hero-meta').style.display = 'none';
+    document.getElementById('heroProgresoBarra').parentElement.style.display = 'none';
+    document.getElementById('btnEmpezar').style.display = 'none';
+    document.getElementById('insightTexto').textContent = 'Los días de descanso cuentan tanto como los de entrenamiento: así tu cuerpo recupera.';
+    document.getElementById('seccionPlanTitulo').style.display = 'none';
+    lista.style.display = 'none';
+  } else {
+    renderEjercicios();
+  }
+
+  var rachaTexto = { calma:'Llevas 4 días — vas con calma y constancia.', practico:'4 días seguidos. Así se construye el hábito.', energico:'¡4 días seguidos! Tu racha va con todo.' };
+  (function(){
+    var chip = document.getElementById('rachaChip');
+    chip.lastChild.textContent = ''; // limpia el texto estático "4 días" del HTML
+    var span = document.createElement('span');
+    span.id = 'rachaNum';
+    span.textContent = '0';
+    chip.appendChild(span);
+    chip.appendChild(document.createTextNode(' días'));
+    animarNumero(span, SEED.racha);
+  })();
+  document.getElementById('btnEmpezar').addEventListener('click', function(){
+    var siguiente = SEED.ejercicios.find(function(e){ return !e.hecho && !e.saltado; });
+    if(siguiente){ siguiente.hecho = true; renderEjercicios(); celebrarCompletado(); }
+  });
+
+  function celebrarCompletado(){
+    var el = document.getElementById('celebracionCheck');
+    if(!el) return;
+    el.classList.remove('activa');
+    void el.offsetWidth;
+    el.classList.add('activa');
+  }
+
+  // ===== render: Semana =====
+  var semanaOffset = 0;
+  var LIMITE_SEMANAS_ATRAS = -8; // ~2 meses de historial en este prototipo
+  function notaDia(estado, nombre, minutos){
+    switch(estado){
+      case 'completado': return 'Hiciste "'+nombre+'" ('+minutos+' min). Suma a tu racha.';
+      case 'pendiente': return 'Si no te viene bien, reprográmala en tu perfil.';
+      case 'hoy': return 'Tócala para empezarla ahora.';
+      case 'sinSesion': return 'Tu día de descanso programado.';
+      case 'reprogramado': return 'Moviste "'+nombre+'" a otro día esta semana.';
+      case 'antesRegistro': return 'Aún no tenías la cuenta creada en este día.';
+      default: return '';
+    }
+  }
+  var ESTADO_LABEL = {completado:'Completado', pendiente:'Pendiente', hoy:'Hoy', sinSesion:'Sin sesión', reprogramado:'Reprogramado', antesRegistro:'Antes de empezar'};
+  function renderSemana(){
+    var grid = document.getElementById('diasGrid');
+    grid.innerHTML = '';
+    var lunes = claveDia(0 + semanaOffset*7);
+    var domingo = new Date(lunes); domingo.setDate(lunes.getDate()+6);
+    document.getElementById('semanaRango').textContent =
+      lunes.getDate() + (lunes.getMonth()!==domingo.getMonth() ? ' ' + MESES[lunes.getMonth()].slice(0,3) : '') +
+      ' – ' + domingo.getDate() + ' ' + MESES[domingo.getMonth()].slice(0,3);
+    document.getElementById('btnSemanaSig').disabled = semanaOffset >= 0;
+    document.getElementById('btnSemanaAnt').disabled = semanaOffset <= LIMITE_SEMANAS_ATRAS;
+
+    var completadas = SEED.semana.filter(function(d){return d.estado==='completado';}).length;
+    if(semanaOffset===0){
+      document.getElementById('semanaInsight').style.display='block';
+      document.getElementById('semanaInsight').querySelector('b').innerHTML = '<span id="semanaNum" class="semana-num">0</span><span class="semana-de">de 5 sesiones</span>';
+      animarNumero(document.getElementById('semanaNum'), completadas);
+      var promedioHistorico = SEED.historialBarras[0].slice(0,3).reduce(function(a,b){return a+b;},0) / 3;
+      var textoInsight;
+      if(completadas === 0){
+        textoInsight = 'Esta semana recién empieza. Tu primera sesión te espera.';
+      } else if(completadas >= Math.ceil(promedioHistorico)){
+        textoInsight = 'Vas mejor que tu promedio de semanas anteriores.';
+      } else {
+        textoInsight = 'Sigue así — cada sesión suma a tu constancia.';
+      }
+      document.getElementById('semanaInsightTexto').textContent = textoInsight;
+    } else {
+      document.getElementById('semanaInsight').style.display='none';
+    }
+
+    document.getElementById('btnVolverHoy').style.display = semanaOffset===0 ? 'none' : 'inline-flex';
+
+    SEED.semana.forEach(function(d, i){
+      var fecha = new Date(lunes); fecha.setDate(lunes.getDate()+i);
+      var esHoy = semanaOffset===0 && d.estado==='hoy';
+      // una semana pasada no puede repetir el nombre/duración/estado de la semana vigente,
+      // ni mostrar el texto "Tu rutina de hoy" fuera de la semana actual: se usa historial real.
+      var info = semanaOffset===0 ? d : diaHistorico(semanaOffset, i, fecha);
+      var estado = info.estado;
+      var nombre = info.nombre;
+      var minutos = info.min;
+      var fila = document.createElement('button');
+      fila.type = 'button';
+      fila.className = 'dia-fila' + (esHoy ? ' es-hoy' : '');
+      fila.style.animationDelay = (i*0.05)+'s';
+      var estadoLabel = ESTADO_LABEL[estado];
+      var meta = estado==='antesRegistro' ? 'Sin cuenta aún' : estado==='reprogramado' ? 'Movida a otro día' : (minutos>0 ? minutos+' min' : 'Descanso programado');
+      fila.innerHTML =
+        '<span class="dia-fecha"><span class="dow">'+DOW[i]+'</span><span class="num">'+fecha.getDate()+'</span></span>'+
+        '<span class="dia-info"><p class="nombre">'+nombre+'</p><p class="meta">'+meta+'</p><p class="dia-nota">'+notaDia(estado,nombre,minutos)+'</p></span>'+
+        '<span class="dia-estado '+estado+'">'+estadoLabel+'</span>'+
+        (esHoy ? '' : '<svg class="dia-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>');
+      fila.addEventListener('click', function(){
+        if(esHoy){ mostrarVista('hoy'); return; }
+        fila.classList.toggle('abierta');
+      });
+      grid.appendChild(fila);
+    });
+  }
+  document.getElementById('btnSemanaAnt').addEventListener('click', function(){ if(semanaOffset>LIMITE_SEMANAS_ATRAS){ semanaOffset--; renderSemana(); } });
+  document.getElementById('btnSemanaSig').addEventListener('click', function(){ if(semanaOffset<0){ semanaOffset++; renderSemana(); } });
+  document.getElementById('btnVolverHoy').addEventListener('click', function(){ semanaOffset=0; renderSemana(); });
+  renderSemana();
+
+  // ===== render: Progreso =====
+  function animarNumero(el, destino){
+    var inicio = 0, dur = 700, t0 = performance.now();
+    function paso(t){
+      var p = Math.min(1,(t-t0)/dur);
+      var ease = 1 - Math.pow(1-p,3);
+      el.textContent = Math.round(inicio + (destino-inicio)*ease);
+      if(p<1) requestAnimationFrame(paso);
+    }
+    requestAnimationFrame(paso);
+  }
+  var progresoOffset = 0; // bloques de 4 semanas; 0 = las últimas 4 hasta hoy
+  var LIMITE_BLOQUES_ATRAS = -3;
+  function renderBarras(){
+    var cont = document.getElementById('barrasSesiones');
+    cont.innerHTML = '';
+    var semanas = [];
+    for(var j=0;j<=3;j++){
+      semanas.push(claveDia(progresoOffset*28 - (3-j)*7));
+    }
+    var primera = semanas[0], ultima = new Date(semanas[3]); ultima.setDate(ultima.getDate()+6);
+    document.getElementById('progRango').textContent =
+      primera.getDate()+' '+MESES[primera.getMonth()].slice(0,3)+' – '+ultima.getDate()+' '+MESES[ultima.getMonth()].slice(0,3);
+    document.getElementById('btnProgSig').disabled = progresoOffset >= 0;
+    document.getElementById('btnProgAnt').disabled = progresoOffset <= LIMITE_BLOQUES_ATRAS;
+
+    var valores = SEED.historialBarras[progresoOffset] || SEED.historialBarras[LIMITE_BLOQUES_ATRAS];
+    var max = Math.max.apply(null, valores) || 1;
+    valores.forEach(function(v,i){
+      var b = document.createElement('div');
+      b.className = 'barra';
+      var etiqueta = semanas[i].getDate()+' '+MESES[semanas[i].getMonth()].slice(0,3);
+      var esActual = progresoOffset===0 && i===3;
+      b.innerHTML = '<b style="--h:'+(v/max)+'; animation-delay:'+(i*0.08)+'s"></b>'+(esActual ? '<span class="marca-actual" aria-hidden="true"></span>' : '')+'<i class="valor">'+v+'</i>'+'<span>'+etiqueta+'</span>';
+      cont.appendChild(b);
+    });
+    document.getElementById('barrasLeyenda').style.display = progresoOffset===0 ? 'flex' : 'none';
+  }
+  document.getElementById('btnProgAnt').addEventListener('click', function(){ if(progresoOffset>LIMITE_BLOQUES_ATRAS){ progresoOffset--; renderBarras(); } });
+  document.getElementById('btnProgSig').addEventListener('click', function(){ if(progresoOffset<0){ progresoOffset++; renderBarras(); } });
+
+  var progresoRenderizado = false;
+  function renderProgreso(){
+    if(progresoRenderizado) return;
+    progresoRenderizado = true;
+    animarNumero(document.getElementById('numSesiones'), SEED.sesionesMes);
+    animarNumero(document.getElementById('numConstancia'), SEED.constancia);
+    var deltaSesiones = SEED.sesionesMes - SEED.sesionesMesAnterior;
+    document.querySelector('#tendenciaSesiones span').textContent = (deltaSesiones>=0?'+':'') + deltaSesiones + ' vs. mes ant.';
+    var deltaConstancia = SEED.constancia - SEED.constanciaAnterior;
+    document.querySelector('#tendenciaConstancia span').textContent = (deltaConstancia>=0?'+':'') + deltaConstancia + '% vs. mes ant.';
+    renderBarras();
+    var iconos = {
+      fuego:{svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3-2 4-2 7a4 4 0 0 0 8 0c0-1-.3-2-1-3 2 1 3 3.5 3 6a7 7 0 0 1-14 0c0-5 4-6 6-10z"/></svg>', color:'c-naranja'},
+      medalla:{svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 22l5-3 5 3-1.5-7.5"/></svg>', color:'c-oro'},
+      check:{svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>', color:'c-verde'}
+    };
+    var hitosEl = document.getElementById('hitosLista');
+    if(!SEED.hitos || SEED.hitos.length===0){
+      hitosEl.innerHTML = '<p style="font-size:13px;color:var(--texto-2);text-align:center;padding:20px 12px;">Aún no tienes hitos — completa tu primera semana para desbloquear el primero.</p>';
+      return;
+    }
+    SEED.hitos.forEach(function(h,i){
+      var fila = document.createElement('div');
+      fila.className = 'hito-fila' + (h.icono==='fuego' ? ' hito-actual' : '');
+      fila.style.animationDelay = (i*0.06)+'s';
+      var ic = iconos[h.icono];
+      var badgeEnCurso = i===0 ? '<span class="hito-badge">En curso</span>' : '';
+      fila.innerHTML = '<span class="hito-ic '+ic.color+'">'+ic.svg+'</span><span class="texto"><b>'+h.titulo+badgeEnCurso+'</b><span>'+h.detalle+'</span></span>';
+      hitosEl.appendChild(fila);
+    });
+
+    var compartirBtn = document.getElementById('btnCompartirRacha');
+    if(compartirBtn && !compartirBtn.dataset.wired){
+      compartirBtn.dataset.wired = '1';
+      compartirBtn.addEventListener('click', function(){
+        mostrarToast('Compartir se activa cuando conectemos esa función.');
+      });
+    }
+  }
+
+  // ===== toast simple (para acciones aún no conectadas) =====
+  var toastTimer = null;
+  function mostrarToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('visible'); }, 2200);
+  }
+  var MENSAJES_PERFIL = [
+    'Para cambiar tus restricciones vas a necesitar tu cuenta conectada — llega en la próxima etapa.',
+    'El recordatorio diario se activa cuando conectemos las notificaciones.',
+    'Vas a poder reprogramar tu semana completa muy pronto.',
+    'El soporte en vivo se activa cuando conectemos los servicios de ayuda.',
+    'Sesión cerrada (vista previa — sin conexión real todavía).'
+  ];
+  document.querySelectorAll('.perfil-fila').forEach(function(btn, i){
+    btn.addEventListener('click', function(){ mostrarToast(MENSAJES_PERFIL[i] || 'Esto estará disponible pronto.'); });
+  });
+
+  // ===== render: Perfil =====
+  function renderPerfil(){
+    document.querySelectorAll('.tono-op').forEach(function(btn){
+      btn.classList.toggle('sel', btn.dataset.tono === SEED.tono);
+      btn.onclick = function(){ SEED.tono = btn.dataset.tono; renderPerfil(); };
+    });
+    var nombres = {rodillas:'Rodillas', espalda:'Espalda', hombros:'Hombros y cuello', cirugia:'Cirugía reciente'};
+    document.getElementById('valorRestricciones').textContent = SEED.restricciones.map(function(r){return nombres[r]||r;}).join(', ') || 'Ninguna';
+  }
+  renderPerfil();
+
+  // ===== navegación inferior =====
+  var vistas = document.querySelectorAll('.vista');
+  var navItems = document.querySelectorAll('.nav-item');
+  function mostrarVista(nombre){
+    vistas.forEach(function(v){ v.classList.toggle('activa', v.dataset.vista===nombre); });
+    navItems.forEach(function(n){ n.classList.toggle('activo', n.dataset.nav===nombre); });
+    window.scrollTo(0,0);
+    if(nombre==='progreso') renderProgreso();
+  }
+  navItems.forEach(function(n){
+    n.addEventListener('click', function(){ mostrarVista(n.dataset.nav); });
+  });
+  var avatarBtn = document.getElementById('avatarBtn');
+  if(avatarBtn){ avatarBtn.addEventListener('click', function(){ mostrarVista('perfil'); }); }
+
+  // Estado de error de carga: hoy (errorEjercicios), semana (errorDias) y progreso (errorProgreso)
+  // quedan listos aquí para conectarse a la carga real de datos en la próxima etapa (servicios externos).
+  function mostrarEstadoError(id, contenidoId){
+    var err = document.getElementById(id);
+    var contenido = contenidoId ? document.getElementById(contenidoId) : null;
+    if(err) err.classList.add('visible');
+    if(contenido) contenido.style.display = 'none';
+  }
+  function ocultarEstadoError(id, contenidoId){
+    var err = document.getElementById(id);
+    var contenido = contenidoId ? document.getElementById(contenidoId) : null;
+    if(err) err.classList.remove('visible');
+    if(contenido) contenido.style.display = '';
+  }
+  document.querySelectorAll('[data-reintentar]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var cual = btn.dataset.reintentar;
+      var mapa = {ejercicios:['errorEjercicios','listaEjercicios'], dias:['errorDias','diasGrid'], progreso:['errorProgreso','statsGrid']};
+      var par = mapa[cual];
+      if(par) ocultarEstadoError(par[0], par[1]);
+      mostrarToast('Reintentando…');
+    });
+  });
+})();
+</script>
+</body>
+</html>

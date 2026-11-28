@@ -43,7 +43,16 @@ Rutinas de fuerza, movilidad y elasticidad para personas de 40-70 años (hombres
 
 ## Decisiones técnicas
 - Generación de rutina: biblioteca de ejercicios curada/revisada + MOTOR DE REGLAS de adaptación (objetivo × nivel × tiempo × lugar/equipo × restricciones) — NO un modelo de IA que invente ejercicios desde cero (decisión del usuario, reduce costo por usuario y riesgo de seguridad). La foto del entorno alimenta esas reglas (detectar lugar/equipo disponible), no genera el ejercicio directamente.
-- (pendientes: framework, modelo de datos, auth — se definen en Sesión 1 avanzada)
+- **Stack de Sesión 6 (servicios externos)**: enfoque liviano elegido por el usuario — páginas HTML/CSS/JS autocontenidas (ya construidas) que se conectan a Supabase con su conector cargado desde la web (`supabase-js` vía CDN), sin paso de instalación/build de Next.js. Publicación estática directa (Vercel sin build step).
+- **Supabase conectado** (proyecto `fpbidpilycaxpkupsdhc`, org `douglasmrodriguez-wq's Org`, región us-east-2, URL `https://fpbidpilycaxpkupsdhc.supabase.co`): esquema inicial aplicado con RLS en las 4 tablas:
+  - `profiles` (1:1 con auth.users — datos del onboarding: objetivo, nivel, tiempo, lugar, equipo, restricciones, tono, racha) con trigger `handle_new_user` que crea la fila automáticamente al registrarse (execute revocado a anon/authenticated tras advisory de seguridad — ya limpio).
+  - `ejercicios` (catálogo curado, lectura pública, escritura solo desde el panel de Supabase con el rol de servicio).
+  - `sesiones_ejercicio` (el plan diario + historial de cada usuario — la tabla del loop de retención: hecho/saltado/completado_en).
+  - `eventos` (analítica/funnel: landing_vista, onboarding_iniciado, etc. — inserción abierta incluso anónima, sin lectura desde el cliente).
+  - `get_advisors(security)` limpio tras la corrección.
+- **Auth**: Supabase Auth con enlace mágico por email (passwordless) — decisión por UX sin fricción para el público 40-70 (regla "Auth sin fricción" del SO), jerarquía de `26-AUTH-MODERNO.md`.
+- Clave publicable (`anon`/`sb_publishable_...`) y URL del proyecto: seguras para incrustar en el frontend (están diseñadas para eso, protegidas por RLS) — NUNCA la `service_role`.
+- Pendiente de esta misma sesión: conectar el login/registro real y las pantallas de la app interna (Hoy/Semana/Progreso/Perfil) a estas tablas (hoy siguen usando el SEED local) — se hace junto con/justo después de publicar en Vercel para probar contra la app real en vivo.
 
 ## Constitución del Producto (B3)
 - Primera victoria (<5 min): el usuario toma una foto de su espacio → en segundos ve su rutina de hoy lista para empezar (fricción mínima, patrón Cal AI/fitness).

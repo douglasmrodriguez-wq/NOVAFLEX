@@ -66,7 +66,9 @@ header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.85);backdro
 .entrar{display:inline-flex;align-items:center;min-height:44px;font-size:13.5px;font-weight:600;color:var(--texto-2);text-decoration:none;}
 
 /* hero */
-.hero{position:relative;overflow:hidden;padding:48px 0 56px;}
+.hero-banner{position:relative;margin:0 0 36px;overflow:hidden;border-radius:0 0 28px 28px;box-shadow:0 20px 45px -20px rgba(10,30,70,.35);}
+.hero-banner img{width:100%;height:auto;display:block;}
+.hero{position:relative;overflow:hidden;padding:0 0 56px;}
 .hero-mesh{position:absolute;inset:-20% -10% auto -10%;height:480px;z-index:0;
   background:
     radial-gradient(420px 320px at 15% 10%, rgba(10,92,232,.14), transparent 60%),
@@ -246,6 +248,10 @@ footer{padding:40px 0 100px;font-size:12.5px;color:var(--texto-2);}
 
 <!-- 1. HERO -->
 <section class="hero" id="inicio">
+  <div class="hero-banner">
+    <img src="assets/hero-pareja.jpg" width="1400" height="933" loading="eager" fetchpriority="high"
+      alt="Pareja de adultos mayores sonriente, activa y saludable — Novaflex: Fuerza, Movilidad, Longevidad. Entrena hoy, vive mejor mañana.">
+  </div>
   <div class="hero-mesh"></div>
   <div class="wrap hero-grid">
     <div class="reveal">

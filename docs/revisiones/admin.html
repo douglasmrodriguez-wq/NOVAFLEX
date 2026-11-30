@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="es" class="verificando-sesion">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novaflex — Panel del dueño</title>
+<meta name="description" content="Panel de administración de Novaflex: ventas, ganancia real, usuarios y salud del negocio.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="assets/novaflex-icono.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="assets/supabase-config.js"></script>
+<script src="assets/analytics.js"></script>
+<style>
+html.verificando-sesion body{visibility:hidden;}
+:root{
+  --azul:#0a5ce8; --azul-profundo:#004ac3;
+  --verde:#19b24a; --naranja:#ff7a1a; --morado:#6d41dc; --rojo:#e4572e; --amarillo:#ffc107;
+  --texto-1:#16213a; --texto-2:#5b6478; --texto-3:#8893a7;
+  --bg-base:#ffffff; --bg-elevado:#f6f8fd; --bg-elevado-2:#eef2fb; --bg-chip:#f2f6fd;
+  --borde:#e3e8f3;
+  --radius-card:18px; --radius-btn:15px;
+}
+*{box-sizing:border-box;}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2.5px solid var(--azul);outline-offset:2px;border-radius:8px;}
+body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--texto-1);background:var(--bg-elevado);line-height:1.45;-webkit-font-smoothing:antialiased;}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+
+/* ===== shell ===== */
+.shell{max-width:1180px;margin:0 auto;padding:0 20px 80px;}
+.topbar{position:sticky;top:0;z-index:20;background:var(--bg-elevado);padding:18px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--borde);margin-bottom:22px;}
+.topbar-marca{display:flex;align-items:center;gap:10px;}
+.topbar-marca img{width:32px;height:32px;}
+.topbar-marca h1{font-size:16px;font-weight:700;margin:0;}
+.topbar-marca span{font-size:12px;color:var(--texto-2);display:block;}
+.topbar-acciones{display:flex;align-items:center;gap:10px;}
+.chip-admin{font-size:12px;font-weight:600;color:var(--azul-profundo);background:var(--bg-chip);padding:6px 12px;border-radius:999px;}
+.btn-salir{font-family:inherit;font-size:13px;font-weight:600;color:var(--texto-2);background:none;border:1px solid var(--borde);border-radius:999px;padding:8px 14px;cursor:pointer;transition:background .15s ease;}
+.btn-salir:hover{background:var(--bg-chip);}
+
+/* ===== banner de avisos ===== */
+.banner{border-radius:var(--radius-card);padding:16px 18px;margin-bottom:24px;display:flex;flex-direction:column;gap:10px;opacity:0;animation:entra .4s cubic-bezier(.16,1,.3,1) both;}
+.banner.ok{background:#e3f8e2;border:1px solid #b9e6b4;}
+.banner.espera{background:var(--bg-chip);border:1px solid var(--borde);}
+.banner.alerta{background:#fff3ea;border:1px solid #ffd3ae;}
+.banner-fila{display:flex;align-items:flex-start;gap:10px;}
+.banner-fila b{font-size:14px;}
+.banner-item{font-size:13px;color:var(--texto-2);line-height:1.5;padding:10px 0 0;border-top:1px dashed rgba(0,0,0,.08);}
+.banner-item:first-child{border-top:none;padding-top:0;}
+.banner-item strong{color:var(--texto-1);}
+
+/* ===== secciones ===== */
+.seccion{margin-bottom:34px;}
+.seccion-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+.seccion-head .btn-primario{flex-shrink:0;white-space:nowrap;}
+.seccion-head h2{font-size:18px;font-weight:700;margin:0;}
+.seccion-head p{font-size:12.5px;color:var(--texto-2);margin:2px 0 0;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;}
+/* entrada escalonada: cada card siguiente aparece un poco después que la anterior */
+.grid .card:nth-child(1),.grid-2 .card:nth-child(1){animation-delay:.03s;}
+.grid .card:nth-child(2),.grid-2 .card:nth-child(2){animation-delay:.09s;}
+.grid .card:nth-child(3),.grid-2 .card:nth-child(3){animation-delay:.15s;}
+.grid .card:nth-child(4){animation-delay:.21s;}
+.grid .card:nth-child(n+5){animation-delay:.27s;}
+
+.card{background:var(--bg-base);border:1px solid var(--borde);border-top:3px solid transparent;border-radius:var(--radius-card);padding:18px 18px 16px;opacity:0;animation:entra .4s cubic-bezier(.16,1,.3,1) both;box-shadow:0 2px 10px -4px rgba(22,33,58,.08),0 1px 2px rgba(22,33,58,.04);}
+.card.acento-azul{border-top-color:var(--azul);}
+.card.acento-verde{border-top-color:var(--verde);}
+.card.acento-morado{border-top-color:var(--morado);}
+.card.acento-naranja{border-top-color:var(--naranja);}
+.pill-bloqueado{display:inline-block;font-size:10.5px;font-weight:700;color:#b45f0a;background:#fff3ea;border:1px solid #ffd3ae;padding:2px 8px;border-radius:999px;margin-bottom:8px;letter-spacing:.2px;}
+.card-icono{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+/* hairline con degradé — el mismo dispositivo de marca que landing/onboarding,
+   para que el panel se lea como Novaflex y no como un dashboard SaaS genérico */
+.card-hairline{height:2px;width:26px;border-radius:2px;background:linear-gradient(90deg,var(--azul),var(--morado));margin:0 0 10px;}
+/* tercer nivel de profundidad (hundido) para los paneles de detalle dentro de una tarjeta */
+.panel-hundido{background:var(--bg-elevado);border-radius:12px;padding:10px 12px;box-shadow:inset 0 1px 3px rgba(22,33,58,.06);}
+.card-icono svg{width:17px;height:17px;}
+.card-icono.azul{background:rgba(10,92,232,.1);color:var(--azul);}
+.card-icono.verde{background:rgba(25,178,74,.1);color:var(--verde);}
+.card-icono.morado{background:rgba(109,65,220,.1);color:var(--morado);}
+.card-icono.naranja{background:rgba(255,122,26,.1);color:var(--naranja);}
+.card-label{font-size:12px;font-weight:600;color:var(--texto-2);margin:0 0 6px;text-transform:uppercase;letter-spacing:.3px;}
+.card-hero{font-size:30px;font-weight:800;margin:0;letter-spacing:-.5px;}
+.card-hero.chico{font-size:22px;}
+.card-insight{font-size:12.5px;color:var(--texto-2);margin:6px 0 0;}
+.card-insight b{color:var(--texto-1);}
+.card-sin-datos{font-size:13px;color:var(--texto-3);margin:4px 0 0;font-style:italic;}
+.card-nota{font-size:11.5px;color:var(--texto-3);margin-top:8px;border-top:1px dashed var(--borde);padding-top:8px;}
+
+/* barras tufte */
+.barras{display:flex;align-items:flex-end;gap:6px;height:64px;margin:12px 0 6px;}
+.barra{flex:1;background:var(--bg-chip);border-radius:4px 4px 0 0;position:relative;min-height:2px;}
+.barra b{position:absolute;inset:0;background:var(--azul);border-radius:4px 4px 0 0;width:100%;height:0;transition:height .6s cubic-bezier(.16,1,.3,1);}
+.barras-labels{display:flex;gap:6px;}
+.barras-labels span{flex:1;text-align:center;font-size:10.5px;color:var(--texto-3);}
+
+/* funnel */
+.funnel-fila{display:grid;grid-template-columns:140px 1fr 46px;align-items:center;gap:10px;margin-bottom:8px;}
+.funnel-nombre{font-size:12.5px;color:var(--texto-2);}
+.funnel-barra{height:10px;border-radius:999px;background:var(--bg-chip);overflow:hidden;}
+.funnel-barra b{display:block;height:100%;background:linear-gradient(90deg,var(--azul),var(--morado));width:0;border-radius:999px;transition:width .6s cubic-bezier(.16,1,.3,1);}
+.funnel-pct{font-size:12px;font-weight:700;text-align:right;color:var(--texto-1);}
+
+/* tabla simple */
+.tabla{width:100%;border-collapse:collapse;font-size:12.5px;}
+.tabla th{text-align:left;color:var(--texto-3);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.3px;padding:6px 8px;border-bottom:1px solid var(--borde);}
+.tabla td{padding:8px 8px;border-bottom:1px solid var(--bg-elevado-2);color:var(--texto-1);}
+.tabla tr:last-child td{border-bottom:none;}
+.tabla tbody tr:nth-child(even){background:var(--bg-elevado);}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;}
+.badge.rojo{background:#fde3da;color:#b23a12;}
+.badge.verde{background:#dff3de;color:#1f6d2b;}
+.badge.gris{background:var(--bg-chip);color:var(--texto-2);}
+
+/* agregar usuario */
+.btn-primario{font-family:inherit;font-size:13.5px;font-weight:700;color:#fff;background:var(--azul);border:none;border-radius:999px;padding:10px 18px;cursor:pointer;transition:transform .1s ease,background .15s ease;}
+.btn-primario:hover{background:var(--azul-profundo);}
+.btn-primario:active{transform:scale(.97);}
+.btn-primario:disabled{opacity:.6;cursor:default;}
+.overlay{position:fixed;inset:0;background:rgba(22,33,58,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s ease;}
+.overlay.abierto{opacity:1;pointer-events:auto;}
+.modal{background:#fff;border-radius:var(--radius-card);padding:24px;max-width:380px;width:100%;box-shadow:0 20px 60px -12px rgba(22,33,58,.35);}
+.modal h3{margin:0 0 4px;font-size:17px;}
+.modal p{margin:0 0 16px;font-size:13px;color:var(--texto-2);}
+.campo{margin-bottom:12px;}
+.campo label{display:block;font-size:12.5px;font-weight:600;margin-bottom:5px;}
+.campo input{width:100%;font-family:inherit;font-size:14px;padding:11px 13px;border:1.5px solid var(--borde);border-radius:11px;background:var(--bg-elevado);}
+.campo input:focus{border-color:var(--azul);outline:none;background:#fff;}
+.modal-acciones{display:flex;gap:10px;margin-top:18px;}
+.btn-secundario{flex:1;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--texto-2);background:var(--bg-chip);border:none;border-radius:999px;padding:11px;cursor:pointer;}
+.modal-acciones .btn-primario{flex:1;}
+.modal-msg{font-size:12.5px;margin-top:10px;padding:10px 12px;border-radius:10px;}
+.modal-msg.ok{background:#e3f8e2;color:#1f6d2b;}
+.modal-msg.error{background:#fde3da;color:#b23a12;}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(10px);background:var(--texto-1);color:#fff;font-size:13px;font-weight:600;line-height:1.4;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:80;max-width:86%;text-align:center;}
+.toast.visible{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@keyframes entra{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.estado-cargando{display:flex;align-items:center;justify-content:center;min-height:100dvh;font-size:13px;color:var(--texto-2);}
+
+/* skeleton de carga por sección (mientras llega la consulta real) */
+.skeleton-card{background:var(--bg-base);border:1px solid var(--borde);border-radius:var(--radius-card);padding:18px;box-shadow:0 2px 10px -4px rgba(22,33,58,.08);}
+.skeleton-linea{height:11px;border-radius:5px;background:linear-gradient(90deg,var(--bg-chip) 25%,var(--bg-elevado-2) 50%,var(--bg-chip) 75%);background-size:200% 100%;animation:brillo 1.4s ease-in-out infinite;}
+.skeleton-linea.corta{width:40%;margin-bottom:10px;}
+.skeleton-linea.hero{width:65%;height:26px;margin-bottom:8px;}
+.skeleton-linea.larga{width:85%;}
+@keyframes brillo{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+@media (max-width:640px){
+  .funnel-fila{grid-template-columns:100px 1fr 40px;}
+  .seccion-head{flex-direction:column;align-items:stretch;}
+  .seccion-head .btn-primario{width:100%;}
+}
+
+/* secciones plegables: Ganancia real y Negocio dependen por completo de
+   conectar Hotmart, así que empiezan plegadas para no alargar el scroll con
+   tarjetas "sin datos" repetidas — Ventas, Usuarios, Uso y Errores sí tienen
+   números reales hoy (aunque sean cero) y quedan siempre a la vista. */
+details.seccion-colapsable{margin-bottom:34px;}
+details.seccion-colapsable > summary{list-style:none;cursor:pointer;}
+details.seccion-colapsable > summary::-webkit-details-marker{display:none;}
+details.seccion-colapsable > summary .seccion-head{margin-bottom:0;}
+details.seccion-colapsable[open] > summary .seccion-head{margin-bottom:14px;}
+.seccion-chevron{width:19px;height:19px;color:var(--texto-3);transition:transform .25s cubic-bezier(.16,1,.3,1);flex-shrink:0;margin-top:2px;}
+details.seccion-colapsable[open] .seccion-chevron{transform:rotate(180deg);}
+.seccion-head-texto{display:flex;align-items:flex-start;gap:10px;}
+</style>
+</head>
+<body>
+
+<div class="estado-cargando" id="estadoCargando">Verificando acceso…</div>
+
+<div class="shell" id="shell" style="display:none;">
+  <header class="topbar">
+    <div class="topbar-marca">
+      <img src="assets/novaflex-icono.png" alt="">
+      <div>
+        <h1>Panel del dueño</h1>
+        <span id="fechaHoy"></span>
+      </div>
+    </div>
+    <div class="topbar-acciones">
+      <span class="chip-admin" id="chipAdmin">Admin</span>
+      <button class="btn-salir" id="btnSalir" type="button">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <!-- AVISOS AUTOMÁTICOS -->
+  <div class="banner espera" id="banner">
+    <div class="banner-fila"><b id="bannerTitulo">Cargando el estado de tu negocio…</b></div>
+  </div>
+
+  <!-- 1. VENTAS Y SUSCRIPCIONES -->
+  <section class="seccion">
+    <div class="seccion-head">
+      <div>
+        <h2>Ventas y suscripciones</h2>
+        <p>Lo que entra por la puerta — compras, cancelaciones y cuánto ingreso mensual tienes hoy.</p>
+      </div>
+    </div>
+    <div class="grid" id="gridVentas"></div>
+  </section>
+
+  <!-- 2. GANANCIA REAL (plegada: depende de conectar Hotmart) -->
+  <details class="seccion-colapsable">
+    <summary>
+      <div class="seccion-head">
+        <div class="seccion-head-texto">
+          <svg class="seccion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          <div>
+            <h2>Ganancia real</h2>
+            <p>Lo que de verdad te queda, después de pagar todo lo que cuesta operar Novaflex — pendiente de conectar Hotmart.</p>
+          </div>
+        </div>
+      </div>
+    </summary>
+    <div class="grid" id="gridGanancia"></div>
+  </details>
+
+  <!-- 3. USUARIOS -->
+  <section class="seccion">
+    <div class="seccion-head">
+      <div>
+        <h2>Usuarios</h2>
+        <p>Cuántas personas tienes, cuántas siguen usando la app y cómo agregar a alguien manualmente.</p>
+      </div>
+      <button class="btn-primario" id="btnAbrirAgregar" type="button">+ Agregar usuario</button>
+    </div>
+    <div class="grid" id="gridUsuarios"></div>
+    <div class="card" style="margin-top:14px;">
+      <div class="card-icono azul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v3M16 4v3"/></svg></div>
+      <p class="card-label">Últimas cuentas creadas</p>
+      <div id="tablaUsuariosWrap" class="panel-hundido" style="margin-top:8px;"></div>
+    </div>
+  </section>
+
+  <!-- 4. USO -->
+  <section class="seccion">
+    <div class="seccion-head">
+      <div>
+        <h2>Uso</h2>
+        <p>Qué hace la gente dentro de la app, y cuánta gente avanza en el recorrido de inicio.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-icono naranja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2 7 4-14 2 7h6"/></svg></div>
+        <p class="card-label">Acción principal (ejercicios marcados como hechos)</p>
+        <div id="usoAccionPrincipal"></div>
+      </div>
+      <div class="card">
+        <div class="card-icono morado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16l-6 8v7l-4 2v-9L4 4Z"/></svg></div>
+        <p class="card-label">Embudo del recorrido de inicio (últimos 30 días)</p>
+        <div id="usoFunnel"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px;">
+      <div class="card-icono azul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v3M16 4v3"/></svg></div>
+      <p class="card-label">Eventos registrados (últimos 30 días)</p>
+      <div id="usoEventos" class="panel-hundido" style="margin-top:8px;"></div>
+    </div>
+  </section>
+
+  <!-- 5. NEGOCIO (plegada: LTV/CAC dependen de conectar Hotmart) -->
+  <details class="seccion-colapsable">
+    <summary>
+      <div class="seccion-head">
+        <div class="seccion-head-texto">
+          <svg class="seccion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          <div>
+            <h2>Negocio</h2>
+            <p>Si conviene invertir en traer más gente: cuánto deja un cliente vs. cuánto cuesta conseguirlo — LTV y CAC pendientes de conectar Hotmart.</p>
+          </div>
+        </div>
+      </div>
+    </summary>
+    <div class="grid" id="gridNegocio"></div>
+    <div class="card" style="margin-top:14px;">
+      <div class="card-icono morado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></div>
+      <p class="card-label">Usuarios por canal de adquisición</p>
+      <div id="negocioCanales"></div>
+    </div>
+  </details>
+
+  <!-- 6. ERRORES -->
+  <section class="seccion">
+    <div class="seccion-head">
+      <div>
+        <h2>Errores</h2>
+        <p>Lo que está fallando de verdad en la app, visto por quienes la usan.</p>
+      </div>
+    </div>
+    <div class="grid" id="gridErrores"></div>
+    <div class="card" style="margin-top:14px;">
+      <div class="card-icono naranja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/></svg></div>
+      <p class="card-label">Últimos errores reportados</p>
+      <div id="tablaErrores" class="panel-hundido" style="margin-top:8px;"></div>
+    </div>
+  </section>
+
+  <p style="font-size:11.5px;color:var(--texto-3);text-align:center;margin-top:40px;">
+    Novaflex · Panel privado — solo visible para el dueño de la app.
+  </p>
+</div>
+
+<!-- Modal: agregar usuario -->
+<div class="overlay" id="overlayAgregar">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloAgregar">
+    <h3 id="tituloAgregar">Agregar usuario manualmente</h3>
+    <p>Úsalo si quieres darle acceso a alguien tú mismo, o si a alguien que ya compró no le llegó el correo de acceso.</p>
+    <div class="campo">
+      <label for="campoNombre">Nombre</label>
+      <input type="text" id="campoNombre" autocomplete="off" maxlength="100">
+    </div>
+    <div class="campo">
+      <label for="campoEmail">Correo electrónico</label>
+      <input type="email" id="campoEmail" autocomplete="off">
+    </div>
+    <div class="modal-acciones">
+      <button class="btn-secundario" id="btnCancelarAgregar" type="button">Cancelar</button>
+      <button class="btn-primario" id="btnEnviarInvitacion" type="button">Enviar acceso</button>
+    </div>
+    <div id="modalMsg"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var cliente = window.novaflexClient;
+var sesionActual = null;
+
+function escapar(v){
+  return String(v==null ? '' : v).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function fmtFechaCorta(iso){
+  try{
+    var d = new Date(iso);
+    return d.toLocaleDateString('es-419', { day:'2-digit', month:'short', year:'numeric' });
+  } catch(e){ return 'Sin datos'; }
+}
+function fmtFechaHora(iso){
+  try{
+    var d = new Date(iso);
+    return d.toLocaleDateString('es-419', { day:'2-digit', month:'short' }) + ' · ' +
+      d.toLocaleTimeString('es-419', { hour:'2-digit', minute:'2-digit' });
+  } catch(e){ return 'Sin datos'; }
+}
+function mostrarToast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('visible');
+  setTimeout(function(){ t.classList.remove('visible'); }, 3200);
+}
+var ICONOS = {
+  dinero: ['azul','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'],
+  ganancia: ['verde','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 7-8M15 7h5v5"/></svg>'],
+  usuarios: ['azul','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2M16 8.3c1.5.4 2.6 1.7 2.6 3.2M21 20c0-2.6-1.7-4.6-4-5.4"/></svg>'],
+  retencion: ['morado','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>'],
+  uso: ['naranja','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2 7 4-14 2 7h6"/></svg>'],
+  negocio: ['morado','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>'],
+  error: ['naranja','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/></svg>']
+};
+function tarjeta(label, heroHtml, insightHtml, notaHtml, tipoIcono){
+  var iconoHtml = '';
+  var acentoClase = '';
+  if(tipoIcono && ICONOS[tipoIcono]){
+    iconoHtml = '<div class="card-icono '+ICONOS[tipoIcono][0]+'">'+ICONOS[tipoIcono][1]+'</div>';
+    acentoClase = ' acento-'+ICONOS[tipoIcono][0];
+  }
+  var html = iconoHtml + '<div class="card-hairline"></div><p class="card-label">'+escapar(label)+'</p>' + heroHtml;
+  if(insightHtml) html += insightHtml;
+  if(notaHtml) html += '<p class="card-nota">'+notaHtml+'</p>';
+  var div = document.createElement('div');
+  div.className = 'card' + acentoClase;
+  div.innerHTML = html;
+  return div;
+}
+// bloqueado=true: la métrica no existe todavía porque falta conectar un
+// servicio externo (Hotmart) — se distingue con una etiqueta ámbar de la
+// espera normal (mensaje=false), donde solo falta que pase tiempo/actividad.
+function heroSinDatos(mensaje, bloqueado){
+  var pill = bloqueado ? '<span class="pill-bloqueado">Pendiente de conectar</span>' : '';
+  return pill + '<p class="card-hero chico" style="color:var(--texto-3);">—</p><p class="card-sin-datos">'+escapar(mensaje || 'Sin datos todavía')+'</p>';
+}
+// Para métricas que SÍ se pueden calcular hoy (aunque el resultado sea cero):
+// siempre muestra el número real animado — nunca un guión — y solo agrega
+// la nota explicativa debajo cuando ese cero es, además, la primera vez.
+function heroCeroReal(valor, sufijo, notaSiCero){
+  var html = heroNumero(valor, sufijo);
+  if(valor === 0 && notaSiCero) html += '<p class="card-sin-datos">'+escapar(notaSiCero)+'</p>';
+  return html;
+}
+function heroNumero(valor, sufijo){
+  // Si es puramente numérico, se anima el conteo de 0 al valor final.
+  var esNumero = typeof valor === 'number' || /^\d+$/.test(String(valor));
+  var idUnico = 'hn' + (Math.random()*1e9|0);
+  var html = '<p class="card-hero" id="'+idUnico+'">'+(esNumero?'0':escapar(valor))+(sufijo?' <span style="font-size:15px;color:var(--texto-2);font-weight:600;">'+escapar(sufijo)+'</span>':'')+'</p>';
+  if(esNumero){
+    setTimeout(function(){ animarConteo(idUnico, parseInt(valor,10), sufijo); }, 30);
+  }
+  return html;
+}
+function animarConteo(id, destino, sufijo){
+  var el = document.getElementById(id);
+  if(!el) return;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    el.childNodes[0].nodeValue = String(destino);
+    return;
+  }
+  var inicio = performance.now();
+  var duracion = 650;
+  function paso(ahora){
+    var t = Math.min(1, (ahora-inicio)/duracion);
+    var ease = 1 - Math.pow(1-t, 3);
+    var valorActual = Math.round(destino * ease);
+    el.childNodes[0].nodeValue = String(valorActual);
+    if(t < 1) requestAnimationFrame(paso);
+  }
+  requestAnimationFrame(paso);
+}
+var contadorTarjetas = 0;
+function mostrarSkeletons(){
+  var unaCard = '<div class="skeleton-card"><div class="skeleton-linea corta"></div><div class="skeleton-linea hero"></div><div class="skeleton-linea larga"></div></div>';
+  ['gridVentas','gridGanancia','gridUsuarios','gridNegocio','gridErrores'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.innerHTML = unaCard + unaCard + unaCard;
+  });
+}
+
+// ===================================================================
+// 0) GATE: sesión real + rol admin verificado en el SERVIDOR (RLS).
+//    El chequeo de abajo es solo cosmético (UX); lo que de verdad impide
+//    que un usuario normal vea estos datos son las políticas RLS
+//    "admin_lee_todo" — aunque alguien manipule este archivo en su
+//    navegador, Supabase le sigue devolviendo cero filas si no es admin.
+// ===================================================================
+async function verificarAccesoYArrancar(){
+  try{
+    var sesionRes = await cliente.auth.getSession();
+    var session = sesionRes.data && sesionRes.data.session;
+    if(!session){ location.href = 'login.html'; return; }
+    sesionActual = session.user;
+
+    var perfilRes = await cliente.from('profiles').select('role, nombre').eq('id', sesionActual.id).maybeSingle();
+    var esAdmin = !perfilRes.error && perfilRes.data && perfilRes.data.role === 'admin';
+    if(!esAdmin){
+      // No se revela el motivo — simplemente se manda a la app normal.
+      location.href = 'app-interna.html';
+      return;
+    }
+
+    document.getElementById('estadoCargando').style.display = 'none';
+    document.getElementById('shell').style.display = '';
+    document.documentElement.classList.remove('verificando-sesion');
+    document.getElementById('fechaHoy').textContent = new Date().toLocaleDateString('es-419', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+
+    mostrarSkeletons();
+    cargarTodo();
+  } catch(err){
+    if(window.novaflexLogError) window.novaflexLogError(err && err.message ? err.message : String(err), 'verificarAccesoYArrancar', 'admin');
+    location.href = 'login.html';
+  }
+}
+
+document.getElementById('btnSalir').addEventListener('click', function(){
+  cliente.auth.signOut().then(function(){ location.href = 'login.html'; });
+});
+
+// ===================================================================
+// CARGA DE DATOS — cada sección se protege por separado: si una falla,
+// las demás igual se muestran (nunca una pantalla en blanco completa).
+// ===================================================================
+var HOY = new Date();
+var HACE_30D = new Date(HOY.getTime() - 30*24*60*60*1000);
+var HACE_7D = new Date(HOY.getTime() - 7*24*60*60*1000);
+var HACE_24H = new Date(HOY.getTime() - 24*60*60*1000);
+
+var estadoNegocio = { avisos: [], hayUsuarios: false, hayErroresRecientes: false };
+
+async function cargarTodo(){
+  var resultados = await Promise.allSettled([
+    cargarVentasYGanancia(),
+    cargarUsuarios(),
+    cargarUso(),
+    cargarNegocio(),
+    cargarErrores()
+  ]);
+  resultados.forEach(function(r){
+    if(r.status === 'rejected' && window.novaflexLogError){
+      window.novaflexLogError(r.reason && r.reason.message ? r.reason.message : String(r.reason), 'cargarTodo', 'admin');
+    }
+  });
+  pintarBanner();
+}
+
+// --- 1 + 2) VENTAS, SUSCRIPCIONES Y GANANCIA REAL ---
+// Esta app aún no tiene el webhook de Hotmart conectado (paso siguiente del
+// plan), y la tabla "subscriptions" todavía no guarda el monto cobrado por
+// transacción — así que no existe, en ningún lugar de la base de datos, un
+// número real de ingresos. Mostrarlo igual sería inventarlo.
+async function cargarVentasYGanancia(){
+  var gridVentas = document.getElementById('gridVentas');
+  var gridGanancia = document.getElementById('gridGanancia');
+  gridVentas.innerHTML = ''; gridGanancia.innerHTML = '';
+
+  var subsRes = await cliente.from('subscriptions').select('estado, plan, creado_en');
+  var subs = (!subsRes.error && subsRes.data) ? subsRes.data : [];
+  var activas = subs.filter(function(s){ return s.estado === 'activa'; }).length;
+  var canceladas = subs.filter(function(s){ return s.estado === 'cancelada'; }).length;
+
+  gridVentas.appendChild(tarjeta('Ingresos del mes (MRR — lo que cobras cada mes)',
+    heroSinDatos('Se activa cuando conectes el webhook de Hotmart', true),
+    null, 'Fórmula lista: MRR = suma de cobros mensuales activos ÷ 18 (anuales se amortizan por 18 meses). Falta el monto por transacción.', 'dinero'));
+
+  gridVentas.appendChild(tarjeta('Suscripciones activas',
+    subs.length ? heroNumero(activas) : heroSinDatos('Todavía no hay ninguna suscripción registrada', true),
+    null, null, 'dinero'));
+
+  gridVentas.appendChild(tarjeta('Cancelaciones',
+    subs.length ? heroNumero(canceladas) : heroSinDatos('Sin datos todavía', true),
+    '<p class="card-insight">Voluntario vs. involuntario: <b>Sin datos</b> — el webhook de Hotmart es el que distingue "el cliente canceló" de "la tarjeta falló".</p>', null, 'dinero'));
+
+  gridGanancia.appendChild(tarjeta('Facturaste → te quedó limpio',
+    heroSinDatos('Sin datos todavía — necesita ventas reales conectadas', true),
+    null,
+    'Ganancia real = ingresos − Hotmart − afiliados − impuestos − infraestructura − email. Esta app no usa inteligencia artificial generativa (usa un motor de reglas fijo), así que no hay costo de IA que restar aquí — no aplica.', 'ganancia'));
+
+  gridGanancia.appendChild(tarjeta('% de margen (lo que te queda de cada $1 que entra)',
+    heroSinDatos('Sin datos todavía', true), null, null, 'ganancia'));
+
+  estadoNegocio.hayVentas = subs.length > 0;
+}
+
+// --- 3) USUARIOS ---
+async function cargarUsuarios(){
+  var gridUsuarios = document.getElementById('gridUsuarios');
+  gridUsuarios.innerHTML = '';
+
+  var perfilesRes = await cliente.from('profiles').select('id, nombre, creado_en, source, racha_actual').order('creado_en', { ascending:false });
+  var perfiles = (!perfilesRes.error && perfilesRes.data) ? perfilesRes.data : [];
+  var total = perfiles.length;
+  estadoNegocio.hayUsuarios = total > 0;
+
+  // activos = tuvieron al menos una sesión de ejercicio marcada "hecho" en los últimos 7 días
+  var activos7d = 0;
+  if(total > 0){
+    var sesRes = await cliente.from('sesiones_ejercicio').select('user_id, completado_en').eq('hecho', true).gte('completado_en', HACE_7D.toISOString());
+    var ses = (!sesRes.error && sesRes.data) ? sesRes.data : [];
+    var setActivos = {};
+    ses.forEach(function(s){ setActivos[s.user_id] = true; });
+    activos7d = Object.keys(setActivos).length;
+  }
+
+  gridUsuarios.appendChild(tarjeta('Usuarios totales',
+    heroCeroReal(total, null, 'Aún no hay ninguna cuenta real creada'), null, null, 'usuarios'));
+
+  gridUsuarios.appendChild(tarjeta('Activos (últimos 7 días)',
+    heroCeroReal(activos7d, null, total ? null : 'Se activa en cuanto haya usuarios'),
+    total ? '<p class="card-insight">'+Math.round((activos7d/total)*100)+'% de tus usuarios hizo al menos un ejercicio esta semana.</p>' : null, null, 'usuarios'));
+
+  // Retención D1/D7/D30: para cada usuario, ¿tuvo una sesión "hecha" en el día 1/7/30 después de su alta?
+  var retencion = await calcularRetencion(perfiles);
+  gridUsuarios.appendChild(tarjeta('Retención D1 · D7 · D30 (cuántos siguen volviendo)',
+    total ? heroNumero(retencion.d1+'% · '+retencion.d7+'% · '+retencion.d30+'%') : heroSinDatos('Se calcula en cuanto haya usuarios con varios días de antigüedad'),
+    null,
+    'De cada 100 personas que se registran, cuántas siguen activas 1, 7 y 30 días después (calculado sobre sesiones de ejercicio reales, no estimado).', 'retencion'));
+
+  var tablaWrap = document.getElementById('tablaUsuariosWrap');
+  if(!perfiles.length){
+    tablaWrap.innerHTML = '<p class="card-sin-datos">Todavía no hay ninguna cuenta real. En cuanto alguien entre por primera vez (o la agregues tú abajo), aparece aquí.</p>';
+  } else {
+    var filas = perfiles.slice(0,10).map(function(p){
+      return '<tr><td>'+escapar(p.nombre || '(sin nombre)')+'</td><td>'+escapar(p.source || 'desconocido')+'</td><td>'+fmtFechaCorta(p.creado_en)+'</td><td>'+(p.racha_actual||0)+' días</td></tr>';
+    }).join('');
+    tablaWrap.innerHTML = '<table class="tabla"><thead><tr><th>Nombre</th><th>Canal</th><th>Se unió</th><th>Racha</th></tr></thead><tbody>'+filas+'</tbody></table>';
+  }
+}
+
+async function calcularRetencion(perfiles){
+  if(!perfiles.length) return { d1:0, d7:0, d30:0 };
+  var elegiblesD1 = 0, retD1 = 0, elegiblesD7 = 0, retD7 = 0, elegiblesD30 = 0, retD30 = 0;
+  var sesRes = await cliente.from('sesiones_ejercicio').select('user_id, fecha').eq('hecho', true);
+  var ses = (!sesRes.error && sesRes.data) ? sesRes.data : [];
+  var fechasPorUsuario = {};
+  ses.forEach(function(s){
+    if(!fechasPorUsuario[s.user_id]) fechasPorUsuario[s.user_id] = {};
+    fechasPorUsuario[s.user_id][s.fecha] = true;
+  });
+  function sumarDias(fechaIso, dias){
+    var d = new Date(fechaIso); d.setDate(d.getDate()+dias);
+    return d.toISOString().slice(0,10);
+  }
+  perfiles.forEach(function(p){
+    var altaMs = new Date(p.creado_en).getTime();
+    var diasDesdeAlta = Math.floor((HOY.getTime() - altaMs) / (24*60*60*1000));
+    var fechasHechas = fechasPorUsuario[p.id] || {};
+    if(diasDesdeAlta >= 1){ elegiblesD1++; if(fechasHechas[sumarDias(p.creado_en,1)]) retD1++; }
+    if(diasDesdeAlta >= 7){ elegiblesD7++; if(fechasHechas[sumarDias(p.creado_en,7)]) retD7++; }
+    if(diasDesdeAlta >= 30){ elegiblesD30++; if(fechasHechas[sumarDias(p.creado_en,30)]) retD30++; }
+  });
+  return {
+    d1: elegiblesD1 ? Math.round((retD1/elegiblesD1)*100) : 0,
+    d7: elegiblesD7 ? Math.round((retD7/elegiblesD7)*100) : 0,
+    d30: elegiblesD30 ? Math.round((retD30/elegiblesD30)*100) : 0
+  };
+}
+
+// --- 4) USO ---
+async function cargarUso(){
+  var accionEl = document.getElementById('usoAccionPrincipal');
+  var sesRes = await cliente.from('sesiones_ejercicio').select('hecho, completado_en').eq('hecho', true).gte('completado_en', HACE_30D.toISOString());
+  var ses = (!sesRes.error && sesRes.data) ? sesRes.data : [];
+  if(!ses.length){
+    accionEl.innerHTML = '<p class="card-sin-datos">Sin datos todavía — se activa con el primer ejercicio marcado como hecho.</p>';
+  } else {
+    accionEl.innerHTML = heroNumero(ses.length, 'ejercicios completados') + '<p class="card-insight">En los últimos 30 días.</p>';
+  }
+
+  var eventosRes = await cliente.from('eventos').select('nombre, creado_en').gte('creado_en', HACE_30D.toISOString());
+  var eventos = (!eventosRes.error && eventosRes.data) ? eventosRes.data : [];
+  var conteos = {};
+  eventos.forEach(function(e){ conteos[e.nombre] = (conteos[e.nombre]||0) + 1; });
+
+  // funnel: landing_vista -> onboarding_iniciado -> onboarding_completado -> app_abierta
+  var pasos = [
+    { clave:'landing_vista', label:'Ve la página de ventas' },
+    { clave:'onboarding_iniciado', label:'Empieza el recorrido' },
+    { clave:'onboarding_completado', label:'Termina el recorrido' },
+    { clave:'app_abierta', label:'Abre la app (1ª vez)' }
+  ];
+  var funnelEl = document.getElementById('usoFunnel');
+  var base = conteos[pasos[0].clave] || 0;
+  if(!base && !Object.keys(conteos).length){
+    funnelEl.innerHTML = '<p class="card-sin-datos">Sin datos todavía — se llena solo en cuanto llegue tráfico real a la página de ventas.</p>';
+  } else {
+    var html = '';
+    pasos.forEach(function(p){
+      var c = conteos[p.clave] || 0;
+      var pct = base ? Math.round((c/base)*100) : (c ? 100 : 0);
+      html += '<div class="funnel-fila"><span class="funnel-nombre">'+escapar(p.label)+'</span>'+
+        '<div class="funnel-barra"><b style="width:'+Math.min(100,pct)+'%"></b></div>'+
+        '<span class="funnel-pct">'+c+'</span></div>';
+    });
+    funnelEl.innerHTML = html;
+  }
+
+  var eventosEl = document.getElementById('usoEventos');
+  var nombres = Object.keys(conteos);
+  if(!nombres.length){
+    eventosEl.innerHTML = '<p class="card-sin-datos">Todavía no se registró ningún evento en los últimos 30 días.</p>';
+  } else {
+    nombres.sort(function(a,b){ return conteos[b]-conteos[a]; });
+    var filas = nombres.map(function(n){ return '<tr><td>'+escapar(n)+'</td><td>'+conteos[n]+'</td></tr>'; }).join('');
+    eventosEl.innerHTML = '<table class="tabla"><thead><tr><th>Evento</th><th>Veces</th></tr></thead><tbody>'+filas+'</tbody></table>';
+  }
+}
+
+// --- 5) NEGOCIO (LTV, CAC, ganancia por canal) ---
+async function cargarNegocio(){
+  var gridNegocio = document.getElementById('gridNegocio');
+  gridNegocio.innerHTML = '';
+  gridNegocio.appendChild(tarjeta('LTV — lo que te deja un cliente en total',
+    heroSinDatos('Sin datos todavía', true), null,
+    'LTV = ingreso mensual por cliente ÷ churn mensual. Falta el monto por transacción (webhook de Hotmart).', 'negocio'));
+  gridNegocio.appendChild(tarjeta('CAC — lo que te cuesta conseguir un cliente',
+    heroSinDatos('Sin datos todavía', true), null,
+    'Falta un lugar donde registrar cuánto gastas en anuncios/contenido por canal — hoy no existe esa tabla. Avísame si quieres que la construya cuando conectes anuncios.', 'negocio'));
+  gridNegocio.appendChild(tarjeta('Por cada $1 que gastas en conseguir un cliente, ¿cuánto recuperas?',
+    heroSinDatos('Sin datos todavía', true), null, 'Sano cuando recuperas $3 o más por cada $1 gastado. Se activa junto con LTV y CAC.', 'negocio'));
+  gridNegocio.appendChild(tarjeta('Payback — meses para recuperar lo gastado en un cliente',
+    heroSinDatos('Sin datos todavía', true), null, 'Objetivo: menos de 6 meses.', 'negocio'));
+
+  var canalesEl = document.getElementById('negocioCanales');
+  var perfilesRes = await cliente.from('profiles').select('source');
+  var perfiles = (!perfilesRes.error && perfilesRes.data) ? perfilesRes.data : [];
+  if(!perfiles.length){
+    canalesEl.innerHTML = '<p class="card-sin-datos">Sin datos todavía — en cuanto haya usuarios reales, aquí se ve de dónde vino cada uno.</p>';
+  } else {
+    var porCanal = {};
+    perfiles.forEach(function(p){ var c = p.source || 'desconocido'; porCanal[c] = (porCanal[c]||0)+1; });
+    var canales = Object.keys(porCanal).sort(function(a,b){ return porCanal[b]-porCanal[a]; });
+    var max = Math.max.apply(null, canales.map(function(c){ return porCanal[c]; }));
+    var html = '<div class="barras">' + canales.map(function(c){
+      var h = Math.round((porCanal[c]/max)*100);
+      return '<div class="barra"><b style="height:'+h+'%"></b></div>';
+    }).join('') + '</div><div class="barras-labels">' + canales.map(function(c){ return '<span>'+escapar(c)+' ('+porCanal[c]+')</span>'; }).join('') + '</div>';
+    html += '<table class="sr-only"><caption>Usuarios por canal</caption><thead><tr><th>Canal</th><th>Usuarios</th></tr></thead><tbody>' +
+      canales.map(function(c){ return '<tr><td>'+escapar(c)+'</td><td>'+porCanal[c]+'</td></tr>'; }).join('') + '</tbody></table>';
+    canalesEl.innerHTML = html;
+    setTimeout(function(){ document.querySelectorAll('.barra b').forEach(function(b){ b.style.height = b.style.height; }); }, 30);
+  }
+}
+
+// --- 6) ERRORES ---
+async function cargarErrores(){
+  var gridErrores = document.getElementById('gridErrores');
+  gridErrores.innerHTML = '';
+  var tablaErrores = document.getElementById('tablaErrores');
+
+  var erroresRes = await cliente.from('error_log').select('mensaje, contexto, pantalla, creado_en').order('creado_en', { ascending:false }).limit(200);
+  var errores = (!erroresRes.error && erroresRes.data) ? erroresRes.data : [];
+  var errores24h = errores.filter(function(e){ return new Date(e.creado_en) >= HACE_24H; });
+  var errores7d = errores.filter(function(e){ return new Date(e.creado_en) >= HACE_7D; });
+  estadoNegocio.hayErroresRecientes = errores24h.length > 0;
+  estadoNegocio.errores24h = errores24h.length;
+
+  gridErrores.appendChild(tarjeta('Errores (últimas 24 horas)',
+    heroCeroReal(errores24h.length, null, 'Ninguno registrado todavía (buena señal)'), null, null, 'error'));
+  gridErrores.appendChild(tarjeta('Errores (últimos 7 días)',
+    heroCeroReal(errores7d.length, null, 'Ninguno registrado todavía'), null,
+    'Estos vienen directo de la app real (error_log). Este proyecto no tiene Sentry conectado — si lo necesitas, se puede agregar más adelante.', 'error'));
+
+  if(!errores.length){
+    tablaErrores.innerHTML = '<p class="card-sin-datos">Ningún error reportado todavía.</p>';
+  } else {
+    var filas = errores.slice(0,15).map(function(e){
+      return '<tr><td>'+fmtFechaHora(e.creado_en)+'</td><td>'+escapar(e.pantalla||'—')+'</td><td>'+escapar(e.mensaje)+'</td></tr>';
+    }).join('');
+    tablaErrores.innerHTML = '<table class="tabla"><thead><tr><th>Cuándo</th><th>Pantalla</th><th>Qué pasó</th></tr></thead><tbody>'+filas+'</tbody></table>';
+  }
+}
+
+// --- BANNER: avisos automáticos (qué pasó → por qué importa → qué hacer) ---
+function pintarBanner(){
+  var banner = document.getElementById('banner');
+  var avisos = [];
+
+  if(estadoNegocio.hayErroresRecientes && estadoNegocio.errores24h >= 5){
+    avisos.push({
+      titulo: '⚠️ Varios errores en las últimas 24 horas',
+      detalle: '<strong>Qué pasó:</strong> se registraron '+estadoNegocio.errores24h+' errores reales en la app. ' +
+        '<strong>Por qué importa:</strong> puede estar fallando algo para varias personas a la vez. ' +
+        '<strong>Qué hacer:</strong> revisa la tabla de "Últimos errores reportados" más abajo.'
+    });
+  }
+
+  if(!estadoNegocio.hayUsuarios){
+    banner.className = 'banner espera';
+    banner.innerHTML = '<div class="banner-fila"><b>📋 Tu panel está listo, todavía sin actividad real</b></div>' +
+      '<div class="banner-item">Apenas tengas tu primer usuario real (o lo agregues tú mismo abajo), vas a empezar a ver aquí tus números de verdad — ventas, uso y retención.</div>';
+    return;
+  }
+
+  if(avisos.length){
+    banner.className = 'banner alerta';
+    banner.innerHTML = '<div class="banner-fila"><b>Hay '+avisos.length+' cosa(s) que vale la pena revisar</b></div>' +
+      avisos.map(function(a){ return '<div class="banner-item">'+a.detalle+'</div>'; }).join('');
+  } else {
+    banner.className = 'banner ok';
+    banner.innerHTML = '<div class="banner-fila"><b>✅ Todo en orden este mes</b></div>' +
+      '<div class="banner-item">No se detectó ningún problema en ventas, errores ni uso con los datos disponibles hoy. Algunas métricas (ingresos, LTV, CAC) siguen pendientes de que conectes Hotmart.</div>';
+  }
+}
+
+// ===================================================================
+// AGREGAR USUARIO MANUALMENTE
+// ===================================================================
+var overlayAgregar = document.getElementById('overlayAgregar');
+var disparadorModal = null;
+document.getElementById('btnAbrirAgregar').addEventListener('click', function(e){
+  disparadorModal = e.currentTarget;
+  document.getElementById('modalMsg').innerHTML = '';
+  document.getElementById('campoNombre').value = '';
+  document.getElementById('campoEmail').value = '';
+  overlayAgregar.classList.add('abierto');
+  document.getElementById('campoNombre').focus();
+});
+function cerrarModalAgregar(){
+  overlayAgregar.classList.remove('abierto');
+  if(disparadorModal) disparadorModal.focus();
+}
+document.getElementById('btnCancelarAgregar').addEventListener('click', cerrarModalAgregar);
+overlayAgregar.addEventListener('click', function(e){ if(e.target === overlayAgregar) cerrarModalAgregar(); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && overlayAgregar.classList.contains('abierto')) cerrarModalAgregar(); });
+// Enter en cualquiera de los dos campos envía el formulario, igual que Tab+Enter esperaría cualquiera.
+['campoNombre','campoEmail'].forEach(function(id){
+  document.getElementById(id).addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); document.getElementById('btnEnviarInvitacion').click(); }
+  });
+});
+
+document.getElementById('btnEnviarInvitacion').addEventListener('click', async function(){
+  var btn = this;
+  var nombre = document.getElementById('campoNombre').value.trim();
+  var email = document.getElementById('campoEmail').value.trim();
+  var msgEl = document.getElementById('modalMsg');
+  msgEl.innerHTML = '';
+  if(!nombre){ msgEl.innerHTML = '<p class="modal-msg error">Falta el nombre.</p>'; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ msgEl.innerHTML = '<p class="modal-msg error">Ese correo no parece válido.</p>'; return; }
+
+  btn.disabled = true;
+  btn.textContent = 'Enviando…';
+  try{
+    var sesionRes = await cliente.auth.getSession();
+    var token = sesionRes.data && sesionRes.data.session && sesionRes.data.session.access_token;
+    var resp = await fetch('/api/admin-invite', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ email: email, nombre: nombre })
+    });
+    var data = await resp.json().catch(function(){ return {}; });
+    if(!resp.ok){
+      msgEl.innerHTML = '<p class="modal-msg error">'+escapar(data.error || 'No se pudo enviar la invitación.')+'</p>';
+      if(window.novaflexLogError) window.novaflexLogError(data.error || ('HTTP '+resp.status), 'admin-invite', 'admin');
+    } else {
+      msgEl.innerHTML = '<p class="modal-msg ok">'+escapar(data.mensaje || 'Invitación enviada.')+'</p>';
+      mostrarToast('Listo: '+email+' ya puede entrar con ese correo.');
+      setTimeout(function(){ cerrarModalAgregar(); cargarUsuarios(); }, 1400);
+    }
+  } catch(err){
+    msgEl.innerHTML = '<p class="modal-msg error">No pudimos conectarnos. Intenta de nuevo.</p>';
+    if(window.novaflexLogError) window.novaflexLogError(err && err.message ? err.message : String(err), 'admin-invite:fetch', 'admin');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Enviar acceso';
+  }
+});
+
+verificarAccesoYArrancar();
+})();
+</script>
+</body>
+</html>

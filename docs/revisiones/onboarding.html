@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="assets/novaflex-icono.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="assets/supabase-config.js"></script>
+<script src="assets/analytics.js"></script>
 <style>
 :root{
   --azul:#0a5ce8; --azul-profundo:#004ac3;
@@ -1230,6 +1233,18 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
     if(i===12) actualizarReco2();
     if(i===13 || i===14 || i===15) actualizarPaywall();
     if(i===15) pintarPlanes();
+    // onboarding_completado: llega al final del recorrido de preguntas (justo
+    // antes de la pantalla de planes) — se emite una sola vez por recorrido.
+    if(i===13 && !onboardingCompletadoEnviado && window.novaflexTrack){
+      onboardingCompletadoEnviado = true;
+      window.novaflexTrack('onboarding_completado', {});
+    }
+  }
+  var onboardingCompletadoEnviado = false;
+
+  // onboarding_iniciado: entra al primer paso (una vez por carga de página).
+  if (window.novaflexTrack) {
+    window.novaflexTrack('onboarding_iniciado', { source: params.get('source') || params.get('utm_source') || null });
   }
 
   setBarra();

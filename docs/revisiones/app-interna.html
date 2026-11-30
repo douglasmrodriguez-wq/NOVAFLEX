@@ -11,6 +11,7 @@
 <link rel="icon" type="image/png" href="assets/novaflex-icono.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="assets/supabase-config.js"></script>
+<script src="assets/analytics.js"></script>
 <style>
 html.verificando-sesion body{visibility:hidden;}
 :root{
@@ -614,7 +615,10 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
           renderEjercicios();
           if(sesionActual){
             cliente.from('sesiones_ejercicio').update({saltado: ej.saltado}).eq('id', ej.id).then(function(res){
-              if(res.error){ mostrarToast('No pudimos guardar el cambio. Intenta de nuevo.'); }
+              if(res.error){
+                if(window.novaflexLogError) window.novaflexLogError(res.error.message, 'sesiones_ejercicio.update:saltado', 'app-interna');
+                mostrarToast('No pudimos guardar el cambio. Intenta de nuevo.');
+              }
             });
           }
         });
@@ -701,7 +705,11 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
   var MENSAJE_HITO = {racha_7:'¡Lograste 7 días seguidos!', racha_30:'¡30 días seguidos — gran constancia!', racha_100:'¡100 días! Esto ya es un hábito.', racha_365:'¡Un año entero! Enhorabuena.'};
   function completarEjercicioEnServidor(ej){
     cliente.rpc('completar_ejercicio', { p_sesion_id: ej.id }).then(function(res){
-      if(res.error){ mostrarToast('No pudimos guardar tu avance. Intenta de nuevo.'); return; }
+      if(res.error){
+        if(window.novaflexLogError) window.novaflexLogError(res.error.message, 'rpc:completar_ejercicio', 'app-interna');
+        mostrarToast('No pudimos guardar tu avance. Intenta de nuevo.');
+        return;
+      }
       var data = res.data || {};
       ej.hecho = true; ej.saltado = false;
       if(typeof data.racha_actual === 'number'){
@@ -998,6 +1006,10 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       }
       sesionActual = session.user;
 
+      // app_abierta: primera sesión del usuario (36-ANALITICA-Y-EVENTOS.md). Se
+      // guarda una sola vez por cuenta para no inflar la métrica de activación.
+      if(window.novaflexTrackUnaVez) window.novaflexTrackUnaVez('app_abierta', {}, sesionActual.id);
+
       var perfilRes = await cliente.from('profiles').select('*').eq('id', sesionActual.id).single();
       var perfil = perfilRes.data || { nivel:'bajo', restricciones:[], tono:'calma', racha_actual:0, racha_mejor:0, nombre:null };
 
@@ -1065,6 +1077,7 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       // Si algo falla en la conexión real, no dejamos a la persona en una pantalla en blanco:
       // mostramos la app con el estado de error ya preparado en el HTML.
       console.error('No se pudo cargar la rutina real:', err);
+      if(window.novaflexLogError) window.novaflexLogError(err && err.message ? err.message : String(err), 'iniciarSesionYArrancar', 'app-interna');
       document.documentElement.classList.remove('verificando-sesion');
       window.SEED_REAL = null;
       arrancar();

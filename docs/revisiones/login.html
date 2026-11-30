@@ -11,6 +11,7 @@
 <link rel="icon" type="image/png" href="assets/novaflex-icono.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="assets/supabase-config.js"></script>
+<script src="assets/analytics.js"></script>
 <style>
 :root{
   --azul:#0a5ce8; --azul-profundo:#004ac3;
@@ -117,6 +118,9 @@ input[type=email]:focus{outline:none;border-color:var(--azul);}
     document.querySelector('#estadoError .micro').textContent = msg || 'Revisa el correo e intenta de nuevo.';
     mostrar('estadoError');
   }
+  function canalDeAdquisicion(){
+    try { return localStorage.getItem('novaflex_source') || 'organico'; } catch(e){ return 'organico'; }
+  }
   btnEnviar.addEventListener('click', function(){
     var v = correo.value.trim();
     if(!validoEmail(v)){
@@ -128,13 +132,20 @@ input[type=email]:focus{outline:none;border-color:var(--azul);}
     mostrar('estadoEnviando');
     window.novaflexClient.auth.signInWithOtp({
       email: v,
-      options: { emailRedirectTo: destino, shouldCreateUser: true }
+      options: { emailRedirectTo: destino, shouldCreateUser: true, data: { source: canalDeAdquisicion() } }
     }).then(function(res){
-      if(res.error){ mostrarError(res.error.message); return; }
+      if(res.error){
+        if(window.novaflexLogError) window.novaflexLogError(res.error.message, 'signInWithOtp', 'login');
+        mostrarError(res.error.message);
+        return;
+      }
       document.getElementById('correoEnviadoA').textContent = 'Te enviamos el enlace a ' + v;
       mostrar('estadoEnviado');
       iniciarCooldown();
-    }).catch(function(){ mostrarError('No pudimos conectarnos. Revisa tu conexión e intenta de nuevo.'); });
+    }).catch(function(err){
+      if(window.novaflexLogError) window.novaflexLogError(err && err.message ? err.message : String(err), 'signInWithOtp', 'login');
+      mostrarError('No pudimos conectarnos. Revisa tu conexión e intenta de nuevo.');
+    });
   });
   document.getElementById('btnGoogle').addEventListener('click', function(){
     mostrar('estadoEnviando');
@@ -142,9 +153,15 @@ input[type=email]:focus{outline:none;border-color:var(--azul);}
       provider: 'google',
       options: { redirectTo: destino }
     }).then(function(res){
-      if(res.error){ mostrarError(res.error.message); }
+      if(res.error){
+        if(window.novaflexLogError) window.novaflexLogError(res.error.message, 'signInWithOAuth', 'login');
+        mostrarError(res.error.message);
+      }
       // con éxito, el navegador redirige solo a Google — no hace falta hacer nada más aquí.
-    }).catch(function(){ mostrarError('No pudimos conectarnos. Revisa tu conexión e intenta de nuevo.'); });
+    }).catch(function(err){
+      if(window.novaflexLogError) window.novaflexLogError(err && err.message ? err.message : String(err), 'signInWithOAuth', 'login');
+      mostrarError('No pudimos conectarnos. Revisa tu conexión e intenta de nuevo.');
+    });
   });
   document.getElementById('btnReintentar').addEventListener('click', function(){ mostrar('estadoInicial'); });
   document.getElementById('reenviar').addEventListener('click', function(){
@@ -152,9 +169,13 @@ input[type=email]:focus{outline:none;border-color:var(--azul);}
     if(!validoEmail(v) || this.disabled) return;
     window.novaflexClient.auth.signInWithOtp({
       email: v,
-      options: { emailRedirectTo: destino, shouldCreateUser: true }
+      options: { emailRedirectTo: destino, shouldCreateUser: true, data: { source: canalDeAdquisicion() } }
     }).then(function(res){
-      if(res.error){ mostrarError(res.error.message); return; }
+      if(res.error){
+        if(window.novaflexLogError) window.novaflexLogError(res.error.message, 'signInWithOtp:reenviar', 'login');
+        mostrarError(res.error.message);
+        return;
+      }
       iniciarCooldown();
     });
   });

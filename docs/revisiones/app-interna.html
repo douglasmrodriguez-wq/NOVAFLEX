@@ -415,6 +415,11 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
 
     <div class="perfil-card">
       <button class="perfil-fila">
+        <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9.5" width="3" height="5" rx="1"/><rect x="19" y="9.5" width="3" height="5" rx="1"/><rect x="5.5" y="7.5" width="3" height="9" rx="1"/><rect x="15.5" y="7.5" width="3" height="9" rx="1"/><path d="M8.5 12h7"/></svg></span>
+        Qué estás trabajando
+        <span class="valor" id="valorCategorias">Variado</span>
+      </button>
+      <button class="perfil-fila">
         <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 0 1 4 4v1a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4z"/><path d="M5 20c.6-3.6 3.4-6 7-6s6.4 2.4 7 6"/></svg></span>
         Tus restricciones
         <span class="valor" id="valorRestricciones">Rodillas</span>
@@ -506,6 +511,8 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
   }
 
   var SEED = {
+    nombre: 'Marta',
+    categorias: [],
     tono: 'calma',
     restricciones: ['rodillas'],
     racha: 4,
@@ -543,6 +550,8 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
   // y las restricciones usan el dato real de la persona — Semana/Progreso siguen de momento
   // con datos de ejemplo (aún no hay historial real de varias semanas que mostrar).
   if(window.SEED_REAL){
+    SEED.nombre = window.SEED_REAL.nombre || null;
+    SEED.categorias = window.SEED_REAL.categorias || [];
     SEED.tono = window.SEED_REAL.tono;
     SEED.restricciones = window.SEED_REAL.restricciones;
     SEED.racha = window.SEED_REAL.racha;
@@ -911,8 +920,19 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     });
     var nombres = {rodillas:'Rodillas', espalda:'Espalda', hombros:'Hombros y cuello', cirugia:'Cirugía reciente'};
     document.getElementById('valorRestricciones').textContent = SEED.restricciones.map(function(r){return nombres[r]||r;}).join(', ') || 'Ninguna';
+    var nombresCategorias = {fuerza:'Fuerza', movilidad:'Movilidad', elasticidad:'Elasticidad'};
+    var catsEl = document.getElementById('valorCategorias');
+    if(catsEl) catsEl.textContent = (SEED.categorias||[]).map(function(c){return nombresCategorias[c]||c;}).join(', ') || 'Variado';
   }
   renderPerfil();
+
+  // ===== saludo con el nombre real =====
+  (function(){
+    var saludoEl = document.getElementById('saludoNombre');
+    if(!saludoEl) return;
+    var primerNombre = SEED.nombre ? String(SEED.nombre).trim().split(/\s+/)[0] : '';
+    saludoEl.textContent = primerNombre ? ('Hola, ' + primerNombre) : 'Hola';
+  })();
 
   // ===== navegación inferior =====
   var vistas = document.querySelectorAll('.vista');
@@ -964,7 +984,7 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
   } // ===== fin arrancar() =====
 
   // ===== ícono por grupo de ejercicio (motor de reglas → catálogo real) =====
-  var ICONO_POR_GRUPO = { fuerza:'sentadilla', movilidad:'cadera', equilibrio:'elevacion' };
+  var ICONO_POR_GRUPO = { fuerza:'sentadilla', movilidad:'cadera', equilibrio:'elevacion', elasticidad:'cadera' };
 
   // Arma el plan del día a partir del catálogo real, según nivel/restricciones del perfil
   // (mismo criterio ya usado en el onboarding: excluir ejercicios que toquen una restricción activa).
@@ -982,6 +1002,16 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
           var excluye = ej.excluye_restriccion || [];
           if(!excluye.some(function(zona){ return restr.indexOf(zona) !== -1; })) validos.push(ej);
         }
+      });
+    }
+    // Si en el onboarding eligió qué quiere trabajar (fuerza/movilidad/elasticidad),
+    // esos ejercicios van primero — sin descartar el resto del catálogo seguro.
+    var categorias = perfil.categorias;
+    if(categorias && categorias.length){
+      validos = validos.slice().sort(function(a, b){
+        var pa = categorias.indexOf(a.grupo) === -1 ? 1 : 0;
+        var pb = categorias.indexOf(b.grupo) === -1 ? 1 : 0;
+        return pa - pb;
       });
     }
     var n = perfil.tiempo_disponible && perfil.tiempo_disponible >= 30 ? 5 : 3;
@@ -1021,7 +1051,9 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
         try{ pendiente = JSON.parse(localStorage.getItem('novaflex_onboarding_pendiente') || 'null'); } catch(e){}
         if(pendiente){
           var camposPerfil = {
+            nombre: pendiente.nombre || null,
             objetivo: pendiente.objetivo,
+            categorias: pendiente.categorias || null,
             nivel: pendiente.nivel,
             restricciones: pendiente.restricciones,
             tiempo_disponible: pendiente.tiempo_disponible,
@@ -1053,6 +1085,8 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       }
 
       window.SEED_REAL = {
+        nombre: perfil.nombre || null,
+        categorias: perfil.categorias || [],
         tono: perfil.tono || 'calma',
         restricciones: perfil.restricciones || [],
         racha: perfil.racha_actual || 0,

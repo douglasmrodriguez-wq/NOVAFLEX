@@ -362,6 +362,9 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .modal p{font-size:14px;color:var(--texto-2);margin:0 0 20px;line-height:1.5;}
 
 /* login reuse styles via assets/funnel-common? kept inline per screen file */
+.campo-nombre-wrap{width:100%;max-width:320px;text-align:left;margin:4px 0 2px;}
+input.campo-nombre{width:100%;min-height:52px;border:1.5px solid #e3e8f5;border-radius:var(--radius-btn);padding:0 16px;font-size:15px;font-family:inherit;color:var(--texto-1);}
+input.campo-nombre:focus{outline:none;border-color:var(--azul);}
 </style>
 </head>
 <body>
@@ -384,7 +387,11 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
       <img class="mark" src="assets/novaflex-icono.png" alt="">
       <h1>Tu siguiente etapa empieza con movimiento.</h1>
       <p>Novaflex adapta tu entrenamiento <b>a ti y a tu espacio</b> — no al revés.</p>
-      <button class="btn btn-primario" style="max-width:280px" data-next>Empezar</button>
+      <div class="campo-nombre-wrap">
+        <label for="inputNombre" class="micro" style="display:block;margin:0 0 6px;">¿Cómo te llamas?</label>
+        <input type="text" id="inputNombre" class="campo-nombre" placeholder="Tu nombre" maxlength="60" autocomplete="given-name">
+      </div>
+      <button class="btn btn-primario" style="max-width:280px" id="btnEmpezar" disabled data-next>Empezar</button>
       <div class="reassure">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
         Toma 2 minutos · sin tarjeta, sin cuenta todavía
@@ -396,20 +403,24 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
       <div class="hero-ico"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></div>
       <span class="kicker-mini">Lo esencial</span>
       <h1 class="pregunta-t">¿Qué te gustaría <span class="accent">mejorar</span> primero?</h1>
-      <p class="micro">Esto define el enfoque de tu plan.</p>
-      <div class="chips" data-grupo="objetivo" data-modo="unico">
-        <button class="chip-op" aria-pressed="false" data-valor="moverme sin dolor"><span class="ic">
+      <p class="micro">Elige todas las que quieras — tu plan combina lo que marques.</p>
+      <div class="chips" data-grupo="objetivo" data-modo="multi">
+        <button class="chip-op multi" aria-pressed="false" data-valor="moverme sin dolor"><span class="ic">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6M12 16v6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M2 12h6M16 12h6M4.9 19.1l4.2-4.2M14.9 9.1l4.2-4.2"/></svg>
         </span><span class="lbl">Moverme sin dolor</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
-        <button class="chip-op" aria-pressed="false" data-valor="recuperar flexibilidad"><span class="ic">
+        <button class="chip-op multi" aria-pressed="false" data-valor="recuperar flexibilidad"><span class="ic">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20c0-5 2-7 2-11a3 3 0 1 1 6 0c0 4 2 6 2 11"/></svg>
         </span><span class="lbl">Recuperar flexibilidad</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
-        <button class="chip-op" aria-pressed="false" data-valor="ganar fuerza para el día a día"><span class="ic">
+        <button class="chip-op multi" aria-pressed="false" data-valor="ganar fuerza para el día a día"><span class="ic">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9.5" width="3" height="5" rx="1"/><rect x="19" y="9.5" width="3" height="5" rx="1"/><rect x="5.5" y="7.5" width="3" height="9" rx="1"/><rect x="15.5" y="7.5" width="3" height="9" rx="1"/><path d="M8.5 12h7"/></svg>
         </span><span class="lbl">Ganar fuerza para el día a día</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
-        <button class="chip-op" aria-pressed="false" data-valor="moverme con confianza"><span class="ic">
+        <button class="chip-op multi" aria-pressed="false" data-valor="moverme con confianza"><span class="ic">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 0 1 4 4v1a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4z"/><path d="M5 20c.6-3.6 3.4-6 7-6s6.4 2.4 7 6"/><path d="M9.5 20l1-3M14.5 20l-1-3"/></svg>
         </span><span class="lbl">Moverme con más confianza, sin miedo a lastimarme</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
+      </div>
+      <div class="cta-fija">
+        <p class="micro-ayuda" id="ayudaObjetivo">Elige al menos una opción para continuar</p>
+        <button class="btn btn-primario" id="btnContObjetivo" disabled data-next>Continuar</button>
       </div>
     </section>
 
@@ -710,7 +721,10 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
   var ORDEN = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15];
   var idx = 0;
   var historial = [0];
-  var respuestas = { objetivo:null, nivel:null, restricciones:[], tiempo:null, lugar:null, dias:4, tono:null };
+  var respuestas = { nombre:'', objetivo:[], categorias:[], nivel:null, restricciones:[], tiempo:null, lugar:null, dias:4, tono:null };
+  // Qué categoría de ejercicios activa cada meta — alimenta tanto el motor de
+  // reglas (prioriza esos ejercicios en el plan) como el panel de negocio del dueño.
+  var CATEGORIA_POR_OBJETIVO = { 'moverme sin dolor':'movilidad', 'recuperar flexibilidad':'elasticidad', 'ganar fuerza para el día a día':'fuerza' };
 
   var TOTAL_PASOS = 12; // pasos "con progreso" (excluye reconocimientos/loading que ya suman solos)
   var pesos = {0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7,8:8,9:9,10:10,11:11,12:11.3,13:11.5,14:11.7,15:12};
@@ -756,6 +770,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
   }
 
   function esPasoValido(i){
+    if(i===0) return respuestas.nombre.trim().length>0;
+    if(i===1) return respuestas.objetivo.length>0;
     if(i===3) return respuestas.restricciones.length>0;
     return true;
   }
@@ -791,16 +807,37 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
               .map(function(c){return c.dataset.valor;});
             respuestas[nombre] = activos;
           }
-          var btnCont = document.getElementById('btnContRestricciones');
+          if(nombre === 'objetivo'){
+            respuestas.categorias = respuestas.objetivo.reduce(function(acc, v){
+              var cat = CATEGORIA_POR_OBJETIVO[v];
+              if(cat && acc.indexOf(cat) === -1) acc.push(cat);
+              return acc;
+            }, []);
+          }
+          // El botón "Continuar" y su ayuda viven dentro de la misma pantalla que el
+          // grupo de chips — así funciona para restricciones, objetivo o cualquier
+          // otro grupo de selección múltiple que se agregue después.
+          var pantallaDeEsteGrupo = grupo.closest('.pantalla');
+          var btnCont = pantallaDeEsteGrupo ? pantallaDeEsteGrupo.querySelector('.cta-fija [data-next]') : null;
           if(btnCont){
             btnCont.disabled = respuestas[nombre].length===0;
-            var ayudaR = document.getElementById('ayudaRestricciones');
+            var ayudaR = pantallaDeEsteGrupo.querySelector('.cta-fija .micro-ayuda');
             if(ayudaR) ayudaR.style.display = respuestas[nombre].length===0 ? '' : 'none';
           }
         }
       });
     });
   });
+
+  // ---- nombre (pantalla de bienvenida) ----
+  var inputNombre = document.getElementById('inputNombre');
+  var btnEmpezar = document.getElementById('btnEmpezar');
+  if(inputNombre && btnEmpezar){
+    inputNombre.addEventListener('input', function(){
+      respuestas.nombre = inputNombre.value.trim();
+      btnEmpezar.disabled = respuestas.nombre.length===0;
+    });
+  }
 
   // ---- slider meta ----
   var sliderDias = document.getElementById('sliderDias');
@@ -949,7 +986,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
   function iniciarLoading(){
     timersLoading.forEach(clearTimeout); timersLoading = [];
     var datoEl = document.getElementById('datoLoading');
-    if(datoEl) datoEl.textContent = datosPorObjetivo[respuestas.objetivo] || datosPorObjetivo['moverme sin dolor'];
+    if(datoEl) datoEl.textContent = datosPorObjetivo[respuestas.objetivo[0]] || datosPorObjetivo['moverme sin dolor'];
     var restr = respuestas.restricciones.filter(function(r){return r!=='nada';});
     var textoRestr = restr.length ? ('Ajustando a tus ' + restr.join(' y ')) : 'Sin restricciones que cuidar hoy';
     var tonoTextos = { calma:'con calma y recordatorios suaves', practico:'directos y al grano', energico:'con energía y ánimo' };
@@ -1084,7 +1121,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
     'moverme con confianza': 'moverte con más confianza'
   };
   function actualizarPaywall(){
-    document.getElementById('pwNivel').textContent = objetivoTextos[respuestas.objetivo] || 'moverte sin dolor';
+    document.getElementById('pwNivel').textContent = objetivoTextos[respuestas.objetivo[0]] || 'moverte sin dolor';
     var totalResp = 9;
     document.getElementById('pwInversion').textContent = 'Hecho con tus '+totalResp+' respuestas y tu primera sesión completada.';
     var restr = respuestas.restricciones.filter(function(r){return r!=='nada';});
@@ -1188,7 +1225,9 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
   document.getElementById('btnGuardarPlan').addEventListener('click', function(){
     try{
       localStorage.setItem('novaflex_onboarding_pendiente', JSON.stringify({
-        objetivo: respuestas.objetivo,
+        nombre: respuestas.nombre || null,
+        objetivo: respuestas.objetivo[0] || null,
+        categorias: respuestas.categorias,
         nivel: respuestas.nivel,
         restricciones: respuestas.restricciones,
         tiempo_disponible: respuestas.tiempo ? Number(respuestas.tiempo) : null,

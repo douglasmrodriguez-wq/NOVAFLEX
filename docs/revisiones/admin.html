@@ -287,6 +287,11 @@ details.seccion-colapsable[open] .seccion-chevron{transform:rotate(180deg);}
       <p class="card-label">Usuarios por canal de adquisición</p>
       <div id="negocioCanales"></div>
     </div>
+    <div class="card" style="margin-top:14px;">
+      <div class="card-icono morado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9.5" width="3" height="5" rx="1"/><rect x="19" y="9.5" width="3" height="5" rx="1"/><rect x="5.5" y="7.5" width="3" height="9" rx="1"/><rect x="15.5" y="7.5" width="3" height="9" rx="1"/><path d="M8.5 12h7"/></svg></div>
+      <p class="card-label">Qué buscan tus usuarios (fuerza / movilidad / elasticidad)</p>
+      <div id="negocioCategorias"></div>
+    </div>
   </details>
 
   <!-- 6. ERRORES -->
@@ -683,7 +688,7 @@ async function cargarNegocio(){
     heroSinDatos('Sin datos todavía', true), null, 'Objetivo: menos de 6 meses.', 'negocio'));
 
   var canalesEl = document.getElementById('negocioCanales');
-  var perfilesRes = await cliente.from('profiles').select('source');
+  var perfilesRes = await cliente.from('profiles').select('source, categorias');
   var perfiles = (!perfilesRes.error && perfilesRes.data) ? perfilesRes.data : [];
   if(!perfiles.length){
     canalesEl.innerHTML = '<p class="card-sin-datos">Sin datos todavía — en cuanto haya usuarios reales, aquí se ve de dónde vino cada uno.</p>';
@@ -700,6 +705,26 @@ async function cargarNegocio(){
       canales.map(function(c){ return '<tr><td>'+escapar(c)+'</td><td>'+porCanal[c]+'</td></tr>'; }).join('') + '</tbody></table>';
     canalesEl.innerHTML = html;
     setTimeout(function(){ document.querySelectorAll('.barra b').forEach(function(b){ b.style.height = b.style.height; }); }, 30);
+  }
+
+  var categoriasEl = document.getElementById('negocioCategorias');
+  var NOMBRES_CATEGORIA = { fuerza:'Fuerza', movilidad:'Movilidad', elasticidad:'Elasticidad' };
+  var conCategoria = perfiles.filter(function(p){ return p.categorias && p.categorias.length; });
+  if(!conCategoria.length){
+    categoriasEl.innerHTML = '<p class="card-sin-datos">Sin datos todavía — se activa en cuanto tus usuarios elijan qué quieren trabajar en el recorrido de inicio.</p>';
+  } else {
+    var porCategoria = { fuerza:0, movilidad:0, elasticidad:0 };
+    conCategoria.forEach(function(p){ p.categorias.forEach(function(c){ if(porCategoria[c]!==undefined) porCategoria[c]++; }); });
+    var cats = Object.keys(porCategoria).sort(function(a,b){ return porCategoria[b]-porCategoria[a]; });
+    var maxC = Math.max.apply(null, cats.map(function(c){ return porCategoria[c]; })) || 1;
+    var htmlC = '<div class="barras">' + cats.map(function(c){
+      var h = Math.round((porCategoria[c]/maxC)*100);
+      return '<div class="barra"><b style="height:'+h+'%"></b></div>';
+    }).join('') + '</div><div class="barras-labels">' + cats.map(function(c){ return '<span>'+escapar(NOMBRES_CATEGORIA[c])+' ('+porCategoria[c]+')</span>'; }).join('') + '</div>';
+    htmlC += '<table class="sr-only"><caption>Qué buscan tus usuarios</caption><thead><tr><th>Categoría</th><th>Usuarios</th></tr></thead><tbody>' +
+      cats.map(function(c){ return '<tr><td>'+escapar(NOMBRES_CATEGORIA[c])+'</td><td>'+porCategoria[c]+'</td></tr>'; }).join('') + '</tbody></table>';
+    categoriasEl.innerHTML = htmlC;
+    setTimeout(function(){ document.querySelectorAll('#negocioCategorias .barra b').forEach(function(b){ b.style.height = b.style.height; }); }, 30);
   }
 }
 

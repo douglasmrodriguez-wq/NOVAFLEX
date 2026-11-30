@@ -2,7 +2,8 @@
 Última actualización: 2026-11-30 | Sesión actual: 6 (servicios externos) — EN CURSO
 
 ⏸️ CHECKPOINT — Panel de administración (`docs/revisiones/admin.html`) **publicado y verificado funcionando en producción** (`https://novaflex-pearl.vercel.app/admin.html`). El usuario (douglas.m.rodriguez@gmail.com) ya entró una vez de verdad, quedó promovido a `role='admin'`, confirmó visualmente que el panel se ve bien. El hueco crítico de permisos de base de datos quedó cerrado (el usuario corrió el SQL él mismo en Supabase, confirmado con `has_table_privilege`). Tarea #13 (commit+deploy+promoción a admin) CERRADA.
-Siguiente acción exacta: falta que el usuario agregue `SUPABASE_SERVICE_ROLE_KEY` en Vercel (ver "Qué falta") para que "Agregar usuario" funcione en producción, y luego retomar lo que quedó en pausa por este desvío: conectar Resend, comprar/configurar dominio propio, conectar Hotmart (checkout + webhook).
+Después, el usuario pidió (y aprobó parcialmente) la feature de "nombre + segmentación de categorías" — ver sección "Perfil del cliente: nombre + categorías" más abajo. Ya construida, verificada y pendiente de commit/push en este mismo cierre.
+Siguiente acción exacta: falta que el usuario agregue `SUPABASE_SERVICE_ROLE_KEY` en Vercel (ver "Qué falta") para que "Agregar usuario" funcione en producción, responder la pregunta abierta sobre la foto de perfil (ver "Qué falta"), y luego retomar lo que quedó en pausa por estos desvíos: conectar Resend, comprar/configurar dominio propio, conectar Hotmart (checkout + webhook).
 
 ## Qué es esta app (3 líneas máximo)
 Rutinas de fuerza, movilidad y elasticidad para personas de 40-70 años (hombres y mujeres), adaptadas a sus lesiones/cirugías y al entorno disponible (el usuario toma una foto de dónde está y de lo que tiene a mano). 3 niveles, calendario semanal flexible, gamificación de constancia sin culpa. Monetización: suscripción mensual/anual.
@@ -293,6 +294,50 @@ Antes de retomar Sesión 6, el usuario pidió 4 ajustes sobre la app interna ya 
 3. **Textos dinámicos protegidos:** todo texto que ahora puede venir de la base de datos real (nombre e instrucciones de un ejercicio, nombre del día, hitos) se limpia antes de mostrarse en pantalla, para que un dato nunca pueda ejecutarse como si fuera parte de la página.
 
 **Verificado:** sin sesión → redirige correctamente a la pantalla de entrada, sin errores. Con una cuenta recién creada → el perfil se completa con las respuestas reales del onboarding, se arma una rutina real respetando sus restricciones, y se muestra completa en pantalla (verificado con una sesión simulada, ya que probarlo con una cuenta real requiere que primero quede abierto el último punto de "Qué falta"). Publicado en GitHub (se despliega solo en Vercel).
+
+## Perfil del cliente: nombre + categorías (Sesión 6, 2026-11-30)
+El usuario propuso habilitar un perfil de cliente más completo (nombre, foto, segmentar qué busca:
+fuerza/movilidad/elasticidad) y pidió opinión antes de construir. Se aplicó el filtro de feature
+del SO a las 3 partes por separado:
+1. **Nombre real** — aprobado y construido. Cierra un hueco real que ya existía (el saludo "Hola,
+   Marta" en la app interna estaba escrito fijo en el HTML y nunca se actualizaba con el nombre
+   real de nadie — bug preexistente, no relacionado a este pedido, encontrado al revisar el código).
+2. **Foto de perfil** — NO aprobada todavía. Se le preguntó al usuario si es para que el usuario se
+   vea a sí mismo (ej. foto de progreso) o para que el dueño identifique a sus clientes (uso tipo
+   CRM) — son dos features distintas con trade-offs distintos. **Pregunta sin responder — no
+   construir nada de fotos hasta que el usuario conteste.**
+3. **Categorías (fuerza/movilidad/elasticidad), selección múltiple** — aprobado y construido. El
+   usuario decidió que sea de 1 a 3 categorías (no una sola), así que la pantalla "objetivo" del
+   onboarding pasó de selección única a múltiple.
+
+**Qué se construyó:**
+- **Supabase** (migración `perfiles_categorias_y_ejercicios_elasticidad`, ya aplicada en vivo):
+  columna nueva `profiles.categorias text[]`; y se agregaron 4 ejercicios reales de "elasticidad"
+  al catálogo — antes esa categoría no existía en los datos aunque la promesa de la app ya la
+  menciona ("fuerza, movilidad y elasticidad"), hueco de contenido cerrado.
+- **`onboarding.html`**: la pantalla 0 (bienvenida) ahora pide el nombre (gate del botón "Empezar"
+  hasta que se escriba algo); la pantalla 1 (objetivo) pasó de selección única a múltiple
+  (reutiliza el mismo patrón de chips ya aprobado por el revisor en "restricciones" — por eso NO
+  exige una ronda nueva de revisor-visual según la Regla de Oro 7, no es plantilla nueva). Nombre
+  y categorías viajan con el resto de respuestas del recorrido de inicio por el mecanismo ya
+  existente (se guardan en el dispositivo y se aplican una sola vez al perfil real al crear la
+  cuenta) — no se tocó `login.html` ni el disparador de la cuenta.
+- **`app-interna.html`**: el saludo de la pantalla "Hoy" ahora sí usa el nombre real (bug corregido,
+  ver arriba); nueva fila en "Perfil" ("Qué estás trabajando") con las categorías elegidas; la
+  rutina de hoy ahora prioriza ejercicios de las categorías elegidas por el usuario (antes el motor
+  de reglas no usaba ese dato para nada — inversión real: lo que el usuario eligió cambia la rutina
+  que recibe, no solo queda guardado).
+- **`admin.html`**: nueva tarjeta en la sección "Negocio" ("Qué buscan tus usuarios") con el
+  desglose por categoría, mismo patrón visual (barras + tabla accesible) que la tarjeta de canal ya
+  existente.
+- **Verificación**: flujo completo recorrido con Playwright a 375px (nombre → objetivo
+  multi-selección → nivel → restricciones), 0 errores de consola; se confirmó explícitamente que
+  "restricciones" (que comparte el mismo código de selección múltiple ahora generalizado) sigue
+  funcionando exactamente igual que antes — sin regresión. `admin.html` se verificó sin errores de
+  consola con la tarjeta nueva en el código; no se vio el gráfico con datos reales porque todavía no
+  hay usuarios con categorías guardadas (muestra correctamente su estado vacío "Sin datos
+  todavía"). Por ser pantallas secundarias dentro de plantillas ya aprobadas (no un tipo de pantalla
+  nuevo), no se corrió una ronda nueva de revisor-visual — medición + checklist, como indica el SO.
 
 ## Qué falta
 - ⚠️ **Bloqueante para que cualquiera pueda entrar de verdad:** falta agregar la dirección pública (`https://novaflex-pearl.vercel.app`) a la lista de redirecciones permitidas dentro de la configuración de Supabase Auth. Sin este paso, el enlace que llega por correo o el botón de Google pueden fallar en producción. Es un paso de 2 minutos en el panel de Supabase — se le explica al usuario en el próximo mensaje.

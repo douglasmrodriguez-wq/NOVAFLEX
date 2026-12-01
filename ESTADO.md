@@ -1,5 +1,39 @@
 # ESTADO — Novaflex
-Última actualización: 2026-11-30 | Sesión actual: 6 (servicios externos) — EN CURSO
+Última actualización: 2026-12-01 | Sesión actual: 6 (servicios externos) — EN CURSO
+
+## Auditoría rápida + 2 bugs reales corregidos (2026-12-01)
+El usuario probó la app en su teléfono real y reportó que el botón de la cámara (pantalla
+"Escáner de Espacio" del recorrido de inicio) no funcionaba. Al revisar el código se confirmó la
+causa: ese botón NUNCA pedía una foto real — solo simulaba un escaneo con texto de ejemplo. Se
+corrigió conectándolo a la cámara real del teléfono (`<input type="file" capture="environment">`);
+la foto real ahora se ve de fondo en el visor, y la lógica de detección (ya aprobada) sigue
+funcionando igual que antes. Verificado con la cámara simulada de Playwright: abre, toma la foto,
+detecta, permite reintentar sin trabarse.
+
+Aprovechando que el usuario pidió "explorar toda la app de principio a fin" buscando fallas, se
+hizo una pasada de auditoría (modo rápido, no exhaustivo): enlaces internos, botones sin acción,
+secretos expuestos en el código, permisos de la función de servidor que guarda la racha
+(`completar_ejercicio`, confirmado que sí valida que cada persona solo pueda tocar su propia
+sesión). No se encontraron huecos de seguridad nuevos. Sí se encontró un segundo bug real, del
+mismo patrón que el ya conocido del saludo ("Hola, Marta" fijo): la tarjeta principal de la
+pantalla "Hoy" (duración, lugar y nivel) también estaba fija en el código — todas las personas
+veían siempre "10 minutos, en tu sala" y "Nivel intermedio" sin importar su perfil real. Corregido:
+ahora se calcula de los datos reales de cada persona (duración real sumando sus ejercicios de hoy,
+su lugar, su nivel, y si eligió una restricción o una categoría, el texto lo refleja). Verificado
+sin regresión visual.
+
+Pendiente de esta auditoría (no bloqueante, documentado para seguir): no se corrió todavía la
+auditoría EXHAUSTIVA de las 6 dimensiones del SO (`PROMPT-AUDITORIA.txt --exhaustivo`) — esta fue
+la pasada rápida. Si el usuario quiere el nivel profundo antes de vender, se puede correr aparte.
+
+## Pedido de imagen/íconos más "3D" (2026-12-01, EN CURSO — no ejecutado todavía)
+El usuario compartió de nuevo sus 2 imágenes de referencia originales (las mismas de Sesión 1,
+ya usadas para FICHA-ARTE.md) y pidió mantener la imagen principal, los íconos y los colores ya
+aprobados, pero con más relieve/aspecto 3D — pensando en que su público (40-70 años) necesita una
+app vistosa, clara e intuitiva. Antes de tocar las pantallas del dinero (ya con veredicto del
+revisor), se le va a mostrar primero una muestra pequeña (los íconos del menú inferior) con el
+tratamiento nuevo, para que la apruebe antes de aplicarlo a toda la app — no se improvisa un
+cambio de identidad visual sin que el usuario lo vea primero.
 
 ⏸️ CHECKPOINT — Panel de administración (`docs/revisiones/admin.html`) **publicado y verificado funcionando en producción** (`https://novaflex-pearl.vercel.app/admin.html`). El usuario (douglas.m.rodriguez@gmail.com) ya entró una vez de verdad, quedó promovido a `role='admin'`, confirmó visualmente que el panel se ve bien. El hueco crítico de permisos de base de datos quedó cerrado (el usuario corrió el SQL él mismo en Supabase, confirmado con `has_table_privilege`). Tarea #13 (commit+deploy+promoción a admin) CERRADA.
 Después, el usuario pidió (y aprobó parcialmente) la feature de "nombre + segmentación de categorías" — ver sección "Perfil del cliente: nombre + categorías" más abajo. Ya construida, verificada, commiteada y publicada en producción. La foto de perfil quedó descartada por el usuario (no se construye).

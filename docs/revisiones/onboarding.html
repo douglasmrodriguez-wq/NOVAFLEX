@@ -510,6 +510,7 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
         <p><b>No quedó nada detectado</b> Quita menos cosas, o vuelve a tomar la foto con más luz o acercándote un poco más.</p>
       </div>
       <div class="cta-fija">
+        <input type="file" accept="image/*" capture="environment" id="inputFotoEspacio" style="display:none" aria-hidden="true">
         <button class="btn btn-primario" id="btnEscanear">Tomar foto de mi espacio</button>
         <div id="accionesCaptura" style="display:none;gap:8px;flex-direction:column">
           <button class="btn btn-primario" id="btnEscanearOtra" data-next>Continuar con esto</button>
@@ -890,6 +891,8 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
     'otro lugar': ['Espacio libre','Sin equipo detectado']
   };
   var btnEscanear = document.getElementById('btnEscanear');
+  var inputFotoEspacio = document.getElementById('inputFotoEspacio');
+  var fotoEspacioUrl = null;
   var btnEscanearOtra = document.getElementById('btnEscanearOtra');
   var btnVolverEscanear = document.getElementById('btnVolverEscanear');
   var accionesCaptura = document.getElementById('accionesCaptura');
@@ -910,6 +913,11 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
   function escanear(){
     btnEscanear.disabled = true;
     btnEscanear.textContent = 'Analizando tu espacio…';
+    if(fotoEspacioUrl){
+      visorCamara.style.backgroundImage = 'linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.55)), url("'+fotoEspacioUrl+'")';
+      visorCamara.style.backgroundSize = 'cover';
+      visorCamara.style.backgroundPosition = 'center';
+    }
     visorCamara.classList.remove('capturado');
     visorCamara.classList.add('escaneando');
     lineaScan.style.display = 'block';
@@ -937,9 +945,21 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
       accionesCaptura.style.display = 'flex';
     }, 1400);
   }
-  btnEscanear.addEventListener('click', escanear);
+  btnEscanear.addEventListener('click', function(){
+    inputFotoEspacio.click();
+  });
+  inputFotoEspacio.addEventListener('change', function(){
+    var archivo = inputFotoEspacio.files && inputFotoEspacio.files[0];
+    if(!archivo) return; // la persona canceló la cámara/el selector — se queda como estaba, sin trabarse
+    if(fotoEspacioUrl) URL.revokeObjectURL(fotoEspacioUrl);
+    fotoEspacioUrl = URL.createObjectURL(archivo);
+    escanear();
+  });
   btnVolverEscanear.addEventListener('click', function(){
     visorCamara.classList.remove('capturado');
+    visorCamara.style.backgroundImage = '';
+    if(fotoEspacioUrl){ URL.revokeObjectURL(fotoEspacioUrl); fotoEspacioUrl = null; }
+    inputFotoEspacio.value = '';
     textoCaptura.style.display = 'none';
     deteccionAyuda.style.display = 'none';
     deteccionEl.innerHTML = '';

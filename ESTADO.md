@@ -1,6 +1,13 @@
 # ESTADO — Novaflex
 Última actualización: 2026-12-01 | Sesión actual: 6 (servicios externos) — EN CURSO
 
+## Siguiente paso real (lo próximo a retomar)
+Lo del relieve 3D y la cámara ya quedó cerrado y publicado (ver sección de abajo). Lo que sigue,
+tal como venía en pausa antes de este pedido: conectar Resend (envío real de correos), comprar/
+configurar el dominio propio, y conectar Hotmart (pago + aviso automático a la app). También sigue
+abierto si el usuario quiere la auditoría profunda (`--exhaustivo`) antes de vender — se le ofreció
+y no ha respondido todavía.
+
 ## Auditoría rápida + 2 bugs reales corregidos (2026-12-01)
 El usuario probó la app en su teléfono real y reportó que el botón de la cámara (pantalla
 "Escáner de Espacio" del recorrido de inicio) no funcionaba. Al revisar el código se confirmó la
@@ -26,14 +33,24 @@ Pendiente de esta auditoría (no bloqueante, documentado para seguir): no se cor
 auditoría EXHAUSTIVA de las 6 dimensiones del SO (`PROMPT-AUDITORIA.txt --exhaustivo`) — esta fue
 la pasada rápida. Si el usuario quiere el nivel profundo antes de vender, se puede correr aparte.
 
-## Pedido de imagen/íconos más "3D" (2026-12-01, EN CURSO — no ejecutado todavía)
-El usuario compartió de nuevo sus 2 imágenes de referencia originales (las mismas de Sesión 1,
-ya usadas para FICHA-ARTE.md) y pidió mantener la imagen principal, los íconos y los colores ya
-aprobados, pero con más relieve/aspecto 3D — pensando en que su público (40-70 años) necesita una
-app vistosa, clara e intuitiva. Antes de tocar las pantallas del dinero (ya con veredicto del
-revisor), se le va a mostrar primero una muestra pequeña (los íconos del menú inferior) con el
-tratamiento nuevo, para que la apruebe antes de aplicarlo a toda la app — no se improvisa un
-cambio de identidad visual sin que el usuario lo vea primero.
+## Cámara real + íconos con relieve 3D (2026-12-01, TERMINADO)
+El usuario reportó que el botón de tomar foto del espacio no abría la cámara real del teléfono
+(era una simulación) y pidió, aparte, darle más relieve/aspecto 3D a los íconos de toda la app
+(manteniendo la imagen principal, colores y bordes punteados ya aprobados), pensando en que su
+público (40-70 años) necesita una app vistosa, clara e intuitiva.
+
+**Cámara real (corregido):** el botón "Tomar foto de mi espacio" ahora sí abre la cámara real del
+teléfono y usa la foto de verdad (antes solo simulaba el escaneo). Verificado sin regresión.
+
+**Relieve 3D en los íconos (aplicado en toda la app, tras mostrarle primero una muestra y que la
+aprobara):** se le dio efecto de relieve (degradado + sombra suave, como un botón físico) a los
+íconos de botones y tarjetas en las 5 pantallas de la app — menú inferior, preguntas del recorrido
+de inicio (incluida la pantalla exacta que fotografió, "¿Dónde vas a entrenar hoy?"), beneficios
+del plan de pago, logros de constancia, filas del perfil, página de ventas y panel de
+administración. Se mantuvo intacto el borde punteado de las pantallas de selección, tal como pidió,
+y la misma paleta de colores ya aprobada — solo cambió el acabado del ícono, nada de la identidad
+visual. Verificado visualmente con capturas en las pantallas principales (incluida la que el
+usuario fotografió) — sin cuadros blancos/planos restantes, cambio publicado en producción.
 
 ⏸️ CHECKPOINT — Panel de administración (`docs/revisiones/admin.html`) **publicado y verificado funcionando en producción** (`https://novaflex-pearl.vercel.app/admin.html`). El usuario (douglas.m.rodriguez@gmail.com) ya entró una vez de verdad, quedó promovido a `role='admin'`, confirmó visualmente que el panel se ve bien. El hueco crítico de permisos de base de datos quedó cerrado (el usuario corrió el SQL él mismo en Supabase, confirmado con `has_table_privilege`). Tarea #13 (commit+deploy+promoción a admin) CERRADA.
 Después, el usuario pidió (y aprobó parcialmente) la feature de "nombre + segmentación de categorías" — ver sección "Perfil del cliente: nombre + categorías" más abajo. Ya construida, verificada, commiteada y publicada en producción. La foto de perfil quedó descartada por el usuario (no se construye).

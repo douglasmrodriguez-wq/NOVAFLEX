@@ -270,11 +270,11 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       <div class="hero-meta">
         <span class="hero-meta-item">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          10 min
+          <span id="heroDuracion">10 min</span>
         </span>
         <span class="hero-meta-item">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-          Nivel intermedio
+          <span id="heroNivel">Nivel intermedio</span>
         </span>
       </div>
       <div class="hero-progreso" aria-hidden="true"><b id="heroProgresoBarra" style="width:0%"></b></div>
@@ -513,6 +513,9 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
   var SEED = {
     nombre: 'Marta',
     categorias: [],
+    nivel: 'medio',
+    lugar: 'casa',
+    duracionTotalMin: 10,
     tono: 'calma',
     restricciones: ['rodillas'],
     racha: 4,
@@ -552,6 +555,9 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
   if(window.SEED_REAL){
     SEED.nombre = window.SEED_REAL.nombre || null;
     SEED.categorias = window.SEED_REAL.categorias || [];
+    SEED.nivel = window.SEED_REAL.nivel || SEED.nivel;
+    SEED.lugar = window.SEED_REAL.lugar || SEED.lugar;
+    if(window.SEED_REAL.duracionTotalMin) SEED.duracionTotalMin = window.SEED_REAL.duracionTotalMin;
     SEED.tono = window.SEED_REAL.tono;
     SEED.restricciones = window.SEED_REAL.restricciones;
     SEED.racha = window.SEED_REAL.racha;
@@ -584,6 +590,24 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
   // ===== render: Hoy =====
   var lista = document.getElementById('listaEjercicios');
   var ES_DESCANSO = (HOY.getDay()===0 || HOY.getDay()===6); // domingo o sábado: día de descanso
+  var LUGAR_TEXTO = { casa:'tu sala', 'oficina o de viaje':'tu oficina', gimnasio:'el gimnasio', 'otro lugar':'tu espacio' };
+  var NIVEL_TEXTO = { bajo:'Nivel principiante', medio:'Nivel intermedio', alto:'Nivel avanzado' };
+  var ENFOQUE_TEXTO = { fuerza:'ganar fuerza', movilidad:'moverte con más libertad', elasticidad:'ganar flexibilidad' };
+  var RESTRICCION_TEXTO = { rodillas:'tus rodillas', espalda:'tu espalda', hombros:'tus hombros', cirugia:'tu recuperación' };
+  function renderHeroCard(){
+    var min = SEED.duracionTotalMin || 10;
+    var lugarTxt = LUGAR_TEXTO[SEED.lugar] || 'tu espacio';
+    document.getElementById('heroTitulo').textContent = min + ' minutos, en ' + lugarTxt;
+    var restr = (SEED.restricciones||[]).filter(function(r){ return r && r !== 'nada'; })[0];
+    var enfoque = (SEED.categorias && SEED.categorias.length) ? ENFOQUE_TEXTO[SEED.categorias[0]] : null;
+    var sub;
+    if(restr && RESTRICCION_TEXTO[restr]) sub = 'Ajustada para cuidar ' + RESTRICCION_TEXTO[restr] + ', a tu ritmo.';
+    else if(enfoque) sub = 'Pensada para ' + enfoque + ', a tu ritmo.';
+    else sub = 'Pensada a tu ritmo, paso a paso.';
+    document.getElementById('heroSub').textContent = sub;
+    document.getElementById('heroDuracion').textContent = min + ' min';
+    document.getElementById('heroNivel').textContent = NIVEL_TEXTO[SEED.nivel] || 'Nivel intermedio';
+  }
   var ICONOS_EJERCICIO = {
     cadera: '<path d="M6 12h12M8 7l-2 5 2 5M16 7l2 5-2 5"/>',
     sentadilla: '<path d="M12 4v15M8 8l4-4 4 4M8 15l4 4 4-4"/>',
@@ -679,6 +703,7 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     document.getElementById('seccionPlanTitulo').style.display = 'none';
     lista.style.display = 'none';
   } else {
+    renderHeroCard();
     renderEjercicios();
   }
 
@@ -1084,9 +1109,13 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
         }
       }
 
+      var segundosTotal = filasPlan.reduce(function(acc, fila){ return acc + ((fila.ejercicios || {}).duracion_seg || 0); }, 0);
       window.SEED_REAL = {
         nombre: perfil.nombre || null,
         categorias: perfil.categorias || [],
+        nivel: perfil.nivel || null,
+        lugar: perfil.lugar || null,
+        duracionTotalMin: segundosTotal > 0 ? Math.max(1, Math.round(segundosTotal/60)) : null,
         tono: perfil.tono || 'calma',
         restricciones: perfil.restricciones || [],
         racha: perfil.racha_actual || 0,

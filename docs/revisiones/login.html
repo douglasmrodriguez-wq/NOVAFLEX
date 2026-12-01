@@ -18,6 +18,10 @@
   --verde:#19b24a; --texto-1:#16213a; --texto-2:#5b6478;
   --bg-base:#ffffff; --bg-chip:#f2f6fd; --radius-btn:14px;
   --sombra-azul:0 10px 30px -8px rgba(10,74,195,.35);
+  --ic-azul:linear-gradient(155deg,#2f7dff,var(--azul-profundo));
+  --ic-azul-sombra:0 6px 14px -4px rgba(10,76,195,.45),inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -8px 14px -6px rgba(0,30,110,.4);
+  --ic-verde:linear-gradient(155deg,#3fd472,#0f8c37);
+  --ic-verde-sombra:0 6px 14px -4px rgba(15,140,55,.45),inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -8px 14px -6px rgba(5,70,25,.4);
 }
 *{box-sizing:border-box;}
 body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--texto-1);background:var(--bg-base);
@@ -44,7 +48,7 @@ input[type=email]:focus{outline:none;border-color:var(--azul);}
 .caption{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--texto-2);margin-top:16px;justify-content:center;}
 .estado{display:none;text-align:center;}
 .estado.activo{display:block;}
-.estado .ic-ok{width:56px;height:56px;border-radius:16px;background:rgba(25,178,74,.12);color:var(--verde);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
+.estado .ic-ok{width:56px;height:56px;border-radius:16px;background:var(--ic-verde);box-shadow:var(--ic-verde-sombra);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
 #reenviar[disabled]{opacity:.5;}
 .volver{display:inline-block;margin-top:20px;font-size:13px;color:var(--texto-2);text-decoration:none;}
 </style>

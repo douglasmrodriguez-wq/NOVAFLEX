@@ -20,6 +20,14 @@ html.verificando-sesion body{visibility:hidden;}
   --verde:#19b24a; --naranja:#ff7a1a; --morado:#6d41dc; --rojo:#e4572e; --amarillo:#ffc107;
   --texto-1:#16213a; --texto-2:#5b6478; --texto-3:#8893a7;
   --bg-base:#ffffff; --bg-elevado:#f6f8fd; --bg-elevado-2:#eef2fb; --bg-chip:#f2f6fd;
+  --ic-azul:linear-gradient(155deg,#2f7dff,var(--azul-profundo));
+  --ic-azul-sombra:0 6px 14px -4px rgba(10,76,195,.45),inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -8px 14px -6px rgba(0,30,110,.4);
+  --ic-verde:linear-gradient(155deg,#3fd472,#0f8c37);
+  --ic-verde-sombra:0 6px 14px -4px rgba(15,140,55,.45),inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -8px 14px -6px rgba(5,70,25,.4);
+  --ic-naranja:linear-gradient(155deg,#ffa155,#e05f00);
+  --ic-naranja-sombra:0 6px 14px -4px rgba(224,95,0,.45),inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -8px 14px -6px rgba(110,40,0,.4);
+  --ic-morado:linear-gradient(155deg,#9b7bf0,#5225b8);
+  --ic-morado-sombra:0 6px 14px -4px rgba(82,37,184,.45),inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -8px 14px -6px rgba(40,10,90,.4);
   --borde:#e3e8f3;
   --radius-card:18px; --radius-btn:15px;
 }
@@ -80,10 +88,10 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
 /* tercer nivel de profundidad (hundido) para los paneles de detalle dentro de una tarjeta */
 .panel-hundido{background:var(--bg-elevado);border-radius:12px;padding:10px 12px;box-shadow:inset 0 1px 3px rgba(22,33,58,.06);}
 .card-icono svg{width:17px;height:17px;}
-.card-icono.azul{background:rgba(10,92,232,.1);color:var(--azul);}
-.card-icono.verde{background:rgba(25,178,74,.1);color:var(--verde);}
-.card-icono.morado{background:rgba(109,65,220,.1);color:var(--morado);}
-.card-icono.naranja{background:rgba(255,122,26,.1);color:var(--naranja);}
+.card-icono.azul{background:var(--ic-azul);box-shadow:var(--ic-azul-sombra);color:#fff;}
+.card-icono.verde{background:var(--ic-verde);box-shadow:var(--ic-verde-sombra);color:#fff;}
+.card-icono.morado{background:var(--ic-morado);box-shadow:var(--ic-morado-sombra);color:#fff;}
+.card-icono.naranja{background:var(--ic-naranja);box-shadow:var(--ic-naranja-sombra);color:#fff;}
 .card-label{font-size:12px;font-weight:600;color:var(--texto-2);margin:0 0 6px;text-transform:uppercase;letter-spacing:.3px;}
 .card-hero{font-size:30px;font-weight:800;margin:0;letter-spacing:-.5px;}
 .card-hero.chico{font-size:22px;}

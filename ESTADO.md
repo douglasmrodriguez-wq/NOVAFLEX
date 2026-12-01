@@ -2,8 +2,8 @@
 Última actualización: 2026-11-30 | Sesión actual: 6 (servicios externos) — EN CURSO
 
 ⏸️ CHECKPOINT — Panel de administración (`docs/revisiones/admin.html`) **publicado y verificado funcionando en producción** (`https://novaflex-pearl.vercel.app/admin.html`). El usuario (douglas.m.rodriguez@gmail.com) ya entró una vez de verdad, quedó promovido a `role='admin'`, confirmó visualmente que el panel se ve bien. El hueco crítico de permisos de base de datos quedó cerrado (el usuario corrió el SQL él mismo en Supabase, confirmado con `has_table_privilege`). Tarea #13 (commit+deploy+promoción a admin) CERRADA.
-Después, el usuario pidió (y aprobó parcialmente) la feature de "nombre + segmentación de categorías" — ver sección "Perfil del cliente: nombre + categorías" más abajo. Ya construida, verificada y pendiente de commit/push en este mismo cierre.
-Siguiente acción exacta: falta que el usuario agregue `SUPABASE_SERVICE_ROLE_KEY` en Vercel (ver "Qué falta") para que "Agregar usuario" funcione en producción, responder la pregunta abierta sobre la foto de perfil (ver "Qué falta"), y luego retomar lo que quedó en pausa por estos desvíos: conectar Resend, comprar/configurar dominio propio, conectar Hotmart (checkout + webhook).
+Después, el usuario pidió (y aprobó parcialmente) la feature de "nombre + segmentación de categorías" — ver sección "Perfil del cliente: nombre + categorías" más abajo. Ya construida, verificada, commiteada y publicada en producción. La foto de perfil quedó descartada por el usuario (no se construye).
+Siguiente acción exacta: falta que el usuario agregue `SUPABASE_SERVICE_ROLE_KEY` en Vercel (ver "Qué falta") para que "Agregar usuario" funcione en producción, y luego retomar lo que quedó en pausa por este desvío: conectar Resend, comprar/configurar dominio propio, conectar Hotmart (checkout + webhook).
 
 ## Qué es esta app (3 líneas máximo)
 Rutinas de fuerza, movilidad y elasticidad para personas de 40-70 años (hombres y mujeres), adaptadas a sus lesiones/cirugías y al entorno disponible (el usuario toma una foto de dónde está y de lo que tiene a mano). 3 niveles, calendario semanal flexible, gamificación de constancia sin culpa. Monetización: suscripción mensual/anual.
@@ -302,10 +302,9 @@ del SO a las 3 partes por separado:
 1. **Nombre real** — aprobado y construido. Cierra un hueco real que ya existía (el saludo "Hola,
    Marta" en la app interna estaba escrito fijo en el HTML y nunca se actualizaba con el nombre
    real de nadie — bug preexistente, no relacionado a este pedido, encontrado al revisar el código).
-2. **Foto de perfil** — NO aprobada todavía. Se le preguntó al usuario si es para que el usuario se
-   vea a sí mismo (ej. foto de progreso) o para que el dueño identifique a sus clientes (uso tipo
-   CRM) — son dos features distintas con trade-offs distintos. **Pregunta sin responder — no
-   construir nada de fotos hasta que el usuario conteste.**
+2. **Foto de perfil** — DESCARTADA por el usuario (2026-11-30): se le preguntó si era para que el
+   usuario se viera a sí mismo o para que el dueño identificara a sus clientes (uso tipo CRM), y
+   el usuario pidió omitir el punto por completo. No se construye nada de fotos.
 3. **Categorías (fuerza/movilidad/elasticidad), selección múltiple** — aprobado y construido. El
    usuario decidió que sea de 1 a 3 categorías (no una sola), así que la pantalla "objetivo" del
    onboarding pasó de selección única a múltiple.

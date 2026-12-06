@@ -1,15 +1,92 @@
 # ESTADO — Novaflex
-Última actualización: 2026-12-05 | Sesión actual: 6 (servicios externos) — EN CURSO
+Última actualización: 2026-12-06 | Sesión actual: 6 (servicios externos) — EN CURSO
 
 ## Siguiente paso real (lo próximo a retomar)
-Lo de calentamiento/cierre y la confusión del marcado ya quedó cerrado y publicado (ver sección de
-abajo). Lo que sigue, tal como venía en pausa antes de este pedido: conectar Resend (envío real de
-correos), comprar/configurar el dominio propio, y conectar Hotmart (pago + aviso automático a la
-app). También sigue abierto si el usuario quiere la auditoría profunda (`--exhaustivo`) antes de
-vender — se le ofreció y no ha respondido todavía. Además: se le compartió una hoja con los 24
-ejercicios del catálogo (destacando los de nivel principiante) para que grabe los videos cortos de
+Toda la parte técnica de Hotmart + Resend que SÍ se podía construir sin cuentas del usuario ya
+quedó lista y publicada (ver "Infraestructura de pagos y correo" abajo). Lo que falta es 100%
+acción del usuario: crear la cuenta de Resend, crear la cuenta y el producto en Hotmart, y agregar
+3 nombres de variable en Vercel — se le explicó el paso a paso exacto en el chat. El usuario
+decidió (2026-12-06) NO comprar dominio propio todavía — queda anotado como limitación real de los
+correos (ver abajo) hasta que lo reconsidere. También sigue abierto si el usuario quiere la
+auditoría profunda (`--exhaustivo`) antes de vender — se le ofreció y no ha respondido todavía.
+Además: se le compartió una hoja con los 24 ejercicios del catálogo (destacando los de nivel
+principiante) para que grabe los videos cortos de
 cada uno — está decidiendo si los graba con una persona real o con IA (se le advirtió el riesgo de
 forma incorrecta en un video generado por IA para este público 40-70).
+
+## Infraestructura de pagos y correo — webhook de Hotmart + Resend (2026-12-06, PARCIAL)
+El usuario pidió retomar lo que quedó pendiente de la Sesión 6: conectar Resend, el dominio propio
+y Hotmart. Preguntado, confirmó que todavía no tiene dominio ni cuentas de Resend/Hotmart creadas.
+Como crear esas cuentas y comprar un dominio es algo que solo puede hacer el propio usuario (nunca
+el agente), se construyó primero TODO lo que no depende de eso, siguiendo al pie la letra
+`docs/sistema/18-VENTA-HOTMART.md` y el Gate 2 de `61-INTEGRIDAD-DE-LANZAMIENTO.md`:
+
+**Base de datos (Supabase, migración `infra_pagos_hotmart_ledger_y_webhook`, ya aplicada):**
+- `subscriptions` ampliada con los campos de la máquina de estados real: `trial_termina_en`,
+  `periodo_actual_termina_en`, `acceso_hasta`, `cancelar_al_fin_periodo`, `gracia_hasta`,
+  `primer_pago_en`, `hotmart_subscriber_code`. El check de `estado` pasó a aceptar los 8 estados
+  reales: `sin_suscripcion, en_prueba, activa, pago_atrasado, cancelada, vencida, reembolsada,
+  contracargo`.
+- `profiles.anon_id` (nuevo, único): el id anónimo del Modelo 2A (onboarding anónimo → paywall →
+  cuenta) que viajará como `sck` al checkout de Hotmart, para reconectar la compra con la cuenta
+  aunque el cliente pague con un correo distinto al que usó antes de pagar.
+- Tablas nuevas, solo tocables por el servidor (RLS activo, sin políticas): `processed_events`
+  (evita procesar dos veces el mismo evento si Hotmart lo reenvía), `webhook_log` (registro de
+  TODO intento, éxito o fallo — para el panel de salud del webhook más adelante) y
+  `payment_transactions` (el ledger económico: evita contar el mismo cobro dos veces aunque lleguen
+  `PURCHASE_APPROVED` y `PURCHASE_COMPLETE` como eventos separados).
+
+**Código (ya publicado en producción, commit `2b2fefe`):**
+- `docs/revisiones/api/webhooks/hotmart.js`: el endpoint real del webhook. Implementa las 4
+  defensas obligatorias en orden (autenticidad por hottok en tiempo constante, frescura
+  anti-replay, catálogo permitido por `product_id`, dedupe técnico) + el ledger económico +
+  la máquina de estados (nunca reactiva un reembolso/contracargo con un evento viejo reenviado) +
+  la reconciliación de cuenta del Modelo 2A (busca primero por `hotmart_subscriber_code`, luego
+  por `anon_id`, y solo crea cuenta nueva con `auth.admin.generateLink` — que crea el usuario si no
+  existe — cuando el evento SÍ otorga acceso; nunca para un reembolso de alguien no registrado).
+  **Falla cerrado**: sin `SUPABASE_SERVICE_ROLE_KEY` + `HOTMART_HOTTOK` + `HOTMART_PRODUCT_ID`
+  configurados, el endpoint responde 500 y no procesa nada — cero default inseguro.
+- `docs/revisiones/lib/email.js`: los 3 correos transaccionales (pago confirmado + acceso —
+  fusiona bienvenida y confirmación de pago en uno solo, como recomienda `docs/copy/emails.md` —,
+  cancelación, pago fallido) enviados con Resend, con el copy ya redactado y el azul de marca
+  (`#0A5CE8`). Si Resend falla el envío (por ejemplo por no tener dominio verificado todavía), el
+  acceso del cliente YA quedó otorgado igual — el correo nunca bloquea el acceso, solo se registra
+  el fallo en `webhook_log` para revisar después.
+- `docs/revisiones/package.json`: se agregó la dependencia `resend`.
+- Verificado: ambos archivos pasan `node --check` (sintaxis válida), el deploy a Vercel terminó
+  `READY` con la dependencia nueva instalada, y el endpoint responde (no da 404) en producción.
+
+**⚠️ Avisos importantes para el usuario (pendientes, documentados, no bloqueantes para seguir):**
+1. **Sin dominio propio, los correos reales a clientes NO van a llegar.** Resend solo entrega a
+   cualquier dirección cuando el dominio de envío está verificado (SPF/DKIM) — sin eso, solo puede
+   mandar correos de prueba a la propia dirección del dueño de la cuenta de Resend. El usuario ya
+   eligió no comprar dominio por ahora; esto significa que, aunque se conecte Hotmart, el cliente
+   que pague NO recibirá el correo de "tu acceso ya está listo" (sí seguirá recibiendo el
+   instructivo de Hotmart, y su cuenta y acceso quedarán creados igual — solo el correo de Resend
+   fallará silenciosamente, registrado en `webhook_log`). Se le debe recordar esto antes de vender
+   de verdad — un dominio cuesta típicamente USD 10-15/año.
+2. **`login.html` hoy deja que cualquiera se registre gratis** (`shouldCreateUser: true` en el
+   correo y en Google) y entra a la app completa sin pasar por ningún pago — correcto HOY porque
+   Hotmart todavía no existe y así se puede seguir probando la app, pero es un hueco real de
+   monetización que hay que cerrar ANTES de vender: una vez Hotmart esté conectado y probado, falta
+   (a) que la app revise `subscriptions.estado` (no solo "¿hay sesión?") antes de dar acceso
+   completo, y (b) decidir si `login.html` deja de auto-crear cuentas nuevas (ya que en el Modelo 2A
+   la cuenta nace siempre del webhook, no de un registro libre). No se tocó todavía para no romper
+   las pruebas actuales sin forma de verificarlo de punta a punta.
+3. La pantalla de precio del recorrido de inicio (`onboarding.html`, botón "Empezar mi prueba
+   gratis") hoy abre un modal honesto y manda directo a `login.html` (acceso libre, sin pasar por
+   pago) — es el comportamiento documentado a propósito en `docs/copy/emails.md` mientras Hotmart no
+   existía. Falta cambiarlo para que redirija al link REAL de checkout de Hotmart
+   (`https://pay.hotmart.com/<PRODUCTO>?off=<OFERTA>&sck=<anon_id>`) una vez que el producto exista
+   — necesita el código de producto/oferta que solo se obtiene al crearlo en Hotmart.
+
+**Qué necesita hacer el usuario para seguir (guía ya enviada en el chat):** crear cuenta en
+resend.com; crear cuenta en Hotmart + el producto de suscripción (mensual $12 / anual $69, prueba
+7 días, según FICHA-MERCADO) + la clase de acceso en su área de miembros + el webhook apuntando a
+`https://novaflex-pearl.vercel.app/api/webhooks/hotmart`; y agregar en Vercel (Settings →
+Environment Variables, solo él ve los valores) `SUPABASE_SERVICE_ROLE_KEY` (ya hacía falta desde
+antes, para el panel de administración — se resuelve con el mismo paso), `HOTMART_HOTTOK`,
+`HOTMART_PRODUCT_ID` y, cuando tenga Resend, `RESEND_API_KEY` + `RESEND_FROM_EMAIL`.
 
 ## Calentamiento + cierre en toda rutina + aclarar el marcado de ejercicios (2026-12-05, TERMINADO)
 El usuario probó la app con varias personas reales y encontró dos problemas: (1) la gente creía que

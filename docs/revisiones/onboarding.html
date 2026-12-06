@@ -234,13 +234,15 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .rutina-cab b{font-size:14.5px;display:block;}
 .rutina-cab span{font-size:12.5px;color:var(--texto-2);}
 .ejercicios{display:flex;flex-direction:column;gap:10px;margin-bottom:8px;}
+.ses-subseccion{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--texto-2);text-transform:uppercase;margin:8px 2px 0;}
+.ses-subseccion:first-child{margin-top:2px;}
 .ejercicio{display:flex;align-items:center;gap:12px;border:1px solid #eef1f8;border-radius:14px;padding:12px 14px;background:#fff;cursor:pointer;transition:border-color .15s ease,background .15s ease,transform .08s ease;opacity:0;animation:entraStagger .35s cubic-bezier(.16,1,.3,1) both;}
 .ejercicio:active{transform:scale(.98);}
-.ejercicio:nth-child(1){animation-delay:.04s;}
-.ejercicio:nth-child(2){animation-delay:.11s;}
-.ejercicio:nth-child(3){animation-delay:.18s;}
-.ejercicio:nth-child(4){animation-delay:.25s;}
-.ejercicio:nth-child(5){animation-delay:.32s;}
+.ejercicio:nth-of-type(1){animation-delay:.04s;}
+.ejercicio:nth-of-type(2){animation-delay:.11s;}
+.ejercicio:nth-of-type(3){animation-delay:.18s;}
+.ejercicio:nth-of-type(4){animation-delay:.25s;}
+.ejercicio:nth-of-type(5){animation-delay:.32s;}
 @media (prefers-reduced-motion: reduce){.ejercicio{animation:none;opacity:1;}}
 .ejercicio.hecho{border-color:rgba(25,178,74,.4);background:rgba(25,178,74,.05);}
 .ejercicio.omitido{border-color:#e3e8f5;background:var(--bg-elevado);}
@@ -335,6 +337,22 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .salida-row button{background:none;border:none;color:var(--texto-2);font-size:14px;font-weight:600;cursor:pointer;min-height:44px;}
 .salida-row #btnRestaurar{font-size:12px;font-weight:500;color:var(--texto-2);}
 /* precio (14): contenido más denso que el resto — compacta espaciados para que no choque con el CTA fijo */
+.pantalla[data-screen="11"] .razon-sesion{margin-bottom:16px;}
+.pantalla[data-screen="11"] .ejercicios{padding-bottom:12px;}
+/* La barra de abajo flota a propósito sobre la lista mientras se hace scroll (para
+   que siempre se vea, sin importar cuántos ejercicios haya) — pero antes el
+   degradado se quedaba transparente justo donde empieza su propio texto, y ese
+   texto terminaba viéndose encimado con la tarjeta de atrás. Ahora el blanco llega
+   sólido antes de los 16px de relleno superior, así el texto de la barra siempre
+   cae sobre fondo opaco. */
+.pantalla[data-screen="11"] .cta-fija{background:linear-gradient(180deg,rgba(255,255,255,0) 0,#fff 14px,#fff 100%);}
+/* Con calentamiento + rutina + cierre, esta pantalla casi siempre necesita scroll
+   (antes casi nunca). El truco de "flex:1" que centraba verticalmente el contenido
+   corto dejaba que el bloque se encogiera por debajo de su propio contenido cuando
+   este era más alto que la pantalla, y la barra fija de abajo terminaba pintándose
+   encima de los últimos ejercicios. Con el alto fijo a su contenido real, el scroll
+   del contenedor ya alcanza para ver todo sin que nada se superponga. */
+.pantalla[data-screen="11"] .contenido-centrado{flex:0 0 auto;}
 .pantalla[data-screen="15"] .micro{margin-bottom:10px;}
 .pantalla[data-screen="15"] .planes-mini{margin-top:8px;padding-top:8px;gap:8px;}
 .pantalla[data-screen="15"] .razon{margin-bottom:8px;padding:9px 12px;}
@@ -587,7 +605,11 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
       <h1 class="pregunta-t" id="tituloSesion">Tu rutina de hoy</h1>
       <div class="rutina-cab">
         <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
-        <div><b id="subSesion">10 min · nivel bajo</b><span>Toca cada ejercicio cuando lo termines</span></div>
+        <div><b id="subSesion">10 min · nivel bajo</b><span>Empieza por el primero de la lista</span></div>
+      </div>
+      <div class="razon razon-sesion">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5V6a2 2 0 0 1 4 0v4"/><path d="M13 10V4.5a2 2 0 0 1 4 0V11"/><path d="M17 9.5a2 2 0 0 1 4 0V14c0 4-3 8-8 8s-7-2.5-8.5-5L3 14.5a2 2 0 0 1 3-2.5l1.5 1.3"/></svg>
+        <p><b>Así funciona:</b> haz el ejercicio ahora mismo y, cuando termines, tócalo aquí abajo para marcarlo. Pasa al siguiente uno por uno.</p>
       </div>
       <div class="ejercicios" id="listaEjercicios"></div>
       </div>
@@ -976,23 +998,28 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
 
   // ---- banco de ejercicios (motor de reglas simple, cliente) ----
   var BANCO = [
-    {n:'Sentadilla asistida en silla', det:'10 repeticiones · apoyo en el respaldo', evita:['rodillas'], ic:'silla'},
-    {n:'Puente de glúteos', det:'12 repeticiones · acostada, pies apoyados', evita:[], ic:'puente'},
-    {n:'Estiramiento de espalda (gato-camello sentado)', det:'8 repeticiones lentas', evita:[], ic:'gato'},
-    {n:'Rotación de hombros', det:'10 repeticiones por lado', evita:[], ic:'hombro'},
-    {n:'Marcha en el lugar', det:'1 minuto, a tu ritmo', evita:[], ic:'marcha'},
-    {n:'Elevación de pierna sentada', det:'10 repeticiones por lado', evita:[], ic:'pierna'},
-    {n:'Press de pared (flexión inclinada)', det:'8 repeticiones', evita:['hombros'], ic:'pared'},
-    {n:'Equilibrio con apoyo en silla', det:'30 segundos por lado', evita:[], ic:'equilibrio'},
-    {n:'Respiración + estiramiento de cuello', det:'1 minuto, con calma', evita:[], ic:'cuello'}
+    {n:'Sentadilla asistida en silla', det:'10 repeticiones · apoyo en el respaldo', evita:['rodillas'], ic:'silla', fase:'principal'},
+    {n:'Puente de glúteos', det:'12 repeticiones · acostada, pies apoyados', evita:[], ic:'puente', fase:'principal'},
+    {n:'Estiramiento de espalda (gato-camello sentado)', det:'8 repeticiones lentas', evita:[], ic:'gato', fase:'principal'},
+    {n:'Rotación de hombros', det:'10 repeticiones por lado', evita:[], ic:'hombro', fase:'principal'},
+    {n:'Marcha en el lugar', det:'1 minuto, a tu ritmo', evita:[], ic:'marcha', fase:'principal'},
+    {n:'Elevación de pierna sentada', det:'10 repeticiones por lado', evita:[], ic:'pierna', fase:'principal'},
+    {n:'Press de pared (flexión inclinada)', det:'8 repeticiones', evita:['hombros'], ic:'pared', fase:'principal'},
+    {n:'Equilibrio con apoyo en silla', det:'30 segundos por lado', evita:[], ic:'equilibrio', fase:'principal'},
+    {n:'Respiración + estiramiento de cuello', det:'1 minuto, con calma', evita:[], ic:'cuello', fase:'principal'}
   ];
+  // Calentamiento y cierre: siempre los mismos 2, universales (sin restricción que
+  // los excluya) — así la primera sesión de muestra ya refleja lo que la app real
+  // hace siempre (calentamiento antes, estiramiento de cierre al final).
+  var CALENTAMIENTO = {n:'Marcha suave y respiración', det:'45 segundos, a tu ritmo', evita:[], ic:'marcha', fase:'calentamiento'};
+  var CIERRE = {n:'Respiración profunda de cierre', det:'5 respiraciones, con calma', evita:[], ic:'cuello', fase:'cierre'};
   function construirRutina(){
     var restr = respuestas.restricciones.filter(function(r){return r!=='nada';});
     var validos = BANCO.filter(function(ej){
       return !ej.evita.some(function(zona){ return restr.indexOf(zona) !== -1; });
     });
     var n = respuestas.tiempo === '30' ? 5 : 3;
-    return validos.slice(0, n);
+    return [CALENTAMIENTO].concat(validos.slice(0, n), [CIERRE]);
   }
 
   // ---- loading ----
@@ -1064,11 +1091,18 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
   var listaEjercicios = document.getElementById('listaEjercicios');
   var btnTerminarSesion = document.getElementById('btnTerminarSesion');
   var rutinaActual = [];
+  var ETIQUETA_FASE_SESION = { calentamiento:'Calentamiento — empieza por aquí', principal:'Tu rutina', cierre:'Para cerrar: estiramiento' };
   function iniciarSesion(){
     rutinaActual = construirRutina();
     document.getElementById('subSesion').textContent = (respuestas.tiempo||'10') + ' min · nivel ' + (respuestas.nivel||'bajo');
+    var faseAnterior = null;
     listaEjercicios.innerHTML = rutinaActual.map(function(ej,i){
-      return '<div class="ejercicio" data-i="'+i+'" role="button" tabindex="0" aria-pressed="false"><span class="check-ej"><svg class="ic-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><svg class="ic-omit" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg></span><div class="info"><b>'+ej.n+'</b><span>'+ej.det+'</span></div><button type="button" class="omitir-link">No puedo con este</button></div>';
+      var etiqueta = '';
+      if(ej.fase !== faseAnterior){
+        etiqueta = '<p class="ses-subseccion">'+(ETIQUETA_FASE_SESION[ej.fase]||'')+'</p>';
+        faseAnterior = ej.fase;
+      }
+      return etiqueta + '<div class="ejercicio" data-i="'+i+'" role="button" tabindex="0" aria-pressed="false"><span class="check-ej"><svg class="ic-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><svg class="ic-omit" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg></span><div class="info"><b>'+ej.n+'</b><span>'+ej.det+'</span></div><button type="button" class="omitir-link">No puedo con este</button></div>';
     }).join('');
     function recalcularSesion(){
       var todos = listaEjercicios.querySelectorAll('.ejercicio');

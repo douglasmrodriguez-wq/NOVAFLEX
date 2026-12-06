@@ -1,12 +1,53 @@
 # ESTADO — Novaflex
-Última actualización: 2026-12-01 | Sesión actual: 6 (servicios externos) — EN CURSO
+Última actualización: 2026-12-05 | Sesión actual: 6 (servicios externos) — EN CURSO
 
 ## Siguiente paso real (lo próximo a retomar)
-Lo del relieve 3D y la cámara ya quedó cerrado y publicado (ver sección de abajo). Lo que sigue,
-tal como venía en pausa antes de este pedido: conectar Resend (envío real de correos), comprar/
-configurar el dominio propio, y conectar Hotmart (pago + aviso automático a la app). También sigue
-abierto si el usuario quiere la auditoría profunda (`--exhaustivo`) antes de vender — se le ofreció
-y no ha respondido todavía.
+Lo de calentamiento/cierre y la confusión del marcado ya quedó cerrado y publicado (ver sección de
+abajo). Lo que sigue, tal como venía en pausa antes de este pedido: conectar Resend (envío real de
+correos), comprar/configurar el dominio propio, y conectar Hotmart (pago + aviso automático a la
+app). También sigue abierto si el usuario quiere la auditoría profunda (`--exhaustivo`) antes de
+vender — se le ofreció y no ha respondido todavía. Además: se le compartió una hoja con los 24
+ejercicios del catálogo (destacando los de nivel principiante) para que grabe los videos cortos de
+cada uno — está decidiendo si los graba con una persona real o con IA (se le advirtió el riesgo de
+forma incorrecta en un video generado por IA para este público 40-70).
+
+## Calentamiento + cierre en toda rutina + aclarar el marcado de ejercicios (2026-12-05, TERMINADO)
+El usuario probó la app con varias personas reales y encontró dos problemas: (1) la gente creía que
+debía marcar TODOS los ejercicios primero para que recién ahí le dieran la rutina (confusión de
+orden), y (2) se dio cuenta de que nunca agregó un calentamiento antes de la rutina ni un
+estiramiento de cierre al final.
+
+**Qué se hizo:**
+- **Catálogo de ejercicios (Supabase):** se agregó una columna nueva `ejercicios.fase`
+  (calentamiento / principal / cierre) y 6 ejercicios universales nuevos (3 de calentamiento, 3 de
+  cierre) que no chocan con ninguna restricción física. El motor que arma la rutina de cada persona
+  (`app-interna.html`) y la vista previa del recorrido de inicio (`onboarding.html`) ahora SIEMPRE
+  anteponen un calentamiento y cierran con un estiramiento, alrededor de los ejercicios principales
+  ya elegidos para esa persona (nivel, categorías, restricciones) — la vista previa que ve la gente
+  en el recorrido de inicio ahora es honesta: promete lo mismo que la app real va a hacer siempre.
+- **Aclarar el orden de marcado:** en la primera sesión de prueba del recorrido de inicio se agregó
+  un recuadro con el mismo estilo ya aprobado de "por qué" ("Así funciona: haz el ejercicio ahora
+  mismo y, cuando termines, tócalo aquí abajo para marcarlo. Pasa al siguiente uno por uno") y se
+  cambió el subtítulo de "Toca cada ejercicio cuando lo termines" a "Empieza por el primero de la
+  lista". La pantalla ahora también separa visualmente el calentamiento, la rutina y el cierre con
+  una etiqueta encima de cada bloque, para que se entienda que son 3 partes distintas, no una lista
+  plana.
+- **Bug real encontrado y corregido de paso:** al crecer el contenido de esa pantalla (por el
+  calentamiento y el cierre nuevos), apareció un problema real de superposición: el texto de la
+  barra flotante de abajo ("Marca o salta...") terminaba pintándose encima de la última tarjeta de
+  ejercicio. La causa real (confirmada midiendo las cajas, no a simple vista) era que el bloque de
+  contenido se encogía por debajo de su propio tamaño cuando el contenido era más alto que la
+  pantalla — se corrigió fijando ese bloque a su alto real (antes sólo se notaba con rutinas cortas,
+  que ya cabían sin problema). Corrección acotada solo a esta pantalla, sin tocar las otras 15 ya
+  aprobadas por el revisor.
+- **Verificación:** recorrido completo probado con Playwright a 375px en ambos archivos (recorrido
+  de inicio: calentamiento → 3 ejercicios → cierre, marcando uno por uno, botón "Terminar mi
+  sesión" se habilita recién al completar todos, sin superposición en ningún punto del scroll; app
+  real "Hoy": mismas 3 etiquetas de sección, duración total de la tarjeta principal incluye las 3
+  fases), 0 errores de consola en ambos. Por ser un ajuste de contenido/flujo sobre plantillas ya
+  aprobadas (no una pantalla ni un tipo nuevo), no se corrió una ronda nueva de revisor-visual —
+  medición + checklist, como indica el SO para pantallas secundarias.
+- Publicado: commit `4cb74b8`, desplegado y verificado en `https://novaflex-pearl.vercel.app`.
 
 ## Auditoría rápida + 2 bugs reales corregidos (2026-12-01)
 El usuario probó la app en su teléfono real y reportó que el botón de la cámara (pantalla

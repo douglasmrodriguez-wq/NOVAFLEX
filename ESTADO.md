@@ -56,29 +56,31 @@ el agente), se construyó primero TODO lo que no depende de eso, siguiendo al pi
 - Verificado: ambos archivos pasan `node --check` (sintaxis válida), el deploy a Vercel terminó
   `READY` con la dependencia nueva instalada, y el endpoint responde (no da 404) en producción.
 
-**⚠️ Avisos importantes para el usuario (pendientes, documentados, no bloqueantes para seguir):**
-1. **Sin dominio propio, los correos reales a clientes NO van a llegar.** Resend solo entrega a
-   cualquier dirección cuando el dominio de envío está verificado (SPF/DKIM) — sin eso, solo puede
-   mandar correos de prueba a la propia dirección del dueño de la cuenta de Resend. El usuario ya
-   eligió no comprar dominio por ahora; esto significa que, aunque se conecte Hotmart, el cliente
-   que pague NO recibirá el correo de "tu acceso ya está listo" (sí seguirá recibiendo el
-   instructivo de Hotmart, y su cuenta y acceso quedarán creados igual — solo el correo de Resend
-   fallará silenciosamente, registrado en `webhook_log`). Se le debe recordar esto antes de vender
-   de verdad — un dominio cuesta típicamente USD 10-15/año.
-2. **`login.html` hoy deja que cualquiera se registre gratis** (`shouldCreateUser: true` en el
-   correo y en Google) y entra a la app completa sin pasar por ningún pago — correcto HOY porque
-   Hotmart todavía no existe y así se puede seguir probando la app, pero es un hueco real de
-   monetización que hay que cerrar ANTES de vender: una vez Hotmart esté conectado y probado, falta
-   (a) que la app revise `subscriptions.estado` (no solo "¿hay sesión?") antes de dar acceso
-   completo, y (b) decidir si `login.html` deja de auto-crear cuentas nuevas (ya que en el Modelo 2A
-   la cuenta nace siempre del webhook, no de un registro libre). No se tocó todavía para no romper
-   las pruebas actuales sin forma de verificarlo de punta a punta.
-3. La pantalla de precio del recorrido de inicio (`onboarding.html`, botón "Empezar mi prueba
-   gratis") hoy abre un modal honesto y manda directo a `login.html` (acceso libre, sin pasar por
-   pago) — es el comportamiento documentado a propósito en `docs/copy/emails.md` mientras Hotmart no
-   existía. Falta cambiarlo para que redirija al link REAL de checkout de Hotmart
-   (`https://pay.hotmart.com/<PRODUCTO>?off=<OFERTA>&sck=<anon_id>`) una vez que el producto exista
-   — necesita el código de producto/oferta que solo se obtiene al crearlo en Hotmart.
+**⚠️ Avisos (actualizado 2026-12-09):**
+1. **RESUELTO.** El usuario consiguió dominio propio (`insetecltda.com`, de la compañía de su
+   esposa) y verificó un subdominio dedicado en Resend (`novaflex.insetecltda.com`, DNS en
+   Alojamiento Tico/cPanel) — los 3 registros (DKIM + 2 CNAME de envío) ya están verificados.
+   `RESEND_FROM_EMAIL` en Vercel actualizado a `Novaflex <info@novaflex.insetecltda.com>` y
+   redeploy hecho. Los correos reales a clientes ya pueden entregarse.
+2. **RESUELTO (commit `74ca681`).** Se cerró el registro gratis sin pago: `login.html` ya no
+   auto-crea cuentas por correo (`shouldCreateUser:false` — el mensaje de error se traduce a
+   "no encontramos una compra con ese correo"); y `app-interna.html` ahora exige, antes de dar
+   acceso, que `subscriptions.estado` esté en uno de los estados que dan acceso (en_prueba,
+   activa, pago_atrasado dentro de `gracia_hasta`, o cancelada dentro de `acceso_hasta`) — si no,
+   redirige a `onboarding.html?origen=sin_acceso`. Los `role='admin'` siempre pasan (para poder
+   seguir probando). ⚠️ Pendiente de verificar end-to-end con una compra real (ver abajo) — la
+   cuenta real todavía la crea el webhook vía `generateLink`, no se ha probado con un pago real
+   completo.
+   ⚠️ Nota menor: el inicio de sesión con Google (`signInWithOAuth`) sigue pudiendo crear cuenta
+   nueva automáticamente (Supabase no tiene un `shouldCreateUser` para OAuth) — no es un hueco de
+   acceso real porque la puerta de `subscriptions.estado` en `app-interna.html` igual bloquea a
+   quien no pagó, pero sí deja crear una cuenta "vacía" por Google. Aceptable por ahora; revisar si
+   se vuelve un problema real.
+3. **PENDIENTE — necesita datos del usuario.** `onboarding.html` (botón "Empezar mi prueba
+   gratis") todavía abre el modal honesto y manda a `login.html` en vez de al checkout real de
+   Hotmart. Falta: (a) que el usuario comparta los 2 enlaces de checkout de Hotmart (mensual y
+   anual), (b) generar y persistir un `anon_id` en el onboarding (hoy no existe) para mandarlo como
+   `sck` en el link, según el Modelo 2A ya implementado en el webhook.
 
 **Qué necesita hacer el usuario para seguir (guía ya enviada en el chat):** crear cuenta en
 resend.com; crear cuenta en Hotmart + el producto de suscripción (mensual $12 / anual $69, prueba

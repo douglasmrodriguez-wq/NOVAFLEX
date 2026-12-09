@@ -122,6 +122,15 @@ input[type=email]:focus{outline:none;border-color:var(--azul);}
     document.querySelector('#estadoError .micro').textContent = msg || 'Revisa el correo e intenta de nuevo.';
     mostrar('estadoError');
   }
+  // El acceso a Novaflex solo se crea cuando Hotmart confirma una compra (no aquí) —
+  // así que un correo que no compró nunca va a tener cuenta, y Supabase lo rechaza con
+  // este mensaje. Lo traducimos a algo que la persona entienda y que la lleve a comprar.
+  function mensajeDeError(msg){
+    if(msg && /signups not allowed/i.test(msg)){
+      return 'No encontramos una compra con ese correo. Usa el mismo correo con el que pagaste, o ve a la página de ventas para empezar.';
+    }
+    return msg;
+  }
   function canalDeAdquisicion(){
     try { return localStorage.getItem('novaflex_source') || 'organico'; } catch(e){ return 'organico'; }
   }
@@ -136,11 +145,11 @@ input[type=email]:focus{outline:none;border-color:var(--azul);}
     mostrar('estadoEnviando');
     window.novaflexClient.auth.signInWithOtp({
       email: v,
-      options: { emailRedirectTo: destino, shouldCreateUser: true, data: { source: canalDeAdquisicion() } }
+      options: { emailRedirectTo: destino, shouldCreateUser: false, data: { source: canalDeAdquisicion() } }
     }).then(function(res){
       if(res.error){
         if(window.novaflexLogError) window.novaflexLogError(res.error.message, 'signInWithOtp', 'login');
-        mostrarError(res.error.message);
+        mostrarError(mensajeDeError(res.error.message));
         return;
       }
       document.getElementById('correoEnviadoA').textContent = 'Te enviamos el enlace a ' + v;
@@ -173,11 +182,11 @@ input[type=email]:focus{outline:none;border-color:var(--azul);}
     if(!validoEmail(v) || this.disabled) return;
     window.novaflexClient.auth.signInWithOtp({
       email: v,
-      options: { emailRedirectTo: destino, shouldCreateUser: true, data: { source: canalDeAdquisicion() } }
+      options: { emailRedirectTo: destino, shouldCreateUser: false, data: { source: canalDeAdquisicion() } }
     }).then(function(res){
       if(res.error){
         if(window.novaflexLogError) window.novaflexLogError(res.error.message, 'signInWithOtp:reenviar', 'login');
-        mostrarError(res.error.message);
+        mostrarError(mensajeDeError(res.error.message));
         return;
       }
       iniciarCooldown();

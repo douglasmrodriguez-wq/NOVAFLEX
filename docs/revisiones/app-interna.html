@@ -1112,6 +1112,26 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       var perfilRes = await cliente.from('profiles').select('*').eq('id', sesionActual.id).single();
       var perfil = perfilRes.data || { nivel:'bajo', restricciones:[], tono:'calma', racha_actual:0, racha_mejor:0, nombre:null };
 
+      // Puerta de acceso real: tener sesión iniciada no es lo mismo que haber pagado.
+      // Solo entra quien el webhook de Hotmart marcó con un estado que da acceso
+      // (en_prueba/activa siempre; pago_atrasado o cancelada mientras dure su plazo de
+      // gracia/acceso ya pagado). Los admins siempre pasan, para poder probar la app.
+      if(perfil.role !== 'admin'){
+        var subRes = await cliente.from('subscriptions').select('estado, gracia_hasta, acceso_hasta').eq('user_id', sesionActual.id).maybeSingle();
+        var sub = subRes.data;
+        var ahora = new Date();
+        var tieneAcceso = !!sub && (
+          sub.estado === 'en_prueba' ||
+          sub.estado === 'activa' ||
+          (sub.estado === 'pago_atrasado' && sub.gracia_hasta && new Date(sub.gracia_hasta) > ahora) ||
+          (sub.estado === 'cancelada' && sub.acceso_hasta && new Date(sub.acceso_hasta) > ahora)
+        );
+        if(!tieneAcceso){
+          location.href = 'onboarding.html?origen=sin_acceso';
+          return;
+        }
+      }
+
       // Si la persona acaba de completar el recorrido de inicio (onboarding) y esta es
       // su primera vez con cuenta real, sus respuestas quedaron guardadas en este dispositivo
       // a la espera de crear la cuenta. Las aplicamos una sola vez a su perfil real.

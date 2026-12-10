@@ -76,11 +76,15 @@ el agente), se construyó primero TODO lo que no depende de eso, siguiendo al pi
    acceso real porque la puerta de `subscriptions.estado` en `app-interna.html` igual bloquea a
    quien no pagó, pero sí deja crear una cuenta "vacía" por Google. Aceptable por ahora; revisar si
    se vuelve un problema real.
-3. **PENDIENTE — necesita datos del usuario.** `onboarding.html` (botón "Empezar mi prueba
-   gratis") todavía abre el modal honesto y manda a `login.html` en vez de al checkout real de
-   Hotmart. Falta: (a) que el usuario comparta los 2 enlaces de checkout de Hotmart (mensual y
-   anual), (b) generar y persistir un `anon_id` en el onboarding (hoy no existe) para mandarlo como
-   `sck` en el link, según el Modelo 2A ya implementado en el webhook.
+3. **RESUELTO (commit `62e1315`).** `onboarding.html` ya no manda a un acceso gratis: el botón
+   "Empezar mi prueba gratis de 7 días" guarda las respuestas del recorrido, genera/persiste un
+   `anon_id` propio (`localStorage.novaflex_anon_id`) y lleva directo al checkout real de Hotmart
+   del plan elegido, con ese id como parámetro `sck` (para que el webhook reconecte la compra con
+   la cuenta aunque pague con otro correo). Links de pago usados: mensual
+   `https://pay.hotmart.com/A108847063I?off=h7pus7sg`, anual
+   `https://pay.hotmart.com/A108847063I?off=165ic9tm`.
+   ⚠️ El modal "todavía estamos conectando el cobro seguro" (`overlayHotmart`) quedó en el HTML
+   sin usarse (ya no se abre desde ningún botón) — limpieza cosmética pendiente, no bloqueante.
 
 **Qué necesita hacer el usuario para seguir (guía ya enviada en el chat):** crear cuenta en
 resend.com; crear cuenta en Hotmart + el producto de suscripción (mensual $12 / anual $69, prueba

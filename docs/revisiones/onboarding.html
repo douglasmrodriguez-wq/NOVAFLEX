@@ -1195,6 +1195,25 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
     }
   }
 
+  // ---- checkout real de Hotmart (Modelo 2A: onboarding anónimo -> paywall -> cuenta) ----
+  // Cada plan es una oferta distinta en Hotmart, con su propio link de pago.
+  var CHECKOUT_HOTMART = {
+    mensual: 'https://pay.hotmart.com/A108847063I?off=h7pus7sg',
+    anual: 'https://pay.hotmart.com/A108847063I?off=165ic9tm'
+  };
+  // Id anónimo propio (no es dato personal): viaja como "sck" al checkout y es lo que el
+  // webhook de Hotmart usa para reconectar la compra con esta persona, aunque pague con un
+  // correo distinto al que use luego para entrar (18-VENTA-HOTMART.md).
+  function anonIdPersistente(){
+    var id = null;
+    try { id = localStorage.getItem('novaflex_anon_id'); } catch(e){}
+    if(!id){
+      id = (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : 'anon-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+      try { localStorage.setItem('novaflex_anon_id', id); } catch(e){}
+    }
+    return id;
+  }
+
   // ---- planes ----
   var planGuardado = null;
   try { planGuardado = localStorage.getItem('novaflex_plan'); } catch(e){}
@@ -1278,9 +1297,7 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
     if(disparadorModal && typeof disparadorModal.focus === 'function') disparadorModal.focus();
     disparadorModal = null;
   }
-  document.getElementById('btnIrHotmart').addEventListener('click', function(e){ abrirModal(overlayHotmart, e.currentTarget); });
-  document.getElementById('btnCerrarModal').addEventListener('click', function(){ cerrarModal(overlayHotmart); });
-  document.getElementById('btnGuardarPlan').addEventListener('click', function(){
+  function guardarPendienteYPagar(){
     try{
       localStorage.setItem('novaflex_onboarding_pendiente', JSON.stringify({
         nombre: respuestas.nombre || null,
@@ -1293,8 +1310,11 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
         tono: respuestas.tono
       }));
     } catch(e){}
-    location.href = 'login.html?origen=onboarding&plan='+planSel;
-  });
+    var anonId = anonIdPersistente();
+    var checkout = CHECKOUT_HOTMART[planSel] || CHECKOUT_HOTMART.mensual;
+    location.href = checkout + '&sck=' + encodeURIComponent(anonId);
+  }
+  document.getElementById('btnIrHotmart').addEventListener('click', function(){ guardarPendienteYPagar(); });
   document.getElementById('btnRestaurar').addEventListener('click', function(e){ abrirModal(overlayRestaurar, e.currentTarget); });
   document.getElementById('btnCerrarRestaurar').addEventListener('click', function(){ cerrarModal(overlayRestaurar); });
   document.getElementById('btnAhoraNo').addEventListener('click', function(e){

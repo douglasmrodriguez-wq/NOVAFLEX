@@ -93,6 +93,67 @@ resend.com; crear cuenta en Hotmart + el producto de suscripción (mensual $12 /
 Environment Variables, solo él ve los valores) `SUPABASE_SERVICE_ROLE_KEY` (ya hacía falta desde
 antes, para el panel de administración — se resuelve con el mismo paso), `HOTMART_HOTTOK`,
 `HOTMART_PRODUCT_ID` y, cuando tenga Resend, `RESEND_API_KEY` + `RESEND_FROM_EMAIL`.
+**Todo lo anterior de este bloque ya está resuelto** (dominio+correo, Hotmart conectado, variables
+puestas) — ver "Auditoría Legal" abajo para lo único que falta de verdad hoy.
+
+## Auditoría Legal (2026-12-12, TERMINADA)
+Auditoría completa de las 6 páginas legales contra `docs/sistema/47-LEGAL-FISCAL-Y-PRIVACIDAD.md`,
+comparando lo que dicen contra lo que el código realmente hace (no contra lo que se supone que
+hace). Datos del responsable confirmados con el usuario: persona física (sin empresa constituida),
+Douglas Rodríguez, Costa Rica, contacto `douglas.m.rodriguez@gmail.com` (se mantiene el que ya
+estaba). El dominio de Insetec Ltda. (empresa de su esposa) solo presta el subdominio de correo —
+Insetec no tiene ningún rol como vendedor.
+
+**Hallazgo crítico corregido:** `privacidad.html` afirmaba que "un proveedor de inteligencia
+artificial" procesaba la foto del Escáner de Espacio y que eso implicaba una transferencia
+internacional de esa foto. Es falso: se confirmó en el código (`onboarding.html`, función
+`escanear()`) y en el historial de esta misma ESTADO.md (ver "Cámara real", 2026-12-01) que la foto
+se abre con la cámara real del teléfono y se muestra solo como fondo visual en el navegador de la
+persona — nunca se sube a ningún servidor ni se envía a ningún proveedor de IA. Lo que "detecta"
+el Escáner sale de una lista fija según el lugar que la persona ya eligió (reglas, no visión por
+computadora) — esto coincide con lo que YA decían correctamente `terminos.html` y la página de
+ventas ("no una IA que inventa ejercicios al azar"), así que solo `privacidad.html` estaba
+desalineada. Corregida para describir la foto como procesada 100% en el dispositivo de la persona,
+nunca almacenada ni compartida, y para quitar la "transferencia internacional" inventada.
+
+**Otros 4 arreglos aplicados:**
+- `privacidad.html`: terceros ahora nombrados con país (Hotmart-Brasil, Supabase/Vercel/Resend-EEUU,
+  sin IA); se agregó una sección explícita sobre lesiones/restricciones como dato sensible de salud
+  (uso exclusivo de personalización, consentimiento al crear la cuenta); se aclaró que no hay
+  cookies de analítica ni píxeles; se agregó sección de derechos (acceso/rectificación/eliminación,
+  plazo de 30 días) y edad mínima; fecha actualizada.
+- `reembolso.html`: la garantía estaba redactada de forma ambigua (mezclaba "los 7 días de prueba"
+  con "los 7 días de garantía", que son dos ventanas distintas) — se aclaró que son 7 días **desde
+  el primer cobro real** (después de la prueba gratis). Se agregó el enlace directo al portal real
+  de compras de Hotmart: `https://consumer.hotmart.com`.
+- `contacto.html`: describía cancelar desde "tu cuenta → Ajustes → Suscripción", una ruta que no
+  existe en la app (no hay pantalla de Ajustes). Corregido a los 2 caminos reales: el portal de
+  Hotmart (link directo) o escribir al correo de soporte.
+- `onboarding.html`: no existía ningún checkbox de aceptación de Términos/Privacidad antes de pagar
+  (obligatorio según el 47). Se agregó, sin marcar por defecto, en la pantalla de planes — el botón
+  de pago no avanza si no está marcado (bloqueado en el código, no solo en el texto).
+- `app-interna.html`: el botón "Ayuda y soporte" del Perfil no hacía nada real (mensaje de
+  "próximamente" — placeholder viejo de cuando no había servicios conectados). Ahora lleva a
+  `contacto.html`, que es donde vive la cancelación — así "cómo cancelar" queda accesible desde
+  dentro de la app, no solo en una página suelta.
+- Verificado: los 2 archivos con JavaScript (`onboarding.html`, `app-interna.html`) pasan chequeo de
+  sintaxis sin errores.
+
+**Ya estaba bien (verificado, no se tocó):** `terminos.html` ya describía correctamente que las
+rutinas salen de reglas automáticas (no IA) y ya tenía disclaimer médico, suspensión de cuentas y
+ley aplicable (Costa Rica); el footer de la página de ventas ya enlaza las 4 páginas legales; el
+aviso de renovación automática con fecha y monto exactos ya está antes del botón de pago
+(`onboarding.html`, pantalla de planes); no hay cookies, píxeles ni analítica de ningún tipo en
+todo el código — no aplica banner de cookies.
+
+**⚠️ Pendiente — solo lo puede hacer el usuario (no es un bug de código, es una configuración
+dentro del panel de Hotmart que esta sesión no puede leer ni cambiar):** verificar que la
+"Garantía" configurada en el producto de Hotmart esté puesta en 7 días (contados desde el primer
+cobro, no desde el inicio de la prueba) — es un campo separado de los "Días de prueba" que ya se
+configuraron. Si quedó en el valor por defecto de Hotmart (que puede ser distinto a 7), lo que
+promete `reembolso.html` no coincidiría con lo que Hotmart realmente permite devolver, y eso sí es
+el tipo de discrepancia que puede terminar en un reclamo. Se le explica al usuario dónde revisarlo
+en el próximo mensaje.
 
 ## Calentamiento + cierre en toda rutina + aclarar el marcado de ejercicios (2026-12-05, TERMINADO)
 El usuario probó la app con varias personas reales y encontró dos problemas: (1) la gente creía que

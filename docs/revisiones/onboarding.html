@@ -687,6 +687,11 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
         <p><b>Hecho para tu cuerpo, no al revés</b> — se ajusta a lo que marcaste cuidar, sin lastimarte, a tu ritmo.</p>
       </div>
       <div class="cta-fija">
+        <label class="opt-row" for="optAceptoLegal" id="filaAceptoLegal" style="margin-bottom:4px;">
+          <input type="checkbox" id="optAceptoLegal">
+          <span>Acepto los <a href="terminos.html" target="_blank" rel="noopener">Términos</a> y la <a href="privacidad.html" target="_blank" rel="noopener">Política de Privacidad</a> de Novaflex, incluido el uso de mis lesiones/restricciones para personalizar mi rutina.</span>
+        </label>
+        <p id="errorAceptoLegal" style="display:none;color:#d93025;font-size:12.5px;margin:0 0 8px;">Primero marca la casilla para continuar.</p>
         <button class="btn btn-primario" id="btnIrHotmart">Empezar mi prueba gratis de 7 días</button>
         <div class="trust-row">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -1314,7 +1319,17 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
     var checkout = CHECKOUT_HOTMART[planSel] || CHECKOUT_HOTMART.mensual;
     location.href = checkout + '&sck=' + encodeURIComponent(anonId);
   }
-  document.getElementById('btnIrHotmart').addEventListener('click', function(){ guardarPendienteYPagar(); });
+  document.getElementById('btnIrHotmart').addEventListener('click', function(){
+    var optLegal = document.getElementById('optAceptoLegal');
+    var errorLegal = document.getElementById('errorAceptoLegal');
+    if(optLegal && !optLegal.checked){
+      if(errorLegal) errorLegal.style.display = 'block';
+      optLegal.focus();
+      return;
+    }
+    if(errorLegal) errorLegal.style.display = 'none';
+    guardarPendienteYPagar();
+  });
   document.getElementById('btnRestaurar').addEventListener('click', function(e){ abrirModal(overlayRestaurar, e.currentTarget); });
   document.getElementById('btnCerrarRestaurar').addEventListener('click', function(){ cerrarModal(overlayRestaurar); });
   document.getElementById('btnAhoraNo').addEventListener('click', function(e){

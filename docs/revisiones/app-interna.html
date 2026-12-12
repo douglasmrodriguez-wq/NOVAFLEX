@@ -960,6 +960,10 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     'Sesión cerrada (vista previa — sin conexión real todavía).'
   ];
   document.querySelectorAll('.perfil-fila').forEach(function(btn, i){
+    if(btn.textContent.indexOf('Ayuda y soporte') !== -1){
+      btn.addEventListener('click', function(){ location.href = 'contacto.html'; });
+      return;
+    }
     btn.addEventListener('click', function(){ mostrarToast(MENSAJES_PERFIL[i] || 'Esto estará disponible pronto.'); });
   });
 

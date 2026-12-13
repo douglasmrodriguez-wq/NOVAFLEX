@@ -146,14 +146,15 @@ aviso de renovación automática con fecha y monto exactos ya está antes del bo
 (`onboarding.html`, pantalla de planes); no hay cookies, píxeles ni analítica de ningún tipo en
 todo el código — no aplica banner de cookies.
 
-**⚠️ Pendiente — solo lo puede hacer el usuario (no es un bug de código, es una configuración
-dentro del panel de Hotmart que esta sesión no puede leer ni cambiar):** verificar que la
-"Garantía" configurada en el producto de Hotmart esté puesta en 7 días (contados desde el primer
-cobro, no desde el inicio de la prueba) — es un campo separado de los "Días de prueba" que ya se
-configuraron. Si quedó en el valor por defecto de Hotmart (que puede ser distinto a 7), lo que
-promete `reembolso.html` no coincidiría con lo que Hotmart realmente permite devolver, y eso sí es
-el tipo de discrepancia que puede terminar en un reclamo. Se le explica al usuario dónde revisarlo
-en el próximo mensaje.
+**RESUELTO.** El usuario verificó en Hotmart → su producto → Fijación de precios: "Plazo para
+solicitar el reembolso: 7 días" — coincide exactamente con lo que promete `reembolso.html`. Sin
+discrepancia. Auditoría legal cerrada por completo.
+
+**Aviso de cancelación agregado dentro de la app (2026-12-12, mismo día, a pedido del usuario):**
+en `app-interna.html`, debajo de la tarjeta de plan en "Perfil", se agregó una nota corta que deja
+claro que cancelar se hace desde el portal de Hotmart (`https://consumer.hotmart.com`, link
+directo) — y que borrar o dejar de usar la cuenta de Novaflex NO cancela el cobro. Incluye enlace a
+`contacto.html` para dudas.
 
 ## Calentamiento + cierre en toda rutina + aclarar el marcado de ejercicios (2026-12-05, TERMINADO)
 El usuario probó la app con varias personas reales y encontró dos problemas: (1) la gente creía que

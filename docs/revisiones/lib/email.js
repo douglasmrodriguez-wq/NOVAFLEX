@@ -18,6 +18,15 @@ const FROM = process.env.RESEND_FROM_EMAIL;
 const AZUL = '#0A5CE8';
 const AZUL_OSCURO = '#004AC3';
 
+// El nombre viene del comprador (Hotmart), nunca de este mismo sistema — se limpia antes
+// de ponerlo en el HTML del correo, igual que ya se hace en admin.html (RECOMENDADO,
+// auditoría 2026-12-12).
+function escapar(texto) {
+  return String(texto).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
 function resendClient() {
   if (!RESEND_API_KEY) throw new Error('FALTA RESEND_API_KEY — no se puede enviar correo.');
   if (!FROM) throw new Error('FALTA RESEND_FROM_EMAIL — no se puede enviar correo.');
@@ -45,7 +54,7 @@ function botonCTA(texto, url) {
  */
 export async function sendPaymentConfirmedEmail({ email, nombre, plan, monto, frecuencia, fechaProximoCobro, accessLink }) {
   const resend = resendClient();
-  const nombrePila = nombre || 'hola';
+  const nombrePila = escapar(nombre || 'hola');
   await resend.emails.send({
     from: FROM,
     to: email,
@@ -67,7 +76,7 @@ export async function sendPaymentConfirmedEmail({ email, nombre, plan, monto, fr
 /** Cancelación — tono empático, sin magic link (no es un correo de acceso). */
 export async function sendCancellationEmail({ email, nombre, accesoHasta }) {
   const resend = resendClient();
-  const nombrePila = nombre || 'hola';
+  const nombrePila = escapar(nombre || 'hola');
   await resend.emails.send({
     from: FROM,
     to: email,
@@ -83,7 +92,7 @@ export async function sendCancellationEmail({ email, nombre, accesoHasta }) {
 /** Pago fallido (dunning) — aviso durante el periodo de gracia, con link para actualizar el método. */
 export async function sendPaymentFailedEmail({ email, nombre, updatePaymentLink, graciaHasta }) {
   const resend = resendClient();
-  const nombrePila = nombre || 'hola';
+  const nombrePila = escapar(nombre || 'hola');
   await resend.emails.send({
     from: FROM,
     to: email,

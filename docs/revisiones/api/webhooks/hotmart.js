@@ -36,7 +36,7 @@ import { createClient } from '@supabase/supabase-js';
 import crypto from 'node:crypto';
 import { sendPaymentConfirmedEmail, sendCancellationEmail, sendPaymentFailedEmail } from '../../lib/email.js';
 
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://fpbidpilycaxpkupsdhc.supabase.co';
+const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 // Allowlist de catálogo (Gate 2.3): el product_id de TU producto de suscripción en Hotmart.
 // Es un dato público del producto, no un secreto — se guarda igual como env var para poder
@@ -106,9 +106,12 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método no permitido.' });
   }
 
-  // --- Fail-secure: sin estas tres variables, el webhook no puede operar con seguridad. ---
-  if (!SERVICE_ROLE_KEY || !HOTTOK || !PRODUCTO_PERMITIDO) {
-    console.error('[webhook hotmart] falta configuración de entorno (SUPABASE_SERVICE_ROLE_KEY / HOTMART_HOTTOK / HOTMART_PRODUCT_ID)');
+  // --- Fail-secure: sin estas cuatro variables, el webhook no puede operar con seguridad.
+  //     (IMPORTANTE, auditoría 2026-12-12: SUPABASE_URL ya no tiene un valor de respaldo
+  //     escrito en el código — si falta, se avisa con un error claro en vez de seguir en
+  //     silencio apuntando a un proyecto de Supabase que podría ya no ser el correcto). ---
+  if (!SUPABASE_URL || !SERVICE_ROLE_KEY || !HOTTOK || !PRODUCTO_PERMITIDO) {
+    console.error('[webhook hotmart] falta configuración de entorno (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY / HOTMART_HOTTOK / HOTMART_PRODUCT_ID)');
     return res.status(500).json({ error: 'El servidor no está configurado todavía.' });
   }
 
@@ -276,15 +279,39 @@ export default async function handler(req, res) {
       });
     }
 
+    // Fecha del próximo cobro que reporta Hotmart para este suscriptor (⚠️ nombre de campo
+    // a confirmar contra TU panel — mismo espíritu que la nota de TRIAL_START_EVENT al
+    // inicio de este archivo). Se guarda en cada pago aprobado para tener de dónde sacar
+    // "hasta cuándo ya pagó" el día que cancele (IMPORTANTE, auditoría 2026-12-12: antes
+    // una cancelación cortaba el acceso de inmediato en vez de al final del periodo ya
+    // pagado, como prometen reembolso.html/terminos.html).
+    const fechaProximoCobro = subscription.date_next_charge || purchase.date_next_charge || null;
+
+    let accesoHastaIso = null;
     if (userId) {
       const campos = { user_id: userId, estado: nuevoEstado, actualizado_en: new Date().toISOString() };
       if (nuevoEstado === 'en_prueba' && purchase.offer && purchase.offer.trial_ends_date) {
         campos.trial_termina_en = new Date(purchase.offer.trial_ends_date).toISOString();
       }
-      if (nuevoEstado === 'activa' && (!subActual || subActual.estado !== 'activa')) {
-        campos.primer_pago_en = new Date().toISOString();
+      if (nuevoEstado === 'activa') {
+        if (!subActual || subActual.estado !== 'activa') {
+          campos.primer_pago_en = new Date().toISOString();
+        }
+        if (fechaProximoCobro) campos.periodo_actual_termina_en = new Date(fechaProximoCobro).toISOString();
       }
-      if (nuevoEstado === 'cancelada') campos.cancelar_al_fin_periodo = true;
+      if (nuevoEstado === 'cancelada') {
+        campos.cancelar_al_fin_periodo = true;
+        // Prioridad: la fecha que trae ESTE evento; si no viene, la que ya teníamos
+        // guardada del último pago confirmado; si tampoco hay nada, no se inventa un
+        // plazo — se deja sin fecha y se anota para revisar a mano.
+        const fuente = fechaProximoCobro || (subActual && subActual.periodo_actual_termina_en) || null;
+        if (fuente) {
+          accesoHastaIso = new Date(fuente).toISOString();
+          campos.acceso_hasta = accesoHastaIso;
+        } else {
+          await registrarLog(sb, { event_id: eventId, type: eventType, result: 'applied', detalle: 'cancelación sin fecha de fin de periodo disponible — revisar acceso_hasta a mano, user_id ' + userId });
+        }
+      }
       if (nuevoEstado === 'pago_atrasado') campos.gracia_hasta = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString();
       if (subscriberCode) campos.hotmart_subscriber_code = subscriberCode;
       if (subscription.plan && subscription.plan.name) campos.plan = subscription.plan.name;
@@ -307,7 +334,10 @@ export default async function handler(req, res) {
             monto: '$0', frecuencia: '7 días', fechaProximoCobro: '', accessLink,
           });
         } else if (nuevoEstado === 'cancelada' && emailDestino) {
-          await sendCancellationEmail({ email: emailDestino, nombre: nombreComprador, accesoHasta: null });
+          const accesoHastaLegible = accesoHastaIso
+            ? new Date(accesoHastaIso).toLocaleDateString('es-CR', { year: 'numeric', month: 'long', day: 'numeric' })
+            : null;
+          await sendCancellationEmail({ email: emailDestino, nombre: nombreComprador, accesoHasta: accesoHastaLegible });
         } else if (nuevoEstado === 'pago_atrasado' && emailDestino) {
           await sendPaymentFailedEmail({ email: emailDestino, nombre: nombreComprador, updatePaymentLink: null, graciaHasta: null });
         }

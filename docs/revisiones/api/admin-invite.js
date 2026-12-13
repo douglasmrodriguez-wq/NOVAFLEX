@@ -14,7 +14,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://fpbidpilycaxpkupsdhc.supabase.co';
+const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const SITE_URL = process.env.SITE_URL || 'https://novaflex-pearl.vercel.app';
 
@@ -32,9 +32,12 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método no permitido.' });
   }
 
-  if (!SERVICE_ROLE_KEY) {
-    // No se puede operar sin la clave de servidor — falla cerrado, nunca intenta igual.
-    console.error('[admin-invite] falta SUPABASE_SERVICE_ROLE_KEY en el entorno del servidor');
+  if (!SERVICE_ROLE_KEY || !SUPABASE_URL) {
+    // No se puede operar sin estas variables — falla cerrado, nunca con un valor de
+    // respaldo escrito en el código (IMPORTANTE, auditoría 2026-12-12: un valor fijo aquí
+    // podía quedar apuntando en silencio a un proyecto de Supabase viejo si algún día se
+    // migra de proyecto y se olvida configurar la variable).
+    console.error('[admin-invite] falta SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY en el entorno del servidor');
     return res.status(500).json({ error: 'El servidor no está configurado todavía. Avisa al soporte técnico.' });
   }
 

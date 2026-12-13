@@ -156,6 +156,76 @@ claro que cancelar se hace desde el portal de Hotmart (`https://consumer.hotmart
 directo) — y que borrar o dejar de usar la cuenta de Novaflex NO cancela el cobro. Incluye enlace a
 `contacto.html` para dudas.
 
+## Auditoría de seguridad completa (2026-12-12, TERMINADA — Etapa 1 auditoría + Etapa 2 arreglos)
+El usuario pidió una auditoría de seguridad completa (app en producción con clientes pagando) con
+reglas estrictas: no tocar nada hasta reportar y recibir aprobación, no mostrar claves completas,
+explicar todo en simple. Se auditaron los 10 puntos pedidos (claves/secretos, RLS tabla por tabla,
+prueba gratis servidor-vs-navegador, webhook de Hotmart, configuración del enlace mágico, control de
+acceso, datos de usuarios, formularios/XSS, cabeceras/CORS, dependencias) y se reportaron 8 hallazgos
+(2 críticos, 3 importantes, 3 recomendados). Tras la aprobación del usuario, se corrigieron todos los
+que se podían corregir desde aquí:
+
+**🔴 Crítico 1 — RESUELTO.** Cualquier usuario autenticado podía auto-asignarse `role='admin'` en
+`profiles` (el privilegio de UPDATE estaba concedido sobre toda la tabla; la política de RLS solo
+valida de quién es la fila, no qué columna). Con eso, ganaba acceso de lectura a los datos de TODOS
+los usuarios (nombre, salud/restricciones, estado de pago) vía las políticas `admin_lee_todo`.
+Arreglo: `revoke update on public.profiles from authenticated, anon` + `grant update` columna por
+columna, excluyendo `role`. Verificado contra la base real simulando el rol `authenticated`: cambiar
+`role` queda bloqueado (`permission denied`), cambiar `nombre` sigue funcionando igual que antes.
+
+**🔴 Crítico 2 — RESUELTO.** El candado de "¿tiene suscripción activa?" solo vivía en la pantalla
+(`app-interna.html`), nunca en la base de datos — alguien técnico podía seguir usando la app gratis
+hablándole directo a Supabase. Arreglo: función `private.tiene_acceso()` (misma regla que ya usa la
+pantalla: en_prueba/activa siempre, pago_atrasado mientras dure `gracia_hasta`, cancelada mientras
+dure `acceso_hasta`, admins siempre pasan) aplicada en dos capas — las políticas de
+`sesiones_ejercicio` (se dividió la política única "ALL" en 4: `select`/`delete` sin cambio, `insert`/
+`update` ahora exigen `tiene_acceso()`) y dentro de la función `completar_ejercicio` (por ser
+`SECURITY DEFINER`, no pasa por RLS, necesitaba su propio chequeo). Verificado con 3 simulaciones
+reales contra la base: usuario sin suscripción → bloqueado en insert y en completar_ejercicio;
+admin sin suscripción → sigue pasando (puede seguir probando la app); usuario con suscripción activa
+→ insertar plan, marcar saltado y completar ejercicio siguen funcionando exactamente igual que antes.
+
+**🟠 Importante — RESUELTO.** `api/webhooks/hotmart.js`: al cancelar, ahora se guarda `acceso_hasta`
+(usando la fecha de próximo cobro que reporta el evento, o la última guardada de `periodo_actual_
+termina_en` si el evento no la trae) — antes la cancelación cortaba el acceso de inmediato en vez de
+al final del período ya pagado, como prometen `reembolso.html`/`terminos.html`. El correo de
+cancelación ahora también muestra esa fecha real en vez de omitirla. ⚠️ El nombre exacto del campo
+de "próximo cobro" en el payload de Hotmart (`subscription.date_next_charge`) es un supuesto
+razonable, no confirmado contra una cancelación real — si al probarlo con Hotmart real `acceso_hasta`
+queda vacío, hay que revisar el nombre real del campo contra una cancelación de prueba (el código ya
+deja un registro en `webhook_log` cuando no encuentra fecha, para detectarlo sin adivinar).
+
+**🟠 Importante — RESUELTO.** Se agregó `docs/revisiones/vercel.json` con cabeceras de seguridad
+estándar (X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy con cámara/
+micrófono/ubicación bloqueados — el Escáner de Espacio usa el selector nativo del teléfono, no la
+cámara en vivo del navegador, así que no se ve afectado —, Strict-Transport-Security).
+
+**🟠 Importante — RESUELTO.** `api/admin-invite.js` y `api/webhooks/hotmart.js` ya no tienen un valor
+de respaldo escrito en el código para `SUPABASE_URL` — ahora fallan con un error claro si falta la
+variable (confirmado antes de aplicar que `SUPABASE_URL` ya estaba configurada en Vercel para los 3
+entornos, con el mismo valor que tenía el respaldo — cero riesgo de dejar a alguien afuera).
+
+**🟡 Recomendado — RESUELTO.** `lib/email.js`: el nombre del comprador ahora se "limpia" (escape de
+HTML) antes de ponerse en los 3 correos transaccionales, igual que ya se hacía en `admin.html`.
+
+**Pendiente — solo lo puede hacer el usuario con sus manos:**
+- Revisar en el panel de Supabase (Authentication → configuración) cuánto dura el enlace mágico antes
+  de vencer y si hay límite de cuántos se pueden pedir por minuto (no hay herramienta disponible aquí
+  para leer esa pantalla específica).
+- Decidir si activa "protección de contraseñas filtradas" en Supabase Auth (bajo impacto real hoy,
+  no se usa login por contraseña).
+- Decidir si se genera un `package-lock.json` para poder correr `npm audit` automatizado (hoy no
+  existe ninguno en el repo; búsqueda manual no encontró vulnerabilidades críticas conocidas en las
+  2 dependencias declaradas).
+- Confirmar con una cancelación de prueba real en Hotmart que el campo de fecha usado para
+  `acceso_hasta` es el correcto (ver nota de la ⚠️ arriba).
+
+Todo lo demás del reporte original (webhook con hottok en tiempo constante, RLS activo en las 10
+tablas, panel de administración con escape de HTML correcto, etc.) ya estaba bien y no se tocó.
+Commits: `0fcd919`, `583b95c`, `dbeb7de`, `7a86df9` (código) + migraciones de Supabase
+`bloquear_autoescalada_rol_profiles` y `candado_suscripcion_servidor_sesiones` (base de datos).
+Desplegado y verificado `READY` en `https://novaflex-pearl.vercel.app`.
+
 ## Calentamiento + cierre en toda rutina + aclarar el marcado de ejercicios (2026-12-05, TERMINADO)
 El usuario probó la app con varias personas reales y encontró dos problemas: (1) la gente creía que
 debía marcar TODOS los ejercicios primero para que recién ahí le dieran la rutina (confusión de

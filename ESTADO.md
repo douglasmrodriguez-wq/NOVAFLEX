@@ -1,5 +1,33 @@
 # ESTADO — Novaflex
-Última actualización: 2026-12-06 | Sesión actual: 6 (servicios externos) — EN CURSO
+Última actualización: 2026-12-13 | Sesión actual: 6 (servicios externos) — EN CURSO
+
+## Pantalla "Hoy": accesos rápidos, insignia motivacional y video por ejercicio (2026-12-13)
+A partir de una referencia visual del curso del usuario (3 pantallas: Inicio/Entrenamiento/Progreso),
+se agregó a `app-interna.html`:
+- **3 botones de acceso rápido** bajo la tarjeta de "Hoy": Mi Calendario → vista Semana, Mi Progreso
+  → vista Progreso, Mi Perfil → vista Perfil (con íconos de relieve, mismos colores que la barra
+  inferior). Se sustituyó "Mis Programas" de la referencia por "Mi Perfil" porque la app no tiene
+  una biblioteca de varios programas (arma una rutina diaria adaptada, no varios programas a elegir)
+  — decisión explicada al usuario, aprobada.
+- **Insignia dorada "¡Tú puedes!"** al final de la pantalla, tocable, lleva a Progreso.
+- **Reproductor de video por ejercicio**: columna `ejercicios.video_url` ya existía pero no estaba
+  conectada a la interfaz. Se creó el bucket público `videos-ejercicios` en Supabase Storage
+  (lectura pública, escritura solo admin vía `private.es_admin()`), se agregó el botón "Ver video"
+  (solo aparece si el ejercicio tiene video) y un modal accesible (foco atrapado, Escape, foco
+  devuelto — mismo patrón que los modales de `onboarding.html`). El `select` de Supabase ahora trae
+  `video_url` junto con el resto de campos del ejercicio.
+  - Videos ya conectados: "Equilibrio con apoyo en silla" y "Elevación de pierna sentada" (ambos
+    nivel bajo/principiante, subidos por el usuario a Supabase Storage).
+  - Pendientes de subir y conectar: "Estiramiento de espalda (gato-camello sentado)" y
+    "Estiramiento de isquiotibiales sentada" — mismo proceso (el usuario sube el archivo a la
+    carpeta `videos-ejercicios` en Supabase, avisa el nombre del archivo, se conecta por SQL).
+- Verificado: sintaxis JS válida (`node -e "new Function(...)"`), vista previa aislada a 375px con
+  el CSS real del proyecto (no fue posible un screenshot autenticado en vivo — misma limitación de
+  siempre sin sesión real de Supabase). No se tocó el logo, la tarjeta principal ni la frase
+  "Entrena hoy, vive mejor mañana" — confirmado explícitamente al usuario que preguntó por esto.
+  Sin revisor-visual formal (pantalla ya aprobada antes; este es un agregado incremental, no un
+  rediseño completo) — si el usuario quiere el gate completo, se puede correr aparte.
+  Publicado: commit `84ea14b`, Vercel `dpl_6z7RGkZeGwUQnZFCjpNZB6kFNtE8` (READY).
 
 ## Siguiente paso real (lo próximo a retomar)
 Toda la parte técnica de Hotmart + Resend que SÍ se podía construir sin cuentas del usuario ya

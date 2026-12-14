@@ -1,5 +1,39 @@
 # ESTADO — Novaflex
-Última actualización: 2026-12-13 | Sesión actual: 6 (servicios externos) — EN CURSO
+Última actualización: 2026-12-14 | Sesión actual: 6 (servicios externos) — EN CURSO
+
+## Panel de 4 expertos (crítica brutal, 2026-12-14) — SOLO DIAGNÓSTICO, nada ejecutado todavía
+Evidencia: capturas reales a 375px de landing completa (/tmp/landing-00..07.png), el onboarding
+completo recorrido paso a paso (/tmp/onb-00..15.png) y las 3 pantallas core ya en producción
+(/tmp/evidencia-hoy-full.png, evidencia-semana.png, evidencia-progreso.png).
+
+Puntajes:
+- Copy (landing): 13/20 — no pasa el umbral de 16/20.
+- Craft/diseño: 11/20 — no pasa el umbral de 16/20.
+- Onboarding (retención): 4/10 · Paywall: 5/10 · Loop de retención real: 3/10.
+- Pricing/unit economics: 5/10 · Credibilidad de la promesa: 2/10 · Defendibilidad 90 días: 2/10.
+
+HALLAZGO CRÍTICO TRANSVERSAL (los 4 expertos lo señalaron de forma independiente): el "Escáner de
+Espacio" — la promesa central de venta ("sacas una foto, la IA detecta tu equipo") — es falso.
+`onboarding.html`, función `escanear()` (~línea 944) y objeto `deteccionPorLugar` (~línea 918): el
+resultado "detectado" es una lista fija según el botón de lugar que el usuario ya tocó ANTES de la
+foto; la foto nunca se sube ni se analiza, solo se usa 1.4s como fondo decorativo de una animación.
+Esto se vende en el hero de la landing, en el onboarding, en el paywall y en el FAQ.
+
+Otros hallazgos graves (detalle completo en el reporte dado al usuario en el chat, no repetido aquí
+para no duplicar): precio inconsistente en la misma landing ($5.65/mes vs $5.75/mes); la sección
+"Novaflex por dentro" dice que las capturas reales se agregan "cuando la app esté construida" (ya
+está construida) y muestra 20 min/3 niveles vs los ~6 min reales; el catálogo de ejercicios del
+onboarding (`BANCO`, hardcodeado) es una copia separada de la tabla `ejercicios` de Supabase y ya
+divergen — el plan que el paywall promete no es el que la app real entrega; el loop de "Progreso"
+no pasa el test de inversión activa del 24 (si se borra el historial, la app de mañana sería
+idéntica); sin prueba social en landing/paywall; "vacío muerto" en la mitad inferior de casi todas
+las pantallas de pregunta del onboarding; 3 sistemas de ícono distintos entre landing/onboarding/
+app (no se siente un solo producto); la pantalla "Analizando tu espacio" muestra el logo de la
+marca dentro del marco de cámara en vez de una ilustración real.
+
+Aprobado para ejecutar: NINGUNO todavía — el panel es solo diagnóstico (regla del SO). Se presentó
+el reporte consolidado al usuario (tabla de puntajes, 10 problemas priorizados, quick wins, un dato
+para corregir) y se espera su decisión sobre qué arreglar y en qué orden antes de tocar código.
 
 ## Pantalla "Hoy": accesos rápidos, insignia motivacional y video por ejercicio (2026-12-13)
 A partir de una referencia visual del curso del usuario (3 pantallas: Inicio/Entrenamiento/Progreso),

@@ -1030,3 +1030,34 @@ Perfil ahora muestran cada uno su mensaje correcto.
 "Semana" todavía no distingue visualmente un día elegido de uno no elegido — solo muestra lo que
 de verdad pasó cada día. Si el usuario quiere que "Semana" marque los días planeados, es un ajuste
 aparte y acotado sobre lo que ya quedó guardado hoy.
+
+## Hallazgo importante: nada se había subido a producción desde hace varias sesiones (2026-12-16, RESUELTO)
+El usuario reportó que la pantalla de "escáner de espacio" seguía mostrando la versión vieja (con
+cámara falsa) aunque esa pantalla ya se había rediseñado hace sesiones (ver "Crítica de 4
+expertos", punto 1). Al revisar, se confirmó con `git log`/`git diff` que **todo el trabajo hecho
+entre la sesión de la crítica de 4 expertos y la de hoy (día de elegir entrenamiento, periodización,
+etc.) se había quedado guardado solo en este entorno — nunca se había hecho commit ni push a
+GitHub**, así que Vercel seguía publicando un commit viejo (`99caeaa`, "accesos rápidos..."). Por
+eso el usuario veía código ya reportado como "terminado" semanas atrás que en realidad nunca llegó
+a estar en línea.
+
+**Se corrigió:** se armaron 5 commits agrupando todo lo pendiente (escáner honesto, nivel real,
+calentamiento/cierre por nivel, elegir días, periodización, bug de mensajes de Perfil, fix de
+botones sin estilo, veredictos del revisor) y se subieron a GitHub. Vercel desplegó automáticamente
+el commit nuevo (`4b026a6`) a producción; se confirmó con una lectura directa de
+`novaflex-pearl.vercel.app/onboarding.html` que la pantalla del escáner ya muestra el texto nuevo
+("Esto es lo que vas a usar hoy") y no el viejo.
+
+**Para que no se repita:** de ahora en adelante, cada sesión de trabajo termina con commit + push
+antes de darle al usuario el reporte de cierre — no basta con que el archivo local esté listo y
+verificado, tiene que estar publicado para contar como "terminado".
+
+Sobre los otros dos puntos que trajo el usuario en esta misma sesión:
+- **Pago mensual en Hotmart:** no era un bug — la propia pantalla de precio de la app (antes de ir
+  a Hotmart) ya deja elegir "Anual" o "Mensual", cada uno con su enlace de pago correcto. La imagen
+  que mandó el usuario era ya la página de Hotmart, que por diseño de Hotmart solo muestra el plan
+  que se eligió un paso antes — no es algo que se pueda cambiar del lado de la app.
+- **Las mismas 3 opciones siempre en "tu equipo de hoy":** es intencional, no un bug — confirmado
+  contra la decisión tomada en la sesión de la crítica de 4 expertos (reemplazar el análisis falso
+  de foto por una lista según el lugar elegido). El texto de ayuda no se superpone con las
+  opciones en la pantalla actual (se verificó con las coordenadas reales del navegador).

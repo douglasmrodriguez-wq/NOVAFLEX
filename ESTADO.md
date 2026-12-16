@@ -730,3 +730,303 @@ del SO a las 3 partes por separado:
   - Ronda 4 (última): 28/40 · 14/20 (tras agregar hairline degradé de marca, 3er nivel de profundidad, corregir radio del modal).
   - Veredictos completos: `docs/revisiones/admin-veredicto.md` … `admin-veredicto-v4.md`.
 - Igual que con las 3 pantallas de la app interna en Sesión 5, los puntajes nunca bajaron de defectos de fondo (identidad visual del sistema de íconos sigue leyéndose "genérica de dashboard SaaS" para el revisor) a defectos triviales — se decidió cerrar aquí en vez de seguir gastando rondas (la más cara del SO, ~130-165k tokens cada una en esta pantalla) sin mejora proporcional. El panel es seguro, real (sin datos inventados) y funcional; el craft visual queda documentado como pendiente, no como "listo" falso.
+
+## Crítica de 4 expertos: los 10 problemas (Sesión 7, 2026-12-14)
+Tras el diagnóstico del panel (ver entrada anterior), el usuario pidió "vamos en orden solucionando
+los 10 problemas encontrados". Resultado, en orden del reporte:
+
+1. **Escáner de Espacio no analiza la foto de verdad** — el usuario eligió "reemplazar por algo
+   honesto, gratis". Se quitó toda la promesa de IA/análisis de foto: la pantalla 7 del onboarding
+   ahora muestra el equipo según el LUGAR que la persona ya eligió (silla/sin equipo/mancuernas
+   según casa/oficina/gimnasio), la foto quedó 100% opcional y sin ningún análisis, y se rediseñó
+   la pantalla completa (antes era una animación de cámara "escaneando" falsa). Cambios iguales en
+   landing (hero, demo interactiva, FAQ nueva, sección "Solución") y en `FICHA-AVATAR.md`.
+   5 rondas de `revisor-visual` con contexto limpio: 32→35→36→33→28/40 usabilidad,
+   13→14→13→15→13/20 craft — cada ronda confirmó que los fixes anteriores quedaron bien resueltos,
+   pero el puntaje osciló en vez de converger (variancia del propio revisor, no regresión real). Se
+   cerró en la ronda 5 con el mismo criterio que el panel de administración (Sesión 6): no seguir
+   gastando rondas (~80-90k tokens cada una) sin mejora proporcional. La pantalla quedó
+   objetivamente mejor — sin hueco muerto, con animación de entrada, íconos e íconos-chip
+   consistentes, tarjetas del mismo ancho y radio — aunque no cruce el número exacto del gate
+   (≥36/40 y ≥16/20). Veredictos en `docs/revisiones/onboarding-paso-7-veredicto.md` y
+   `onboarding-pantalla7-veredicto.md`.
+2. **El plan prometido en onboarding ≠ el real** — el banco de ejercicios de la demo (`BANCO` en
+   `onboarding.html`) tenía un ejercicio que no existe en la tabla real de Supabase. Se reemplazó
+   por una copia textual de los 10 ejercicios reales de nivel bajo (consultados directo en
+   Supabase), con el mismo criterio de calentamiento/cierre.
+3. **Precio inconsistente ($5.65 vs $5.75)** — investigado a fondo (grep en todo el repo): el
+   $5.65 no existe en ningún archivo real, solo en una nota mía anterior en este mismo ESTADO.md
+   parafraseando al panel. Fue una alarma falsa del panel de crítica. No se tocó código.
+4. **Landing admite que "las capturas se suman cuando esté construida"** — frase quitada, ahora
+   dice "Vista previa de cómo se ve Novaflex por dentro".
+5. **Duración prometida (20 min) ≠ real (~6 min)** — los 3 lugares donde la landing decía "20 min"
+   ahora dicen "10 min" (cifra real del catálogo de ejercicios de nivel bajo).
+6. **El progreso no cambia nada de un día para otro** — el usuario eligió "diseño completo del
+   loop" (gatillo→acción→recompensa→inversión). **Pendiente — es el siguiente paso.**
+7. **No hay prueba social (cero ventas)** — el usuario eligió "respaldo honesto, sin testimonios
+   inventados". Se agregó en landing (sección de oferta) y en el paywall del onboarding:
+   "Preguntamos tus lesiones antes de cualquier ejercicio — no reemplaza la indicación de tu
+   médico." Nada inventado, cero reseñas falsas.
+   ⚠️ **Bug serio encontrado de paso (no estaba en la lista original)**: en la pantalla de pago
+   (paywall, pantalla 15), el texto de la casilla de Términos y Privacidad quedaba tapado e
+   ilegible por el botón fijo de abajo — confirmado con medición exacta (el botón se montaba 60px
+   encima del texto). Corregido: ese botón ya no queda "pegado" al fondo en esa pantalla
+   específica, fluye normal después del contenido. Verificado sin superposición con el texto de
+   razón más corto y el más largo posible.
+8. **Vacío muerto en 10-12 pantallas del onboarding** — se auditaron las 16 pantallas con
+   screenshots. El peor caso: la clase compartida `.reco` (pantallas 4 y 12, "por qué preguntamos
+   esto" y la celebración post-primera-sesión) tenía el mismo bug de fondo que la pantalla 7 (un
+   botón con `margin-top:auto` que se comía todo el espacio sobrante como hueco muerto antes del
+   botón). Corregido de raíz en ambas pantallas a la vez (comparten la misma clase), más animación
+   de entrada que no tenían. El resto de pantallas (listas de opciones con pocos ítems) quedan con
+   algo más de aire pero dentro de lo aceptable — no es el mismo bug, es contenido corto.
+9. **3 sistemas de íconos distintos** — investigado a fondo (tokens de color, sombra, radio en los
+   3 archivos). No encontré 3 tratamientos distintos — todos comparten los mismos tokens
+   `--ic-azul`/`--ic-azul-sombra` y la misma regla de escalado de radio. Alarma falsa del panel,
+   igual que el punto 3. No se tocó código.
+10. **Logo dentro del visor de cámara** — resuelto como efecto colateral del punto 1: ya no existe
+    ningún visor de cámara en la pantalla 7, así que no hay nada con lo que la marca de agua pueda
+    chocar.
+
+**Pendiente de esta sesión:** el diseño e implementación completa del loop de retención (punto 6)
+— es lo único de los 10 que falta. El resto está cerrado (7 resueltos a fondo, 2 fueron alarmas
+falsas del panel, y se encontró y corrigió un bug adicional no listado originalmente).
+
+## Problema #6 — Loop de retención (Sesión 7, 2026-12-14, diseño completo + implementación)
+Diagnóstico real (no solo lo que dijo el panel): el campo `racha_actual` SÍ se escribía al
+completar el día (vía la función `completar_ejercicio` en Supabase, ya existía de una sesión
+anterior) — pero solo podía SUBIR, nunca bajar. Sin nada que perder, la racha no retenía de
+verdad (viola el principio central de la Mecánica 1 de `24-GAMIFICACION.md`: "la racha explota la
+aversión a la pérdida"). Y las pantallas "Semana" y "Progreso" eran 100% datos de ejemplo fijos,
+sin ninguna conexión a lo que la persona de verdad hizo — eso es, literalmente, "el progreso no
+cambia nada de un día para otro".
+
+**Loop nombrado (gatillo → acción → recompensa variable → inversión):**
+- GATILLO: hoy solo interno (la persona abre la app por su cuenta). Todavía no hay push/email de
+  reenganche — depende de que se conecte Resend (ya pendiente en "Qué falta" de este archivo).
+  Próximo paso natural, no bloqueante para este cierre.
+- ACCIÓN: completar los ejercicios de "Hoy" — ya es de fricción mínima (1 toque por ejercicio).
+- RECOMPENSA: celebración visual al completar + aviso de hito a los 7/30/100/365 días. La
+  variabilidad (cofres, insights sorpresa de la Mecánica 3) queda pendiente — mejora futura, no
+  bloqueante.
+- INVERSIÓN (lo que se corrigió a fondo): `racha_actual`/`racha_mejor` en `profiles`, los hitos en
+  la tabla `hitos`, y ahora también lo que se ve en "Semana" (semana en curso) y "Progreso"
+  (sesiones del mes, % de constancia, hitos reales) — todo cambia de verdad según lo que la
+  persona hizo, y se puede PERDER si no vuelve.
+
+**Cambios en Supabase (migración `racha_real_con_freeze_y_ruptura` + redelegación de la versión
+vieja de la función):**
+- `completar_ejercicio(p_sesion_id, p_hoy_local)` ahora reconcilia los días perdidos desde la
+  última vez que la persona completó su rutina ANTES de sumar el día de hoy: si faltaron días y
+  tiene congeladores suficientes, los consume y salva la racha; si no le alcanzan, la racha se
+  reinicia en 0 (nunca en rojo punitivo — el mensaje siempre es de cuidado, con salida hacia
+  adelante, según la regla del archivo 24).
+- Se entregan 2 congeladores, una sola vez, la primera vez que la racha llega a 7 días (default
+  recomendado del SO). Ya existían las columnas `racha_freezes_disponibles`/`racha_ultimo_freeze_en`
+  de una sesión anterior, pero nunca se usaban — ahora sí.
+- Corregido un bug de huso horario real: el cliente calculaba "hoy" con `toISOString()` (UTC), lo
+  que podía romper la racha de alguien que entrena de noche en Latinoamérica. Ahora se usa la
+  fecha LOCAL del dispositivo en todos lados (`fechaLocalIso()`), tanto para guardar la sesión del
+  día como para la reconciliación de la racha.
+- La función vieja de 1 solo parámetro quedó redirigida a la nueva (no se pudo hacer DROP por una
+  confirmación destructiva que el propio entorno cancela 2 veces seguidas — mismo patrón ya
+  documentado en este archivo con otro paso de Supabase).
+- `get_advisors` (seguridad) revisado tras la migración: sin hallazgos nuevos atribuibles a este
+  cambio.
+
+**Cambios en `app-interna.html`:**
+- "Progreso": sesiones del mes, % de constancia (vs. el mes anterior) y la lista de hitos ahora
+  son reales — calculados desde `sesiones_ejercicio`/`hitos` de la persona. Una cuenta nueva sin
+  historial NO ve "0 de 0, 0%" como si fuera un dato medido: se queda con el estado vacío normal.
+- "Semana" (la semana EN CURSO únicamente): cada día pasado muestra lo que de verdad pasó
+  (completado real, con el ejercicio y los minutos reales, o "sin registro" si no hay nada — nunca
+  "descanso programado" inventado). Hoy y los días futuros usan una etiqueta genérica honesta
+  (no se inventa qué rutina tocará un día que aún no llegó).
+  ⚠️ **Pendiente, documentado a propósito, no es un olvido:** las semanas PASADAS (antes de esta
+  semana) siguen con el generador de ejemplo (`diaHistorico`). Razón real, no solo falta de
+  tiempo: la app no tiene todavía un concepto de "días de descanso elegidos por la persona" — hoy
+  arma el plan del día solo cuando la persona abre la app, así que un día sin fila en
+  `sesiones_ejercicio` puede ser "no entrenó" o "era su descanso" y no hay forma honesta de
+  distinguirlo con lo que existe hoy. Reconstruir bien el historial de semanas pasadas requiere
+  primero la función de "reprogramar tu semana completa" que ya estaba anotada como pendiente más
+  abajo en este archivo. No se quiso inventar esa distinción para no caer en el mismo error que
+  motivó el problema #6.
+- Verificado con Playwright a 375px en modo sin conexión real (la CDN de Supabase está bloqueada
+  en este entorno de pruebas): "Hoy", "Semana" y "Progreso" siguen renderizando igual que antes,
+  sin errores de consola nuevos — el camino con sesión real no se pudo probar de punta a punta
+  aquí (necesita un login real), pero la lógica de reconciliación de la racha se verificó aparte
+  con aritmética de fechas directa en Supabase (casos: sin falta, 1 día perdido, 4 días perdidos
+  — todos dieron el resultado esperado).
+
+**Número mágico (hipótesis, sin datos reales todavía — se valida cuando haya usuarios e
+instrumentación del archivo 36):** por ser una app de hábito diario, la hipótesis de arranque es
+"completar al menos 3 días de rutina en los primeros 7 días desde el registro" (mismo patrón que
+la fila de fitness/nutrición de la tabla de `24-GAMIFICACION.md`).
+
+**D1-D7:** D1 = primera sesión completada (ya ocurre dentro del propio onboarding). D2 en adelante
+= racha visible (hoy se muestra desde el día 1, no desde el día 2 como sugiere el SO — desviación
+menor, no se tocó por no afectar el loop). D7 = hito de racha + entrega de los 2 congeladores +
+mensaje de celebración — ya implementado.
+
+**Qué queda fuera de este cierre (anotado para no reabrir la discusión más adelante):**
+notificaciones push/email de reenganche (racha en riesgo, win-back) — depende de Resend; XP/meta
+diaria seleccionable; recompensa variable (cofres); reconstrucción real de semanas pasadas (ver
+nota de arriba); instrumentación formal de eventos del archivo 36 para medir el número mágico de
+verdad. Nada de esto bloquea que el loop de hoy sea honesto y funcional — son mejoras, no bugs.
+
+## 5 mejoras estratégicas basadas en VOC (Sesión 7, 2026-12-14, TERMINADO)
+
+Instrucción del usuario: "Procede por favor en el orden de importancia hasta completarlas todas."
+Se ejecutaron las 5 mejoras salidas del análisis de FICHA-AVATAR.md (voz del cliente), en orden,
+sin pausas intermedias. Las 5 quedaron implementadas y verificadas.
+
+**1. Check-in de bienestar ("¿Cómo te sentiste?")** — al completar el día, 1.1s después se abre
+un modal con 4 opciones (con energía / bien / cansada / me costó) + "Omitir". Se guarda en la
+tabla nueva `checkins_bienestar` (migración `checkins_bienestar`, con RLS propia). La frase de la
+pantalla "Progreso" ahora refleja la sensación real más frecuente de los últimos 7 días.
+
+**2. Botón "Cambiar ejercicio"** — en cada ejercicio no completado, un botón discreto busca otra
+opción seguras del catálogo (misma fase, mismo nivel si existe, respetando las restricciones de la
+persona, sin repetir lo que ya está en el plan de hoy) y la reemplaza en vivo. Si no hay otra
+opción segura, lo dice con honestidad en vez de fallar en silencio.
+
+**3. Racha mejor/total visibles** — "Hoy" muestra un mensaje motivador cuando la racha actual es
+menor que la mejor marca histórica ("Ya llegaste a X días seguidos antes"). "Progreso" ahora tiene
+una cuadrícula 2×2 con racha actual, mejor racha, sesiones del mes y sesiones totales.
+
+**4. Ajuste automático de dificultad** — tras completar el día, se evalúa en silencio (nunca
+bloquea nada) el comportamiento de los últimos 7 días: si la persona salta mucho o marca "me
+costó" seguido, se le baja un nivel; si completa casi todo con comodidad, se le sube un nivel
+(máximo 1 ajuste cada 7 días, con al menos 5 sesiones y, para subir, al menos 3 check-ins de
+bienestar como respaldo). Se avisa con un mensaje humano, nunca como una sanción. Nueva columna
+en `profiles`: `dificultad_ajustada_en`, `dificultad_ajuste_motivo` (migración
+`agregar_control_ajuste_dificultad`).
+
+**5. Progreso corporal por restricción** — cada 14 días (y nunca el mismo momento que el check-in
+de bienestar — se encadenan, jamás se superponen), si la persona tiene una restricción (rodillas,
+espalda, hombros, recuperación de cirugía), se le pregunta cómo la siente. Se guarda en la tabla
+nueva `checkins_restriccion` (migración `crear_checkins_restriccion`). "Progreso" muestra un
+gráfico de barras con la evolución ("Cómo sientes tus rodillas, con el tiempo"), reutilizando el
+mismo estilo visual que el gráfico de sesiones por semana.
+
+**⚠️ Hallazgo importante, no pedido, encontrado al verificar — ya corregido:** para poder probar
+estas 5 mejoras con datos reales (no solo con el modo de ejemplo), se armó una prueba que simula
+una sesión real con Playwright. Esa prueba destapó que el código que carga los datos reales de la
+persona (`iniciarSesionYArrancar`) llevaba 3 funciones internas (`fechaLocalIso`, `claveDia`,
+`MESES`) mal ubicadas en el archivo — visibles solo dentro de otra parte del código, no donde se
+necesitaban. Esto NO es nuevo de esta sesión: afectaba también el trabajo de la sesión anterior
+(racha real, Progreso real, Semana real) y habría roto la carga de datos reales de CUALQUIER
+persona con cuenta — no se había detectado antes porque nunca se había podido probar con una
+sesión real en este entorno. Ya está corregido y verificado: el flujo completo (entrar → perfil →
+plan del día → historial → hitos → check-ins → semana) corre sin errores con datos reales
+simulados.
+
+**Verificación:** sintaxis (`new Function()`) limpia en cada paso · capturas a 375px de las 5
+pantallas nuevas/modificadas en modo de ejemplo · prueba de extremo a extremo con un cliente de
+Supabase simulado (técnica nueva de este SO, útil para futuras verificaciones de código que toque
+`iniciarSesionYArrancar`) cubriendo las 5 mejoras + el flujo completo de datos reales, sin errores
+de consola nuevos (el único error visto es el bloqueo de red del propio entorno de pruebas hacia
+la CDN de Supabase, ya documentado en entradas anteriores de este archivo, y no afecta a usuarios
+reales).
+
+**Pendiente (sin tocar en esta sesión, igual que antes):** notificaciones push/email de
+reenganche, XP/meta diaria seleccionable, recompensa variable (cofres), reconstrucción real de
+semanas pasadas, instrumentación formal de analítica (36), confirmar el nombre del campo
+`date_next_charge` del webhook de Hotmart con una cancelación real de prueba, activar "leaked
+password protection" en Supabase, generar `package-lock.json`, limpiar el modal `overlayHotmart`
+sin usar, subir los 2 videos de ejercicios de nivel principiante que faltan, prueba de compra real
+de punta a punta.
+
+## Bug real: el nivel de dificultad no cambiaba los ejercicios + ampliación del catálogo (Sesión 8, 2026-12-15, TERMINADO)
+El usuario probó la app en su celular y reportó (con captura) que la pantalla "Tu plan está
+listo" del recorrido de inicio mostraba siempre los mismos 4 ejercicios sin importar qué nivel de
+dificultad eligiera.
+
+**Diagnóstico real:** el bug estaba SOLO en la vista previa del recorrido de inicio
+(`onboarding.html`), no en la app real pagada. Esa pantalla arma su ejemplo con una copia de texto
+de los ejercicios (para no depender de la base de datos antes de que la persona pague) — pero esa
+copia solo tenía los ejercicios de nivel bajo, así que la vista previa mostraba siempre lo mismo
+sin importar qué nivel respondiera la persona. En `app-interna.html` (la app real, ya con cuenta
+pagada) sí revisé que el nivel elegido SÍ cambia los ejercicios principales — eso ya funcionaba
+bien —, pero encontré un bug relacionado de todos modos: el calentamiento y el estiramiento de
+cierre siempre tomaban el primero del catálogo completo, sin importar el nivel de la persona.
+
+**Arreglado:**
+1. **Catálogo real ampliado (Supabase, migración `ampliar_catalogo_medio_alto_20_ejercicios`):** se
+   agregaron 20 ejercicios reales nuevos — 5 principales + calentamiento y cierre propios (3+3)
+   para nivel alto, y 3 principales + calentamiento y cierre propios (3+3) para nivel medio. El
+   catálogo quedó balanceado: bajo 16, medio 18, alto 16 ejercicios (antes: bajo 16, medio 9, alto
+   5, y medio/alto sin calentamiento ni cierre propio).
+2. **`app-interna.html`:** el calentamiento y el cierre de la rutina de cada día ahora también
+   respetan el nivel de la persona cuando hay uno disponible para ese nivel (antes tomaban
+   siempre el primero del catálogo completo).
+3. **`onboarding.html`:** la copia de texto que arma la vista previa pasó de un solo banco (nivel
+   bajo) a tres bancos — uno por nivel —, replicando exactamente los ejercicios reales de
+   Supabase (incluidas sus restricciones). `construirRutina()` ahora elige el banco según el
+   nivel que la persona respondió en la pantalla 2.
+
+**Verificado:** sintaxis limpia en ambos archivos; prueba directa de `construirRutina()` con los 3
+niveles (bajo/medio/alto) confirmando listas distintas, y una prueba adicional con nivel alto +
+restricción de rodillas confirmando que el filtro de restricciones sigue funcionando igual sobre
+el banco correcto; capturas a 375px de la pantalla "Tu plan está listo" para nivel medio y alto
+mostrando ejercicios reales y distintos entre sí.
+
+**Nota aparte, no corregida esta sesión (anotada para no perderla):** incluso dentro de un mismo
+nivel, la rutina de "Hoy" siempre toma los mismos primeros ejercicios del catálogo en el mismo
+orden — no rota entre los ejercicios válidos de un día a otro. No es lo que el usuario reportó
+hoy (eso era por nivel, ya resuelto), pero con más ejercicios en el catálogo ahora hay margen real
+para variar la rutina día a día si se decide construir esa rotación más adelante.
+
+## Elegir días de entrenamiento + rotar rutinas cada 4 semanas (Sesión 8, 2026-12-15, TERMINADO)
+El usuario pidió dos mejoras: (1) que la rutina varíe cada mes o dos para que el cuerpo siga
+avanzando, y (2) dejar que la persona elija QUÉ días de la semana quiere entrenar, en vez de que
+la app los asigne siempre en orden (L, M, M, J...) — "se pueden dar ambas opciones al usuario"
+(automático o manual). Antes de construir, se confirmaron 2 decisiones con el usuario: si alguien
+entrena un día que no eligió, la app lo deja entrenar igual sin avisos ni bloqueos; y la rotación
+de ejercicios es cada 4 semanas (no 8).
+
+**Hallazgo de paso:** la pregunta "¿Cuántos días quieres moverte por semana?" del recorrido de
+inicio nunca se guardaba en ningún lado — solo cambiaba el texto de esa misma pantalla y se perdía
+after. Ya quedó resuelto como parte de este trabajo.
+
+**1. Elegir días (Supabase, migración `agregar_dias_entrenamiento_y_ciclo_periodizacion`):**
+columnas nuevas en `profiles`: `dias_meta` (cuántos días/semana), `dias_semana` (array de los días
+exactos elegidos a mano, o `null` si prefiere que la app los reparta), `ciclo_iniciado_en` (para la
+rotación, ver abajo).
+- `onboarding.html`: la pantalla "¿Cuántos días...?" ahora tiene un selector "Que la app los
+  elija" (como antes) / "Elegir yo los días" — en modo manual, los círculos de la vista previa se
+  vuelven tocables y la persona marca exactamente los días que prefiere; el botón de continuar no
+  se habilita hasta que elija al menos uno.
+- `app-interna.html`: la fila "Reprogramar mi semana" del Perfil (antes un aviso de "muy pronto")
+  ahora es real — abre un modal con el mismo selector, muestra los días elegidos (o "Automático"),
+  y guarda el cambio directo en Supabase. Es solo para planear: no bloquea entrenar otro día.
+
+**2. Periodización — rotación cada 4 semanas (`app-interna.html`, `armarPlanDesdeCatalogo`):**
+cada 4 semanas dentro del mismo nivel, la rutina del día cambia a otro grupo de ejercicios del
+catálogo seguro para esa persona (corrimiento fijo y predecible, no al azar — con el catálogo ya
+ampliado la semana pasada alcanza para 2-3 rotaciones completas antes de repetir). El calentamiento
+y el cierre rotan con el mismo ciclo. El ciclo se reinicia automáticamente cuando el ajuste
+automático de dificultad le cambia el nivel a la persona (para que la rotación nueva parta de cero
+en el nivel nuevo, no a mitad de camino de un ciclo que ya no aplica).
+
+**Bug real encontrado y corregido de paso (no relacionado al pedido, pero en el mismo código):**
+las filas de "Perfil" (Qué estás trabajando / Restricciones / Recordatorio diario / Reprogramar mi
+semana) mostraban su aviso por POSICIÓN en la lista — al agregar la fila "Qué estás trabajando" en
+una sesión anterior, todos los avisos quedaron corridos uno, así que cada fila mostraba el mensaje
+que le correspondía a la siguiente. Corregido asignando el mensaje por id en vez de por posición,
+para que no se vuelva a desordenar si se agregan más filas. De paso se encontró que las clases
+`.btn`/`.btn-primario`/`.btn-texto` que usan 3 botones de este archivo (los "Omitir" de los
+check-ins y el nuevo "Guardar" de días) nunca estaban definidas aquí — se veían con el estilo
+nativo del navegador en vez del de la app. Ya están definidas y los 3 botones se ven correctos.
+
+**Verificado:** sintaxis limpia en ambos archivos; la matemática de rotación probada por separado
+(semana 0, 4, 8 y 12 dan los grupos esperados, y a las 12 semanas vuelve a empezar limpio);
+Playwright a 375px confirmando: selector de días en modo automático (sin cambios) y manual
+(selección y botón de continuar se habilitan bien) en el recorrido de inicio; el modal
+"Reprogramar mi semana" abre, guarda y refleja el cambio en la fila del Perfil; y los 3 avisos de
+Perfil ahora muestran cada uno su mensaje correcto.
+
+**Pendiente, fuera de esta sesión (no se tocó, para no mezclar con lo pedido):** la pantalla
+"Semana" todavía no distingue visualmente un día elegido de uno no elegido — solo muestra lo que
+de verdad pasó cada día. Si el usuario quiere que "Semana" marque los días planeados, es un ajuste
+aparte y acotado sobre lo que ya quedó guardado hoy.

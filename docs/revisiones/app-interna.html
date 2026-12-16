@@ -119,6 +119,9 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
 .fe-instruccion{font-size:11.5px;color:var(--texto-2);margin:3px 0 0;line-height:1.35;}
 .fe-video-btn{display:inline-flex;align-items:center;gap:4px;margin-top:6px;border:none;background:var(--bg-chip);color:var(--azul);font-family:inherit;font-weight:700;font-size:11px;padding:4px 9px 4px 7px;border-radius:999px;cursor:pointer;}
 .fe-video-btn:active{transform:scale(.95);}
+.fe-cambiar-btn{display:inline-flex;align-items:center;gap:4px;margin-top:6px;margin-left:6px;border:none;background:none;color:var(--texto-2);font-family:inherit;font-weight:700;font-size:11px;padding:4px 7px;border-radius:999px;cursor:pointer;}
+.fe-cambiar-btn:active{transform:scale(.95);background:var(--bg-chip);}
+.fe-cambiar-btn[disabled]{opacity:.5;pointer-events:none;}
 .fe-check{width:26px;height:26px;border-radius:50%;border:1.75px dashed var(--azul);background:var(--bg-chip);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;transition:background .15s ease,border-color .15s ease;}
 .fila-ejercicio.hecho .fe-check{background:var(--verde);border:1.5px solid var(--verde);}
 
@@ -135,6 +138,28 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
 .modal-video-cerrar{border:none;background:var(--bg-chip);width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--texto-1);cursor:pointer;flex-shrink:0;}
 .modal-video-caja{width:100%;border-radius:14px;overflow:hidden;background:#000;line-height:0;}
 .modal-video-caja video{width:100%;max-height:70vh;display:block;}
+.checkin-opciones{display:flex;flex-direction:column;gap:10px;}
+.checkin-op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid #e4e9f5;background:#fff;border-radius:14px;padding:13px 16px;font-family:inherit;font-size:14.5px;font-weight:600;color:var(--texto-1);cursor:pointer;transition:transform .1s ease,border-color .15s ease,background .15s ease;}
+.checkin-op:active{transform:scale(.97);}
+.checkin-op:hover{border-color:var(--azul);background:var(--bg-chip);}
+.checkin-emoji{font-size:19px;line-height:1;flex-shrink:0;}
+/* Botones genéricos .btn/.btn-primario/.btn-texto: existían usados en 3 lugares de este
+   archivo (los "Omitir" de los check-ins) pero nunca se habían definido aquí — sin estas
+   reglas, esos botones se veían con el estilo nativo del navegador en vez del de la app. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;border-radius:var(--radius-btn);font-weight:700;font-family:inherit;transition:transform .15s ease,box-shadow .15s ease;text-decoration:none;min-height:52px;width:100%;font-size:15.5px;}
+.btn:active{transform:scale(.97);}
+.btn-primario{background:linear-gradient(180deg,var(--azul),var(--azul-profundo));color:#fff;box-shadow:var(--sombra-azul);}
+.btn-primario[disabled]{opacity:.45;pointer-events:none;}
+.btn-texto{background:none;color:var(--texto-2);font-weight:600;font-size:13.5px;min-height:44px;}
+
+.dias-picker-fila{display:flex;justify-content:space-between;gap:6px;margin:4px 0 16px;}
+.dia-toggle{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;border:none;background:none;cursor:pointer;font-family:inherit;padding:0;}
+.dia-toggle .bola{width:34px;height:34px;border-radius:50%;background:#fff;border:1.5px solid #e3e8f5;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--texto-2);transition:background .15s ease,border-color .15s ease,color .15s ease,transform .1s ease;}
+.dia-toggle:active .bola{transform:scale(.92);}
+.dia-toggle.on .bola{background:linear-gradient(135deg,var(--azul),var(--verde));border-color:transparent;color:#fff;}
+.modo-dias-perfil{display:flex;gap:8px;margin-bottom:14px;}
+.modo-dias-perfil button{flex:1;border:1.5px solid #e4e9f5;background:#fff;color:var(--texto-2);font-weight:700;font-size:12px;padding:9px 6px;border-radius:12px;cursor:pointer;font-family:inherit;transition:border-color .15s ease,background .15s ease,color .15s ease;}
+.modo-dias-perfil button.on{border-color:var(--azul);background:rgba(10,92,232,.08);color:var(--azul-profundo);}
 
 .estado-error{display:none;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:28px 20px;background:var(--bg-chip);border-radius:16px;margin-bottom:14px;}
 .estado-error.visible{display:flex;}
@@ -351,6 +376,9 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>
       <p id="insightTexto">Lo que notamos: te mueves mejor los <b>martes y jueves</b>. Esta semana vamos a aprovechar eso.</p>
     </div>
+    <!-- Solo visible cuando la racha actual es menor a la mejor marca histórica: recuerda que ya
+         llegó más lejos antes, para que reiniciar no se sienta como empezar de cero. -->
+    <p id="mejorRachaHoy" style="display:none;font-size:12.5px;color:var(--texto-2);font-weight:600;margin:-8px 0 14px;"></p>
 
     <h3 class="seccion-titulo" id="seccionPlanTitulo">Tu plan de hoy</h3>
     <div class="estado-error" id="errorEjercicios">
@@ -428,6 +456,16 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
           <span></span>
         </p>
       </div>
+      <div class="stat-card">
+        <p class="stat-label">Racha actual</p>
+        <p class="stat-valor"><span id="numRachaProgreso">0</span></p>
+        <p class="stat-tendencia" id="mejorRachaTexto" style="color:var(--texto-2);font-weight:600;"></p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Sesiones en total</p>
+        <p class="stat-valor"><span id="numTotalSesiones">0</span></p>
+        <p class="stat-tendencia" style="color:var(--texto-2);font-weight:600;">Desde que empezaste</p>
+      </div>
       <div class="stat-card full" style="position:relative;overflow:hidden;">
         <svg class="progreso-firma" viewBox="0 0 100 100" aria-hidden="true"><path d="M15 70 Q55 5 95 25" stroke="var(--azul)" stroke-width="7" fill="none" stroke-linecap="round" opacity=".16"/></svg>
         <div class="barras-header">
@@ -450,9 +488,16 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
           <span class="frase-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></span>
           <span>
             <p class="stat-label" style="margin:0 0 4px;">Cómo te sentiste después de entrenar <span style="font-weight:400;">· últimos 7 días</span></p>
-            <p class="stat-frase">Con buena energía la mayoría de las veces</p>
+            <p class="stat-frase" id="fraseSensacion">Con buena energía la mayoría de las veces</p>
           </span>
         </div>
+      </div>
+      <!-- Solo aparece si marcó una restricción y ya respondió al menos una vez cómo la siente
+           — el progreso corporal real, no solo días entrenados (ver FICHA-AVATAR: "siento que
+           SÍ puedo"). -->
+      <div class="stat-card full" id="tarjetaEvolucionRestriccion" style="display:none;">
+        <p class="stat-label" id="tituloEvolucionRestriccion" style="margin:0 0 4px;">Tu zona, con el tiempo</p>
+        <div class="barras-fila" id="barrasRestriccion" style="height:54px;margin-top:28px;"></div>
       </div>
     </div>
     <h3 class="seccion-titulo" style="margin-top:14px;">Tus hitos</h3>
@@ -489,24 +534,25 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     </div>
 
     <div class="perfil-card">
-      <button class="perfil-fila">
+      <button class="perfil-fila" id="filaCategorias">
         <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9.5" width="3" height="5" rx="1"/><rect x="19" y="9.5" width="3" height="5" rx="1"/><rect x="5.5" y="7.5" width="3" height="9" rx="1"/><rect x="15.5" y="7.5" width="3" height="9" rx="1"/><path d="M8.5 12h7"/></svg></span>
         Qué estás trabajando
         <span class="valor" id="valorCategorias">Variado</span>
       </button>
-      <button class="perfil-fila">
+      <button class="perfil-fila" id="filaRestricciones">
         <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 0 1 4 4v1a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4z"/><path d="M5 20c.6-3.6 3.4-6 7-6s6.4 2.4 7 6"/></svg></span>
         Tus restricciones
         <span class="valor" id="valorRestricciones">Rodillas</span>
       </button>
-      <button class="perfil-fila">
+      <button class="perfil-fila" id="filaRecordatorio">
         <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 4-1.5 5.5-2 6.5h16c-.5-1-2-2.5-2-6.5z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></span>
         Recordatorio diario
         <span class="valor">7:30 p. m.</span>
       </button>
-      <button class="perfil-fila">
+      <button class="perfil-fila" id="filaReprogramar">
         <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></span>
         Reprogramar mi semana
+        <span class="valor" id="valorDias">Automático</span>
       </button>
     </div>
 
@@ -573,6 +619,56 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
   </div>
 </div>
 
+<!-- Modal "Cómo te sentiste": aparece al terminar la sesión completa del día. Antes la tarjeta
+     de Progreso con este mismo título era decorativa (texto fijo); esto la hace real. -->
+<div class="overlay" id="overlayCheckin" role="dialog" aria-modal="true" aria-labelledby="tituloCheckin">
+  <div class="modal">
+    <h3 id="tituloCheckin" style="font-size:16.5px;margin:0 0 4px;">¿Cómo te sentiste hoy?</h3>
+    <p style="font-size:13.5px;color:var(--texto-2);margin:0 0 16px;">Nos ayuda a ajustar tu rutina de mañana.</p>
+    <div class="checkin-opciones" id="checkinOpciones">
+      <button type="button" class="checkin-op" data-valor="con_energia"><span class="checkin-emoji" aria-hidden="true">💪</span>Con energía</button>
+      <button type="button" class="checkin-op" data-valor="bien"><span class="checkin-emoji" aria-hidden="true">🙂</span>Bien</button>
+      <button type="button" class="checkin-op" data-valor="cansada"><span class="checkin-emoji" aria-hidden="true">😮‍💨</span>Cansada, pero bien</button>
+      <button type="button" class="checkin-op" data-valor="me_costo"><span class="checkin-emoji" aria-hidden="true">😣</span>Me costó</button>
+    </div>
+    <button type="button" class="btn btn-texto" id="btnCheckinOmitir" style="width:100%;margin-top:6px;">Omitir</button>
+  </div>
+</div>
+
+<!-- Modal de progreso corporal por restricción: aparece cada 2-3 semanas (no cada día) para
+     quien marcó una restricción (rodillas, espalda, etc.), y pregunta cómo siente esa zona
+     AHORA — distinto del check-in diario de energía. Se arma dinámicamente (el título y la
+     zona cambian según el perfil) desde el JS, no hay texto fijo en el HTML. -->
+<div class="overlay" id="overlayRestriccion" role="dialog" aria-modal="true" aria-labelledby="tituloRestriccion">
+  <div class="modal">
+    <h3 id="tituloRestriccion" style="font-size:16.5px;margin:0 0 4px;">¿Cómo sientes esa zona?</h3>
+    <p id="subtituloRestriccion" style="font-size:13.5px;color:var(--texto-2);margin:0 0 16px;">Nos ayuda a ver tu progreso real, no solo los días que entrenaste.</p>
+    <div class="checkin-opciones" id="restriccionOpciones">
+      <button type="button" class="checkin-op restriccion-op" data-valor="sin_molestia"><span class="checkin-emoji" aria-hidden="true">😌</span>Sin molestia</button>
+      <button type="button" class="checkin-op restriccion-op" data-valor="leve"><span class="checkin-emoji" aria-hidden="true">🙂</span>Molestia leve</button>
+      <button type="button" class="checkin-op restriccion-op" data-valor="moderada"><span class="checkin-emoji" aria-hidden="true">😕</span>Molestia moderada</button>
+      <button type="button" class="checkin-op restriccion-op" data-valor="fuerte"><span class="checkin-emoji" aria-hidden="true">😣</span>Molestia fuerte</button>
+    </div>
+    <button type="button" class="btn btn-texto" id="btnRestriccionOmitir" style="width:100%;margin-top:6px;">Omitir</button>
+  </div>
+</div>
+
+<!-- Modal "Reprogramar mi semana": deja elegir los días exactos de entrenamiento, o volver a
+     que la app los reparta automáticamente. No bloquea nada — es solo para planear, la persona
+     puede entrenar cualquier día igual aunque no sea uno de los elegidos. -->
+<div class="overlay" id="overlayDias" role="dialog" aria-modal="true" aria-labelledby="tituloDias">
+  <div class="modal">
+    <h3 id="tituloDias" style="font-size:16.5px;margin:0 0 4px;">Tus días de entrenamiento</h3>
+    <p style="font-size:13.5px;color:var(--texto-2);margin:0 0 14px;">Esto es solo para planear — puedes entrenar cualquier día igual, aunque no lo hayas marcado aquí.</p>
+    <div class="modo-dias-perfil" role="group" aria-label="Cómo elegir tus días">
+      <button type="button" id="btnDiasModoAuto" aria-pressed="false">Que la app los elija</button>
+      <button type="button" id="btnDiasModoManual" aria-pressed="false">Elegir yo los días</button>
+    </div>
+    <div class="dias-picker-fila" id="diasPickerFila"></div>
+    <button type="button" class="btn btn-primario" id="btnGuardarDias">Guardar</button>
+  </div>
+</div>
+
 <script>
 (function(){
   "use strict";
@@ -580,6 +676,27 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
   var cliente = window.novaflexClient;
   var sesionActual = null; // { user_id }
   var planHoyMapaIds = {}; // id de fila (sesiones_ejercicio) -> fila SEED.ejercicios, para completar_ejercicio
+
+  // "Hoy" en la fecha LOCAL de quien entrena, no en UTC — con toISOString() alguien que entrena
+  // de noche en Latinoamérica podía quedar registrado "mañana" y romper su racha sin motivo.
+  // Declarada aquí afuera (no dentro de arrancar()) porque también la necesita
+  // iniciarSesionYArrancar(), que arma las consultas a Supabase antes de llamar a arrancar().
+  function fechaLocalIso(d){
+    d = d || new Date();
+    var mes = String(d.getMonth()+1).padStart(2,'0');
+    var dia = String(d.getDate()).padStart(2,'0');
+    return d.getFullYear() + '-' + mes + '-' + dia;
+  }
+  // Lunes/domingo de la semana de referencia. "hoyRef" es opcional: arrancar() pasa su HOY
+  // (la fecha fijada para toda esa pasada de render); iniciarSesionYArrancar() no tiene ese
+  // HOY todavía, así que usa el momento real por defecto — la diferencia es de milisegundos.
+  var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  function claveDia(offsetDesdeLunes, hoyRef){
+    var base = hoyRef || new Date();
+    var lunes = new Date(base); lunes.setDate(base.getDate() - (base.getDay()===0?6:base.getDay()-1));
+    var d = new Date(lunes); d.setDate(lunes.getDate()+offsetDesdeLunes);
+    return d;
+  }
 
   function arrancar(){
   // ===== datos semilla (localStorage) =====
@@ -592,12 +709,6 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
-  function claveDia(offsetDesdeLunes){
-    var lunes = new Date(HOY); lunes.setDate(HOY.getDate() - (HOY.getDay()===0?6:HOY.getDay()-1));
-    var d = new Date(lunes); d.setDate(lunes.getDate()+offsetDesdeLunes);
-    return d;
-  }
-
   var SEED = {
     nombre: 'Marta',
     categorias: [],
@@ -608,6 +719,15 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     restricciones: ['rodillas'],
     racha: 4,
     mejorRacha: 9,
+    totalSesiones: 47,
+    diasMeta: 4,
+    diasSemana: null,
+    zonaPrincipal: 'rodillas',
+    evolucionRestriccion: [
+      { fecha: '2026-11-16', nivel_molestia: 'fuerte' },
+      { fecha: '2026-11-30', nivel_molestia: 'moderada' },
+      { fecha: '2026-12-13', nivel_molestia: 'leve' }
+    ],
     ejercicios: [
       {id:'e1', nombre:'Movilidad de cadera sentada', meta:'3 series · sin equipo', instruccion:'Siéntate al borde de la silla y gira las caderas en círculos lentos.', hecho:true, saltado:false, icono:'cadera'},
       {id:'e2', nombre:'Sentadilla asistida en silla', meta:'10 reps · silla', instruccion:'Apóyate en el respaldo y baja solo hasta donde te sientas firme.', hecho:true, saltado:false, icono:'sentadilla'},
@@ -637,9 +757,11 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     ]
   };
 
-  // A partir de aquí, si la conexión real a Supabase trajo datos, la rutina de HOY, la racha
-  // y las restricciones usan el dato real de la persona — Semana/Progreso siguen de momento
-  // con datos de ejemplo (aún no hay historial real de varias semanas que mostrar).
+  // A partir de aquí, si la conexión real a Supabase trajo datos, la rutina de HOY, la racha,
+  // las restricciones y los números de "Progreso" (sesiones del mes, constancia, hitos) usan el
+  // dato real de la persona. "Semana" (el calendario día por día) sigue de momento con datos de
+  // ejemplo — ver la nota junto a SEED_REAL más abajo en el archivo sobre por qué.
+  var hayHistorialReal = false;
   if(window.SEED_REAL){
     SEED.nombre = window.SEED_REAL.nombre || null;
     SEED.categorias = window.SEED_REAL.categorias || [];
@@ -651,6 +773,25 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     SEED.racha = window.SEED_REAL.racha;
     SEED.mejorRacha = window.SEED_REAL.mejorRacha;
     if(window.SEED_REAL.ejercicios.length > 0) SEED.ejercicios = window.SEED_REAL.ejercicios;
+    // Progreso real: solo lo usamos si la persona ya completó al menos una sesión o tiene algún
+    // hito — una cuenta recién creada con 0 sesiones NO debe mostrar "0 de 0, 0%" como si fuera
+    // un dato real medido; en ese caso se queda con el estado vacío normal, no con el ejemplo.
+    if(window.SEED_REAL.sesionesMes > 0 || window.SEED_REAL.sesionesMesAnterior > 0 || window.SEED_REAL.hitos.length > 0){
+      hayHistorialReal = true;
+      SEED.sesionesMes = window.SEED_REAL.sesionesMes;
+      SEED.sesionesMesAnterior = window.SEED_REAL.sesionesMesAnterior;
+      SEED.constancia = window.SEED_REAL.constancia;
+      SEED.constanciaAnterior = window.SEED_REAL.constanciaAnterior;
+      SEED.hitos = window.SEED_REAL.hitos;
+    }
+    if(window.SEED_REAL.fechaRegistro) SEED.fechaRegistro = window.SEED_REAL.fechaRegistro;
+    SEED.semanaReal = window.SEED_REAL.semanaReal || null;
+    SEED.fraseSensacion = window.SEED_REAL.fraseSensacion; // null si no hay check-ins reales aún
+    SEED.totalSesiones = window.SEED_REAL.totalSesiones || 0;
+    SEED.diasMeta = window.SEED_REAL.diasMeta || null;
+    SEED.diasSemana = window.SEED_REAL.diasSemana || null;
+    SEED.zonaPrincipal = window.SEED_REAL.zonaPrincipal || null;
+    SEED.evolucionRestriccion = window.SEED_REAL.evolucionRestriccion || [];
   }
 
   // historial realista para semanas pasadas en la vista "Semana" (nunca repite el nombre/estado
@@ -665,8 +806,23 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     return {nombre:NOMBRES_HISTORIAL[idx], min:MINUTOS_HISTORIAL[idx], estado: reprogramado ? 'reprogramado' : 'completado'};
   }
 
+  // día real de la semana EN CURSO (problema #6 del panel: esta vista nunca cambiaba). Para hoy
+  // y los días futuros usamos el plan genérico (nombre no se conoce hasta ese día); para los días
+  // pasados de esta semana, lo que de verdad pasó según sesiones_ejercicio — nunca una ficción.
+  function diaRealActual(fecha, fechaIso){
+    var hoyIso = fechaLocalIso(HOY);
+    if(fechaIso === hoyIso) return {nombre:'Tu rutina de hoy', estado:'hoy', min: SEED.duracionTotalMin};
+    if(fechaIso > hoyIso) return {nombre:'Próxima rutina', estado:'pendiente', min: SEED.duracionTotalMin};
+    var filas = (SEED.semanaReal || {})[fechaIso];
+    if(!filas || filas.length === 0) return {nombre:'Descanso o sin registro', estado:'sinSesion', min:0};
+    var todasHechas = filas.every(function(f){ return f.hecho; });
+    var segundos = filas.reduce(function(acc,f){ return acc + ((f.hecho && f.ejercicios) ? (f.ejercicios.duracion_seg||0) : 0); }, 0);
+    var primerNombre = (filas[0].ejercicios || {}).nombre || 'Tu rutina';
+    if(todasHechas) return {nombre: primerNombre, estado:'completado', min: Math.max(1, Math.round(segundos/60))};
+    return {nombre: primerNombre, estado:'pendiente', min: SEED.duracionTotalMin};
+  }
+
   var DOW = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
-  var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   var DIAS_LARGO = ['miércoles','jueves','viernes','sábado','domingo','lunes','martes'];
 
   function fechaLarga(d){
@@ -713,6 +869,207 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       var primero = focables[0], ultimo = focables[focables.length-1];
       if(e.shiftKey && document.activeElement===primero){ e.preventDefault(); ultimo.focus(); }
       else if(!e.shiftKey && document.activeElement===ultimo){ e.preventDefault(); primero.focus(); }
+    }
+  });
+
+  // ---- modal "Cómo te sentiste" (mismo patrón accesible que el modal de video) ----
+  var overlayCheckin = document.getElementById('overlayCheckin');
+  var disparadorCheckin = null;
+  var checkinYaRespondidoHoy = false;
+  function abrirModalCheckin(){
+    if(checkinYaRespondidoHoy){
+      // Ya contestó hoy el check-in de energía — este modal no se abre, pero igual puede
+      // tocar preguntarle por su zona con restricción (es un ritmo propio, cada 2-3 semanas).
+      setTimeout(evaluarYAbrirCheckinRestriccion, 450);
+      return;
+    }
+    disparadorCheckin = document.activeElement;
+    overlayCheckin.classList.add('abierto');
+    var focables = focoAtrapableVideo(overlayCheckin);
+    if(focables.length) focables[0].focus();
+  }
+  function cerrarModalCheckin(){
+    overlayCheckin.classList.remove('abierto');
+    if(disparadorCheckin && typeof disparadorCheckin.focus === 'function') disparadorCheckin.focus();
+    disparadorCheckin = null;
+    // Encadenado: recién después de que la persona cierra el check-in diario (o lo omite)
+    // evaluamos si toca preguntarle por su zona con restricción — nunca los dos modales a la vez.
+    setTimeout(evaluarYAbrirCheckinRestriccion, 450);
+  }
+  document.getElementById('btnCheckinOmitir').addEventListener('click', cerrarModalCheckin);
+  overlayCheckin.addEventListener('click', function(e){ if(e.target===overlayCheckin) cerrarModalCheckin(); });
+  overlayCheckin.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ cerrarModalCheckin(); return; }
+    if(e.key === 'Tab'){
+      var focables = focoAtrapableVideo(overlayCheckin);
+      if(!focables.length) return;
+      var primero = focables[0], ultimo = focables[focables.length-1];
+      if(e.shiftKey && document.activeElement===primero){ e.preventDefault(); ultimo.focus(); }
+      else if(!e.shiftKey && document.activeElement===ultimo){ e.preventDefault(); primero.focus(); }
+    }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#checkinOpciones .checkin-op'), function(btn){
+    btn.addEventListener('click', function(){
+      var sensacion = btn.dataset.valor;
+      checkinYaRespondidoHoy = true;
+      cerrarModalCheckin();
+      if(!cliente || !sesionActual) return; // en modo demo (sin conexión real) no hay dónde guardarlo
+      cliente.from('checkins_bienestar')
+        .upsert({ user_id: sesionActual.id, fecha: fechaLocalIso(), sensacion: sensacion }, { onConflict: 'user_id,fecha' })
+        .then(function(res){
+          if(res.error && window.novaflexLogError) window.novaflexLogError(res.error.message, 'checkins_bienestar:upsert', 'app-interna');
+        });
+    });
+  });
+
+  // ---- modal "progreso corporal" (cada 2-3 semanas, solo para quien marcó una restricción) ----
+  var ZONA_TEXTO = { rodillas:'tus rodillas', espalda:'tu espalda', hombros:'tus hombros y cuello', cirugia:'tu recuperación' };
+  var DIAS_ENTRE_CHECKIN_RESTRICCION = 14;
+  var overlayRestriccion = document.getElementById('overlayRestriccion');
+  var disparadorRestriccion = null;
+  var zonaRestriccionActual = null;
+  function abrirModalRestriccion(zona){
+    zonaRestriccionActual = zona;
+    var texto = ZONA_TEXTO[zona] || ('tu ' + zona);
+    document.getElementById('subtituloRestriccion').textContent = 'Nos ayuda a ver tu progreso real, no solo los días que entrenaste.';
+    document.getElementById('tituloRestriccion').textContent = '¿Cómo sientes ' + texto + ' estos días?';
+    disparadorRestriccion = document.activeElement;
+    overlayRestriccion.classList.add('abierto');
+    var focables = focoAtrapableVideo(overlayRestriccion);
+    if(focables.length) focables[0].focus();
+  }
+  function cerrarModalRestriccion(){
+    overlayRestriccion.classList.remove('abierto');
+    if(disparadorRestriccion && typeof disparadorRestriccion.focus === 'function') disparadorRestriccion.focus();
+    disparadorRestriccion = null;
+  }
+  document.getElementById('btnRestriccionOmitir').addEventListener('click', cerrarModalRestriccion);
+  overlayRestriccion.addEventListener('click', function(e){ if(e.target===overlayRestriccion) cerrarModalRestriccion(); });
+  overlayRestriccion.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ cerrarModalRestriccion(); return; }
+    if(e.key === 'Tab'){
+      var focables = focoAtrapableVideo(overlayRestriccion);
+      if(!focables.length) return;
+      var primero = focables[0], ultimo = focables[focables.length-1];
+      if(e.shiftKey && document.activeElement===primero){ e.preventDefault(); ultimo.focus(); }
+      else if(!e.shiftKey && document.activeElement===ultimo){ e.preventDefault(); primero.focus(); }
+    }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.restriccion-op'), function(btn){
+    btn.addEventListener('click', function(){
+      var nivel = btn.dataset.valor;
+      var zona = zonaRestriccionActual;
+      cerrarModalRestriccion();
+      if(!cliente || !sesionActual || !zona) return;
+      cliente.from('checkins_restriccion')
+        .insert({ user_id: sesionActual.id, zona: zona, fecha: fechaLocalIso(), nivel_molestia: nivel })
+        .then(function(res){
+          if(res.error && window.novaflexLogError) window.novaflexLogError(res.error.message, 'checkins_restriccion:insert', 'app-interna');
+          else mostrarToast('Gracias — vamos a seguir cuidando eso.');
+        });
+    });
+  });
+  // Solo le preguntamos a quien marcó una restricción real (no "nada"), y como mucho una vez
+  // cada dos semanas — esto es progreso corporal, no un trámite diario.
+  async function evaluarYAbrirCheckinRestriccion(){
+    if(!cliente || !sesionActual) return;
+    var zona = (SEED.restricciones || []).filter(function(r){ return r && r !== 'nada'; })[0];
+    if(!zona) return;
+    try{
+      var res = await cliente.from('checkins_restriccion').select('fecha').eq('user_id', sesionActual.id).eq('zona', zona).order('fecha', { ascending:false }).limit(1);
+      var ultimo = (res.data || [])[0];
+      if(ultimo){
+        var diasDesde = Math.round((new Date(fechaLocalIso()) - new Date(ultimo.fecha)) / 86400000);
+        if(diasDesde < DIAS_ENTRE_CHECKIN_RESTRICCION) return; // todavía no toca
+      }
+      abrirModalRestriccion(zona);
+    } catch(e){
+      // silencioso: si falla la consulta, simplemente no preguntamos hoy
+    }
+  }
+
+  // ---- modal "Reprogramar mi semana": elegir qué días entrenar, o volver a automático ----
+  var NOMBRES_DIAS = ['L','M','M','J','V','S','D'];
+  var overlayDias = document.getElementById('overlayDias');
+  var disparadorDias = null;
+  var diasModoManual = !!(SEED.diasSemana && SEED.diasSemana.length);
+  var diasSeleccion = (SEED.diasSemana || []).slice();
+  function textoValorDias(){
+    if(SEED.diasSemana && SEED.diasSemana.length){
+      return SEED.diasSemana.map(function(i){ return NOMBRES_DIAS[i]; }).join(', ');
+    }
+    return (SEED.diasMeta ? SEED.diasMeta + ' días/semana' : 'Automático');
+  }
+  function pintarPickerDias(){
+    var cont = document.getElementById('diasPickerFila');
+    cont.innerHTML = NOMBRES_DIAS.map(function(d,i){
+      return '<button type="button" class="dia-toggle" data-i="'+i+'" aria-pressed="false"><span class="bola">'+d+'</span></button>';
+    }).join('');
+    cont.querySelectorAll('.dia-toggle').forEach(function(btn){
+      var i = Number(btn.dataset.i);
+      var on = diasSeleccion.indexOf(i) !== -1;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.disabled = !diasModoManual;
+      btn.addEventListener('click', function(){
+        if(!diasModoManual) return;
+        var pos = diasSeleccion.indexOf(i);
+        if(pos===-1) diasSeleccion.push(i); else diasSeleccion.splice(pos,1);
+        diasSeleccion.sort(function(a,b){return a-b;});
+        pintarPickerDias();
+      });
+    });
+  }
+  function pintarModoDias(){
+    document.getElementById('btnDiasModoAuto').classList.toggle('on', !diasModoManual);
+    document.getElementById('btnDiasModoAuto').setAttribute('aria-pressed', (!diasModoManual).toString());
+    document.getElementById('btnDiasModoManual').classList.toggle('on', diasModoManual);
+    document.getElementById('btnDiasModoManual').setAttribute('aria-pressed', diasModoManual.toString());
+    pintarPickerDias();
+  }
+  function abrirModalDias(){
+    diasModoManual = !!(SEED.diasSemana && SEED.diasSemana.length);
+    diasSeleccion = (SEED.diasSemana || []).slice();
+    pintarModoDias();
+    disparadorDias = document.activeElement;
+    overlayDias.classList.add('abierto');
+    var focables = focoAtrapableVideo(overlayDias);
+    if(focables.length) focables[0].focus();
+  }
+  function cerrarModalDias(){
+    overlayDias.classList.remove('abierto');
+    if(disparadorDias && typeof disparadorDias.focus === 'function') disparadorDias.focus();
+    disparadorDias = null;
+  }
+  document.getElementById('btnDiasModoAuto').addEventListener('click', function(){ diasModoManual = false; pintarModoDias(); });
+  document.getElementById('btnDiasModoManual').addEventListener('click', function(){ diasModoManual = true; pintarModoDias(); });
+  overlayDias.addEventListener('click', function(e){ if(e.target===overlayDias) cerrarModalDias(); });
+  overlayDias.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ cerrarModalDias(); return; }
+    if(e.key === 'Tab'){
+      var focables = focoAtrapableVideo(overlayDias);
+      if(!focables.length) return;
+      var primero = focables[0], ultimo = focables[focables.length-1];
+      if(e.shiftKey && document.activeElement===primero){ e.preventDefault(); ultimo.focus(); }
+      else if(!e.shiftKey && document.activeElement===ultimo){ e.preventDefault(); primero.focus(); }
+    }
+  });
+  var filaReprogramarBtn = document.getElementById('filaReprogramar');
+  if(filaReprogramarBtn) filaReprogramarBtn.addEventListener('click', abrirModalDias);
+  document.getElementById('btnGuardarDias').addEventListener('click', function(){
+    var nuevoDiasSemana = diasModoManual ? diasSeleccion.slice() : null;
+    var nuevoDiasMeta = diasModoManual ? diasSeleccion.length : (SEED.diasMeta || 4);
+    SEED.diasSemana = nuevoDiasSemana;
+    SEED.diasMeta = nuevoDiasMeta;
+    var valorEl = document.getElementById('valorDias');
+    if(valorEl) valorEl.textContent = textoValorDias();
+    cerrarModalDias();
+    mostrarToast('Guardado — esto es solo para planear, puedes entrenar cualquier día igual.');
+    if(cliente && sesionActual){
+      cliente.from('profiles').update({ dias_semana: nuevoDiasSemana, dias_meta: nuevoDiasMeta, actualizado_en: new Date().toISOString() }).eq('id', sesionActual.id)
+        .then(function(res){
+          if(res.error && window.novaflexLogError) window.novaflexLogError(res.error.message, 'profiles:update_dias', 'app-interna');
+        });
     }
   });
 
@@ -763,6 +1120,7 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
           '<span class="fe-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+pathIcono+'</svg></span>' +
           '<span class="fe-texto"><p class="fe-nombre">'+escapar(ej.nombre)+'</p><p class="fe-meta">'+escapar(ej.meta)+'</p><p class="fe-instruccion">'+escapar(ej.instruccion)+'</p>' +
             (ej.video ? '<button type="button" class="fe-video-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Ver video</button>' : '') +
+            (!ej.hecho && sesionActual ? '<button type="button" class="fe-cambiar-btn" aria-label="No me funciona este ejercicio, dame otra opción"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Cambiar ejercicio</button>' : '') +
           '</span>' +
         '</div>' +
         '<button type="button" class="fe-check-btn" aria-label="'+(ej.hecho ? 'Marcar como pendiente' : 'Marcar como hecho')+'">' +
@@ -776,6 +1134,13 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
         btnVideo.addEventListener('click', function(e){
           e.stopPropagation();
           abrirModalVideo(ej, btnVideo);
+        });
+      }
+      var btnCambiar = fila.querySelector('.fe-cambiar-btn');
+      if(btnCambiar){
+        btnCambiar.addEventListener('click', function(e){
+          e.stopPropagation();
+          cambiarEjercicio(ej, btnCambiar);
         });
       }
       fila.querySelector('.fe-check-btn').addEventListener('click', function(){
@@ -865,6 +1230,13 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     chip.appendChild(document.createTextNode(' días'));
     animarNumero(span, SEED.racha);
   })();
+  if(SEED.mejorRacha && SEED.mejorRacha > SEED.racha){
+    var mejorHoy = document.getElementById('mejorRachaHoy');
+    if(mejorHoy){
+      mejorHoy.textContent = 'Ya llegaste a ' + SEED.mejorRacha + ' días seguidos antes — puedes volver a lograrlo.';
+      mejorHoy.style.display = 'block';
+    }
+  }
   document.getElementById('btnEmpezar').addEventListener('click', function(){
     var siguiente = SEED.ejercicios.find(function(e){ return !e.hecho && !e.saltado; });
     if(!siguiente) return;
@@ -885,7 +1257,7 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
 
   var MENSAJE_HITO = {racha_7:'¡Lograste 7 días seguidos!', racha_30:'¡30 días seguidos — gran constancia!', racha_100:'¡100 días! Esto ya es un hábito.', racha_365:'¡Un año entero! Enhorabuena.'};
   function completarEjercicioEnServidor(ej){
-    cliente.rpc('completar_ejercicio', { p_sesion_id: ej.id }).then(function(res){
+    cliente.rpc('completar_ejercicio', { p_sesion_id: ej.id, p_hoy_local: fechaLocalIso() }).then(function(res){
       if(res.error){
         if(window.novaflexLogError) window.novaflexLogError(res.error.message, 'rpc:completar_ejercicio', 'app-interna');
         mostrarToast('No pudimos guardar tu avance. Intenta de nuevo.');
@@ -900,8 +1272,149 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       }
       renderEjercicios();
       celebrarCompletado();
-      if(data.hito_nuevo){ mostrarToast(MENSAJE_HITO[data.hito_nuevo] || '¡Nuevo logro desbloqueado!'); }
+      // Prioridad del mensaje (uno solo, para no saturar): un hito nuevo es lo más importante;
+      // si además ganó congeladores por llegar a 7 días, se lo decimos en el mismo mensaje.
+      // Si no hubo hito pero sí se usó un congelador para salvar la racha, avisamos eso (en
+      // tono de cuidado, nunca de regaño). Si la racha se reinició, un mensaje amable, sin rojo
+      // punitivo, con salida hacia adelante.
+      if(data.hito_nuevo){
+        var msg = MENSAJE_HITO[data.hito_nuevo] || '¡Nuevo logro desbloqueado!';
+        if(data.freezes_otorgados) msg += ' Ganaste 2 congeladores de racha para los días que no puedas entrenar.';
+        mostrarToast(msg);
+      } else if(data.freezes_consumidos > 0){
+        var plural = data.freezes_consumidos === 1 ? 'un congelador' : (data.freezes_consumidos + ' congeladores');
+        mostrarToast('Usamos ' + plural + ' para salvar tu racha de ' + SEED.racha + ' días. Te quedan ' + data.freezes_disponibles + '.');
+      } else if(data.racha_rota){
+        mostrarToast('Tu racha se reinició, pero lo de hoy ya cuenta — vamos de nuevo.');
+      }
+      // Si terminó TODA la rutina de hoy (no solo este ejercicio), le preguntamos cómo se sintió
+      // — después de la celebración, para no amontonar dos animaciones a la vez.
+      if(data.dia_completo){
+        setTimeout(abrirModalCheckin, 1100);
+        evaluarAjusteDificultad();
+      }
     }).catch(function(){ mostrarToast('No pudimos conectarnos. Intenta de nuevo.'); });
+  }
+
+  var catalogoCache = null;
+  async function obtenerCatalogo(){
+    if(catalogoCache) return catalogoCache;
+    var res = await cliente.from('ejercicios')
+      .select('id, nombre, grupo, nivel, equipo_requerido, duracion_seg, instrucciones, fase, video_url, excluye_restriccion');
+    catalogoCache = res.data || [];
+    return catalogoCache;
+  }
+  // "No me funciona, dame otra" — cierra la promesa de la ficha de avatar: cambia el
+  // ejercicio por otro del mismo momento de la rutina (calentamiento/principal/cierre),
+  // seguro para sus restricciones, que no repita uno que ya tiene hoy.
+  async function cambiarEjercicio(ej, boton){
+    boton.disabled = true;
+    var textoOriginal = boton.innerHTML;
+    boton.innerHTML = 'Buscando otra opción…';
+    try{
+      var catalogo = await obtenerCatalogo();
+      var restr = (SEED.restricciones||[]).filter(function(r){ return r && r !== 'nada'; });
+      var yaEnPlan = SEED.ejercicios.map(function(e){ return e.ejercicioId; }).filter(Boolean);
+      var faseObjetivo = ej.fase || 'principal';
+      var pool = catalogo.filter(function(c){
+        return (c.fase || 'principal') === faseObjetivo &&
+          sinRestriccionExcluida(c, restr) &&
+          yaEnPlan.indexOf(c.id) === -1;
+      });
+      if(!pool.length){
+        mostrarToast('No encontramos otra opción segura para ti ahora mismo. Puedes omitir este ejercicio por hoy.');
+        return;
+      }
+      // preferimos su mismo nivel; si no hay, cualquiera del pool seguro
+      var mismoNivel = pool.filter(function(c){ return c.nivel === SEED.nivel; });
+      var opciones = mismoNivel.length ? mismoNivel : pool;
+      var nuevo = opciones[Math.floor(Math.random() * opciones.length)];
+
+      var upd = await cliente.from('sesiones_ejercicio').update({ ejercicio_id: nuevo.id }).eq('id', ej.id);
+      if(upd.error){
+        if(window.novaflexLogError) window.novaflexLogError(upd.error.message, 'sesiones_ejercicio.update:ejercicio_id', 'app-interna');
+        mostrarToast('No pudimos cambiarlo. Intenta de nuevo.');
+        return;
+      }
+      ej.nombre = nuevo.nombre || 'Ejercicio';
+      ej.meta = formatearMeta(nuevo);
+      ej.instruccion = nuevo.instrucciones || '';
+      ej.video = nuevo.video_url || null;
+      ej.icono = ICONO_POR_GRUPO[nuevo.grupo] || 'cadera';
+      ej.ejercicioId = nuevo.id;
+      renderEjercicios();
+      mostrarToast('Cambiado a: ' + ej.nombre);
+    } catch(e){
+      mostrarToast('No pudimos conectarnos. Intenta de nuevo.');
+    } finally {
+      boton.disabled = false;
+      boton.innerHTML = textoOriginal;
+    }
+  }
+
+  // La dificultad se ajusta sola, sin pedirle a la persona que reconfigure nada (decisión
+  // técnica interna — no se le pregunta, ver "PREGUNTAR vs DECIDIR" del SO). Mira sus últimos
+  // 7 días reales: cuánto saltó, cuánto le costó, cuánto completó. Máximo un ajuste por semana
+  // para no marearla subiendo y bajando. Siempre se lo avisa con un mensaje breve y amable.
+  var NIVEL_ORDEN = ['bajo', 'medio', 'alto'];
+  async function evaluarAjusteDificultad(){
+    if(!sesionActual) return;
+    try{
+      var ahora = new Date();
+      var hoyIso = fechaLocalIso();
+      var hace7dias = fechaLocalIso(new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate()-6));
+      var perfilRes = await cliente.from('profiles').select('nivel, dificultad_ajustada_en').eq('id', sesionActual.id).single();
+      var perfilActual = perfilRes.data;
+      if(!perfilActual) return;
+      if(perfilActual.dificultad_ajustada_en && perfilActual.dificultad_ajustada_en > hace7dias) return; // ya ajustamos esta semana
+
+      var semanaRes = await cliente.from('sesiones_ejercicio').select('hecho, saltado').eq('user_id', sesionActual.id).gte('fecha', hace7dias).lte('fecha', hoyIso);
+      var filas = semanaRes.data || [];
+      if(filas.length < 5) return; // muy pocos datos todavía para decidir algo
+
+      var checkinsRes = await cliente.from('checkins_bienestar').select('sensacion').eq('user_id', sesionActual.id).gte('fecha', hace7dias);
+      var checkins = checkinsRes.data || [];
+
+      var totalPlanificado = filas.length;
+      var totalHecho = filas.filter(function(f){ return f.hecho; }).length;
+      var totalSaltado = filas.filter(function(f){ return f.saltado; }).length;
+      var tasaSalto = totalSaltado / totalPlanificado;
+      var tasaCompletitud = totalHecho / totalPlanificado;
+      var meCosto = checkins.filter(function(c){ return c.sensacion === 'me_costo'; }).length;
+      var tasaMeCosto = checkins.length ? (meCosto / checkins.length) : 0;
+
+      var nivelActual = perfilActual.nivel || 'medio';
+      var pos = NIVEL_ORDEN.indexOf(nivelActual);
+      if(pos === -1) pos = 1;
+      var nuevoNivel = null, motivo = null;
+
+      if((tasaSalto >= 0.3 || tasaMeCosto >= 0.4) && pos > 0){
+        nuevoNivel = NIVEL_ORDEN[pos - 1];
+        motivo = 'bajada_por_esfuerzo';
+      } else if(tasaCompletitud >= 0.9 && tasaSalto <= 0.05 && tasaMeCosto <= 0.15 && checkins.length >= 3 && pos < NIVEL_ORDEN.length - 1){
+        nuevoNivel = NIVEL_ORDEN[pos + 1];
+        motivo = 'subida_por_consistencia';
+      }
+      if(!nuevoNivel) return;
+
+      // Al cambiar de nivel, el ciclo de rotación de ejercicios (periodización) arranca de
+      // cero — así la primera rutina en el nivel nuevo siempre es la primera del set, no una
+      // rotada a mitad de camino que no tiene que ver con el nivel anterior.
+      var upd = await cliente.from('profiles').update({ nivel: nuevoNivel, dificultad_ajustada_en: hoyIso, dificultad_ajuste_motivo: motivo, ciclo_iniciado_en: hoyIso }).eq('id', sesionActual.id);
+      if(upd.error){
+        if(window.novaflexLogError) window.novaflexLogError(upd.error.message, 'profiles.update:nivel_automatico', 'app-interna');
+        return;
+      }
+      SEED.nivel = nuevoNivel;
+      var MENSAJE_AJUSTE = {
+        bajada_por_esfuerzo: 'Notamos que esta semana te costó más — ajustamos tu rutina a un nivel más suave. Vas a tu ritmo.',
+        subida_por_consistencia: 'Vienes completando todo sin problema — subimos un poco el nivel de tu rutina.'
+      };
+      // Lo avisamos después del modal de check-in (si aparece) para no amontonar mensajes.
+      setTimeout(function(){ mostrarToast(MENSAJE_AJUSTE[motivo]); }, 2400);
+    } catch(e){
+      // Ajuste silencioso: si falla, seguimos con el nivel actual — nunca bloquea la sesión.
+    }
   }
 
   // ===== render: Semana =====
@@ -912,7 +1425,7 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       case 'completado': return 'Hiciste "'+nombre+'" ('+minutos+' min). Suma a tu racha.';
       case 'pendiente': return 'Si no te viene bien, reprográmala en tu perfil.';
       case 'hoy': return 'Tócala para empezarla ahora.';
-      case 'sinSesion': return 'Tu día de descanso programado.';
+      case 'sinSesion': return 'No se registró actividad ese día.';
       case 'reprogramado': return 'Moviste "'+nombre+'" a otro día esta semana.';
       case 'antesRegistro': return 'Aún no tenías la cuenta creada en este día.';
       default: return '';
@@ -922,7 +1435,7 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
   function renderSemana(){
     var grid = document.getElementById('diasGrid');
     grid.innerHTML = '';
-    var lunes = claveDia(0 + semanaOffset*7);
+    var lunes = claveDia(0 + semanaOffset*7, HOY);
     var domingo = new Date(lunes); domingo.setDate(lunes.getDate()+6);
     document.getElementById('semanaRango').textContent =
       lunes.getDate() + (lunes.getMonth()!==domingo.getMonth() ? ' ' + MESES[lunes.getMonth()].slice(0,3) : '') +
@@ -930,7 +1443,9 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     document.getElementById('btnSemanaSig').disabled = semanaOffset >= 0;
     document.getElementById('btnSemanaAnt').disabled = semanaOffset <= LIMITE_SEMANAS_ATRAS;
 
-    var completadas = SEED.semana.filter(function(d){return d.estado==='completado';}).length;
+    var completadas = SEED.semanaReal
+      ? Object.keys(SEED.semanaReal).filter(function(f){ return SEED.semanaReal[f].length>0 && SEED.semanaReal[f].every(function(x){return x.hecho;}); }).length
+      : SEED.semana.filter(function(d){return d.estado==='completado';}).length;
     if(semanaOffset===0){
       document.getElementById('semanaInsight').style.display='block';
       document.getElementById('semanaInsight').querySelector('b').innerHTML = '<span id="semanaNum" class="semana-num">0</span><span class="semana-de">de 5 sesiones</span>';
@@ -953,10 +1468,12 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
 
     SEED.semana.forEach(function(d, i){
       var fecha = new Date(lunes); fecha.setDate(lunes.getDate()+i);
-      var esHoy = semanaOffset===0 && d.estado==='hoy';
       // una semana pasada no puede repetir el nombre/duración/estado de la semana vigente,
       // ni mostrar el texto "Tu rutina de hoy" fuera de la semana actual: se usa historial real.
-      var info = semanaOffset===0 ? d : diaHistorico(semanaOffset, i, fecha);
+      var info = semanaOffset===0
+        ? (SEED.semanaReal ? diaRealActual(fecha, fechaLocalIso(fecha)) : d)
+        : diaHistorico(semanaOffset, i, fecha);
+      var esHoy = semanaOffset===0 && info.estado==='hoy';
       var estado = info.estado;
       var nombre = info.nombre;
       var minutos = info.min;
@@ -1001,7 +1518,7 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     cont.innerHTML = '';
     var semanas = [];
     for(var j=0;j<=3;j++){
-      semanas.push(claveDia(progresoOffset*28 - (3-j)*7));
+      semanas.push(claveDia(progresoOffset*28 - (3-j)*7, HOY));
     }
     var primera = semanas[0], ultima = new Date(semanas[3]); ultima.setDate(ultima.getDate()+6);
     document.getElementById('progRango').textContent =
@@ -1021,6 +1538,32 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     });
     document.getElementById('barrasLeyenda').style.display = progresoOffset===0 ? 'flex' : 'none';
   }
+
+  // Progreso corporal real por restricción: barras más altas = menos molestia (mejor), para
+  // que la tendencia se lea igual que el resto de los gráficos de la app, de un vistazo.
+  var NIVEL_MOLESTIA_ALTURA = { sin_molestia: 1, leve: 0.7, moderada: 0.4, fuerte: 0.15 };
+  var NIVEL_MOLESTIA_TEXTO = { sin_molestia: 'Sin molestia', leve: 'Leve', moderada: 'Moderada', fuerte: 'Fuerte' };
+  function renderEvolucionRestriccion(){
+    var tarjeta = document.getElementById('tarjetaEvolucionRestriccion');
+    if(!SEED.zonaPrincipal || !(SEED.evolucionRestriccion||[]).length){
+      tarjeta.style.display = 'none';
+      return;
+    }
+    tarjeta.style.display = '';
+    var nombreZona = (RESTRICCION_TEXTO[SEED.zonaPrincipal] || SEED.zonaPrincipal);
+    document.getElementById('tituloEvolucionRestriccion').textContent = 'Cómo sientes ' + nombreZona + ', con el tiempo';
+    var cont = document.getElementById('barrasRestriccion');
+    cont.innerHTML = '';
+    SEED.evolucionRestriccion.forEach(function(c, i){
+      var h = NIVEL_MOLESTIA_ALTURA[c.nivel_molestia] != null ? NIVEL_MOLESTIA_ALTURA[c.nivel_molestia] : 0.5;
+      var fecha = new Date(c.fecha + 'T00:00:00');
+      var etiqueta = fecha.getDate() + ' ' + MESES[fecha.getMonth()].slice(0,3);
+      var b = document.createElement('div');
+      b.className = 'barra';
+      b.innerHTML = '<b style="--h:'+h+'; animation-delay:'+(i*0.08)+'s"></b><i class="valor" style="font-size:9px;">'+(NIVEL_MOLESTIA_TEXTO[c.nivel_molestia]||'')+'</i><span>'+etiqueta+'</span>';
+      cont.appendChild(b);
+    });
+  }
   document.getElementById('btnProgAnt').addEventListener('click', function(){ if(progresoOffset>LIMITE_BLOQUES_ATRAS){ progresoOffset--; renderBarras(); } });
   document.getElementById('btnProgSig').addEventListener('click', function(){ if(progresoOffset<0){ progresoOffset++; renderBarras(); } });
 
@@ -1030,11 +1573,28 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     progresoRenderizado = true;
     animarNumero(document.getElementById('numSesiones'), SEED.sesionesMes);
     animarNumero(document.getElementById('numConstancia'), SEED.constancia);
+    animarNumero(document.getElementById('numRachaProgreso'), SEED.racha);
+    animarNumero(document.getElementById('numTotalSesiones'), SEED.totalSesiones || 0);
+    // Mostrar la mejor racha histórica siempre que no sea igual a la actual, para que un
+    // reinicio de racha (por una pausa) no se sienta como "empezar de cero" — ya demostró
+    // que puede llegar hasta ahí.
+    var mejorEl = document.getElementById('mejorRachaTexto');
+    if(mejorEl){
+      mejorEl.textContent = (SEED.mejorRacha && SEED.mejorRacha > SEED.racha) ? 'Tu mejor marca: ' + SEED.mejorRacha + ' días' : 'Esta es tu mejor marca';
+    }
     var deltaSesiones = SEED.sesionesMes - SEED.sesionesMesAnterior;
     document.querySelector('#tendenciaSesiones span').textContent = (deltaSesiones>=0?'+':'') + deltaSesiones + ' vs. mes ant.';
     var deltaConstancia = SEED.constancia - SEED.constanciaAnterior;
     document.querySelector('#tendenciaConstancia span').textContent = (deltaConstancia>=0?'+':'') + deltaConstancia + '% vs. mes ant.';
     renderBarras();
+    // La frase de "cómo te sentiste" ahora es real (antes era texto fijo, ver check-in post-
+    // sesión). Solo la tocamos cuando hay una sesión real conectada; en modo demo (sin conexión)
+    // se queda con el texto de ejemplo del HTML.
+    if(window.SEED_REAL){
+      document.getElementById('fraseSensacion').textContent = SEED.fraseSensacion
+        || 'Responde "¿cómo te sentiste?" después de tu próxima sesión para ver esto aquí.';
+    }
+    renderEvolucionRestriccion();
     var iconos = {
       fuego:{svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3-2 4-2 7a4 4 0 0 0 8 0c0-1-.3-2-1-3 2 1 3 3.5 3 6a7 7 0 0 1-14 0c0-5 4-6 6-10z"/></svg>', color:'c-naranja'},
       medalla:{svg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 22l5-3 5 3-1.5-7.5"/></svg>', color:'c-oro'},
@@ -1073,19 +1633,23 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ t.classList.remove('visible'); }, 2200);
   }
-  var MENSAJES_PERFIL = [
-    'Para cambiar tus restricciones vas a necesitar tu cuenta conectada — llega en la próxima etapa.',
-    'El recordatorio diario se activa cuando conectemos las notificaciones.',
-    'Vas a poder reprogramar tu semana completa muy pronto.',
-    'El soporte en vivo se activa cuando conectemos los servicios de ayuda.',
-    'Sesión cerrada (vista previa — sin conexión real todavía).'
-  ];
-  document.querySelectorAll('.perfil-fila').forEach(function(btn, i){
+  // Antes esto se recorría por POSICIÓN (el i-ésimo botón recibía el i-ésimo mensaje), y al
+  // agregar la fila "Qué estás trabajando" en otra sesión, todos los mensajes quedaron
+  // corridos uno — cada botón mostraba el aviso que era del siguiente. Ahora cada fila tiene
+  // su propio id y su propio mensaje, así que agregar o quitar filas no vuelve a desordenarlos.
+  var MENSAJES_PERFIL = {
+    filaCategorias: 'Para cambiar qué estás trabajando vas a necesitar tu cuenta conectada — llega en la próxima etapa.',
+    filaRestricciones: 'Para cambiar tus restricciones vas a necesitar tu cuenta conectada — llega en la próxima etapa.',
+    filaRecordatorio: 'El recordatorio diario se activa cuando conectemos las notificaciones.'
+  };
+  Object.keys(MENSAJES_PERFIL).forEach(function(id){
+    var btn = document.getElementById(id);
+    if(btn) btn.addEventListener('click', function(){ mostrarToast(MENSAJES_PERFIL[id]); });
+  });
+  document.querySelectorAll('.perfil-fila').forEach(function(btn){
     if(btn.textContent.indexOf('Ayuda y soporte') !== -1){
       btn.addEventListener('click', function(){ location.href = 'contacto.html'; });
-      return;
     }
-    btn.addEventListener('click', function(){ mostrarToast(MENSAJES_PERFIL[i] || 'Esto estará disponible pronto.'); });
   });
 
   // ===== render: Perfil =====
@@ -1099,6 +1663,8 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     var nombresCategorias = {fuerza:'Fuerza', movilidad:'Movilidad', elasticidad:'Elasticidad'};
     var catsEl = document.getElementById('valorCategorias');
     if(catsEl) catsEl.textContent = (SEED.categorias||[]).map(function(c){return nombresCategorias[c]||c;}).join(', ') || 'Variado';
+    var diasEl = document.getElementById('valorDias');
+    if(diasEl) diasEl.textContent = textoValorDias();
   }
   renderPerfil();
 
@@ -1205,16 +1771,46 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       });
     }
     var n = perfil.tiempo_disponible && perfil.tiempo_disponible >= 30 ? 5 : 3;
-    var principales = validos.slice(0, n);
+
+    // Periodización: cada 4 semanas en el mismo nivel, la rutina rota a otro grupo de
+    // ejercicios del catálogo seguro (no al azar — un corrimiento fijo, así es
+    // predecible y reproducible). "ciclo_iniciado_en" se reinicia cuando cambia de
+    // nivel (ver evaluarAjusteDificultad), así la rotación siempre parte de cero
+    // dentro del nivel en el que está ahora.
+    var cicloIndex = 0;
+    if(perfil.ciclo_iniciado_en){
+      var inicioCiclo = new Date(perfil.ciclo_iniciado_en + 'T00:00:00');
+      var semanasTranscurridas = Math.floor((new Date() - inicioCiclo) / (7*86400000));
+      if(semanasTranscurridas > 0) cicloIndex = Math.floor(semanasTranscurridas / 4);
+    }
+    function rotar(lista, tam){
+      if(!lista.length) return [];
+      var offset = (cicloIndex * Math.max(tam,1)) % lista.length;
+      var out = [];
+      for(var k=0; k<tam && k<lista.length; k++){ out.push(lista[(offset+k) % lista.length]); }
+      return out;
+    }
+    var principales = rotar(validos, n);
 
     // Un calentamiento al inicio y un estiramiento al cierre, siempre que el
     // catálogo tenga uno disponible para sus restricciones (están pensados para
     // que siempre lo haya). Si por algún motivo no hay ninguno, la rutina sigue
     // funcionando igual que antes, solo sin esa fase.
+    // Calentamiento y cierre también respetan el nivel de la persona cuando hay uno
+    // disponible para ese nivel (antes siempre tomaban el primero del catálogo, sin
+    // importar si era de nivel bajo/medio/alto), y rotan con el mismo ciclo de 4
+    // semanas que los ejercicios principales.
+    var calentamientoNivel = poolCalentamiento.filter(function(ej){ return ej.nivel === nivelPerfil; });
+    var cierreNivel = poolCierre.filter(function(ej){ return ej.nivel === nivelPerfil; });
+    var poolCalentamientoFinal = calentamientoNivel.length ? calentamientoNivel : poolCalentamiento;
+    var poolCierreFinal = cierreNivel.length ? cierreNivel : poolCierre;
+    var calentamientoElegido = rotar(poolCalentamientoFinal, 1)[0];
+    var cierreElegido = rotar(poolCierreFinal, 1)[0];
+
     var plan = [];
-    if(poolCalentamiento.length) plan.push(poolCalentamiento[0]);
+    if(calentamientoElegido) plan.push(calentamientoElegido);
     plan = plan.concat(principales);
-    if(poolCierre.length) plan.push(poolCierre[0]);
+    if(cierreElegido) plan.push(cierreElegido);
     return plan;
   }
 
@@ -1278,6 +1874,8 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
             restricciones: pendiente.restricciones,
             tiempo_disponible: pendiente.tiempo_disponible,
             lugar: pendiente.lugar,
+            dias_meta: pendiente.dias_meta || null,
+            dias_semana: pendiente.dias_semana || null,
             tono: pendiente.tono,
             actualizado_en: new Date().toISOString()
           };
@@ -1287,7 +1885,7 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
         }
       }
 
-      var hoyIso = new Date().toISOString().slice(0,10);
+      var hoyIso = fechaLocalIso();
       var planRes = await cliente.from('sesiones_ejercicio')
         .select('id, orden, hecho, saltado, ejercicio_id, ejercicios(nombre, grupo, nivel, equipo_requerido, duracion_seg, instrucciones, fase, video_url)')
         .eq('user_id', sesionActual.id).eq('fecha', hoyIso).order('orden');
@@ -1305,6 +1903,67 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       }
 
       var segundosTotal = filasPlan.reduce(function(acc, fila){ return acc + ((fila.ejercicios || {}).duracion_seg || 0); }, 0);
+
+      // Historial real para "Progreso" (problema #6 del panel de crítica: esta pantalla no
+      // cambiaba nunca). Se trae lo completado de este mes y del anterior para calcular
+      // sesiones/constancia reales, y los hitos reales (ya no los que escribe completar_ejercicio
+      // en la tabla hitos, ver migración de racha). "Semana" (día por día) sigue con datos de
+      // ejemplo: la app todavía no tiene un calendario propio con días de descanso elegidos por
+      // la persona, así que no hay forma honesta de distinguir "no entrenó" de "ese día descansaba
+      // a propósito" — reconstruirlo bien requiere esa función primero (ya está en "Qué falta").
+      var hoyFecha = new Date();
+      var inicioMesActual = fechaLocalIso(new Date(hoyFecha.getFullYear(), hoyFecha.getMonth(), 1));
+      var inicioMesAnterior = fechaLocalIso(new Date(hoyFecha.getFullYear(), hoyFecha.getMonth()-1, 1));
+      var historialRes = await cliente.from('sesiones_ejercicio')
+        .select('fecha, hecho').eq('user_id', sesionActual.id).eq('hecho', true)
+        .gte('fecha', inicioMesAnterior).lte('fecha', hoyIso);
+      var hitosRes = await cliente.from('hitos').select('tipo, logrado_en').eq('user_id', sesionActual.id).order('logrado_en', { ascending:true });
+      var hace7dias = fechaLocalIso(new Date(hoyFecha.getFullYear(), hoyFecha.getMonth(), hoyFecha.getDate()-6));
+      var checkinsRes = await cliente.from('checkins_bienestar').select('sensacion').eq('user_id', sesionActual.id).gte('fecha', hace7dias);
+      var totalRes = await cliente.from('sesiones_ejercicio').select('id', { count: 'exact', head: true }).eq('user_id', sesionActual.id).eq('hecho', true);
+      var zonaPrincipal = (perfil.restricciones || []).filter(function(r){ return r && r !== 'nada'; })[0] || null;
+      var evolucionRestriccion = [];
+      if(zonaPrincipal){
+        var restriccionRes = await cliente.from('checkins_restriccion').select('fecha, nivel_molestia').eq('user_id', sesionActual.id).eq('zona', zonaPrincipal).order('fecha', { ascending:true }).limit(6);
+        evolucionRestriccion = restriccionRes.data || [];
+      }
+      // La semana de "Semana" (día por día), real: todas las filas (completadas o no) de lunes
+      // a domingo de la semana en curso, para que cada día pasado muestre lo que de verdad pasó
+      // en vez del ejemplo fijo.
+      var lunesActual = claveDia(0);
+      var domingoActual = claveDia(6);
+      var semanaRes = await cliente.from('sesiones_ejercicio')
+        .select('fecha, hecho, saltado, orden, ejercicios(nombre, duracion_seg)')
+        .eq('user_id', sesionActual.id)
+        .gte('fecha', fechaLocalIso(lunesActual)).lte('fecha', fechaLocalIso(domingoActual))
+        .order('orden');
+      var semanaRealPorFecha = {};
+      (semanaRes.data || []).forEach(function(fila){
+        if(!semanaRealPorFecha[fila.fecha]) semanaRealPorFecha[fila.fecha] = [];
+        semanaRealPorFecha[fila.fecha].push(fila);
+      });
+      var filasHistorial = historialRes.data || [];
+      var sesionesMesActual = filasHistorial.filter(function(f){ return f.fecha >= inicioMesActual; }).length;
+      var sesionesMesAnterior = filasHistorial.filter(function(f){ return f.fecha >= inicioMesAnterior && f.fecha < inicioMesActual; }).length;
+      var diasTranscurridosMes = Math.max(1, Math.round((hoyFecha - new Date(hoyFecha.getFullYear(), hoyFecha.getMonth(), 1)) / 86400000) + 1);
+      var constanciaReal = Math.min(100, Math.round(100 * sesionesMesActual / diasTranscurridosMes));
+      var diasMesAnterior = new Date(hoyFecha.getFullYear(), hoyFecha.getMonth(), 0).getDate();
+      var constanciaAnteriorReal = Math.min(100, Math.round(100 * sesionesMesAnterior / diasMesAnterior));
+      var ICONO_HITO = {racha_7:'fuego', racha_30:'fuego', racha_100:'medalla', racha_365:'medalla', freezes_otorgados:'check'};
+      var TITULO_HITO = {racha_7:'7 días seguidos', racha_30:'30 días seguidos', racha_100:'100 días seguidos', racha_365:'Un año entero', freezes_otorgados:'Ganaste 2 congeladores de racha'};
+      var hitosReales = (hitosRes.data || []).filter(function(h){ return TITULO_HITO[h.tipo]; }).map(function(h){
+        var fecha = new Date(h.logrado_en);
+        return { titulo: TITULO_HITO[h.tipo], detalle: 'Lograda el ' + fecha.getDate() + ' de ' + MESES[fecha.getMonth()], icono: ICONO_HITO[h.tipo] };
+      }).reverse();
+
+      var FRASE_SENSACION = { con_energia:'con energía', bien:'bien', cansada:'cansada, pero bien', me_costo:'con más esfuerzo de lo normal' };
+      var conteoSensaciones = {};
+      (checkinsRes.data || []).forEach(function(c){ conteoSensaciones[c.sensacion] = (conteoSensaciones[c.sensacion]||0) + 1; });
+      var sensacionTop = Object.keys(conteoSensaciones).sort(function(a,b){ return conteoSensaciones[b]-conteoSensaciones[a]; })[0];
+      var fraseSensacionReal = sensacionTop
+        ? 'Te sentiste ' + FRASE_SENSACION[sensacionTop] + ' la mayoría de las veces'
+        : null;
+
       window.SEED_REAL = {
         nombre: perfil.nombre || null,
         categorias: perfil.categorias || [],
@@ -1315,6 +1974,19 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
         restricciones: perfil.restricciones || [],
         racha: perfil.racha_actual || 0,
         mejorRacha: perfil.racha_mejor || 0,
+        sesionesMes: sesionesMesActual,
+        sesionesMesAnterior: sesionesMesAnterior,
+        constancia: constanciaReal,
+        constanciaAnterior: constanciaAnteriorReal,
+        hitos: hitosReales,
+        fechaRegistro: perfil.creado_en ? new Date(perfil.creado_en) : null,
+        semanaReal: semanaRealPorFecha,
+        fraseSensacion: fraseSensacionReal,
+        totalSesiones: totalRes.count || 0,
+        diasMeta: perfil.dias_meta || null,
+        diasSemana: perfil.dias_semana || null,
+        zonaPrincipal: zonaPrincipal,
+        evolucionRestriccion: evolucionRestriccion,
         ejercicios: filasPlan.map(function(fila){
           var ej = fila.ejercicios || {};
           return {
@@ -1326,7 +1998,8 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
             hecho: !!fila.hecho,
             saltado: !!fila.saltado,
             fase: ej.fase || 'principal',
-            icono: ICONO_POR_GRUPO[ej.grupo] || 'cadera'
+            icono: ICONO_POR_GRUPO[ej.grupo] || 'cadera',
+            ejercicioId: fila.ejercicio_id || null
           };
         })
       };

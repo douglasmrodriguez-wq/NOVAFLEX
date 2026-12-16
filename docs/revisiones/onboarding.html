@@ -112,7 +112,7 @@ h1.pregunta-t{font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-.0
 .chip-op.multi .marca-check{border-radius:7px;}
 
 
-.cta-fija{position:sticky;bottom:0;margin-top:auto;padding-top:16px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.6) 42%,#fff 78%);}
+.cta-fija{position:sticky;bottom:0;margin-top:auto;padding-top:16px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.55) 38%,rgba(255,255,255,.9) 70%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
 .micro-ayuda{margin:0 0 8px;font-size:13.5px;color:var(--texto-2);text-align:center;}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;border-radius:var(--radius-btn);font-weight:700;font-family:inherit;transition:transform .15s ease,box-shadow .15s ease;text-decoration:none;min-height:52px;width:100%;font-size:15.5px;}
 .btn:active{transform:scale(.97);}
@@ -131,6 +131,13 @@ h1.pregunta-t{font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-.0
 
 /* reconocimiento */
 .reco{align-items:center;text-align:center;flex:1;justify-content:center;}
+.reco .cta-fija{margin-top:32px;position:static;background:none;padding-top:0;}
+.reco .ilustra,.reco .logro-ring,.reco h2,.reco p,.reco .confirma-ajuste{opacity:0;animation:entraStagger .4s cubic-bezier(.16,1,.3,1) both;}
+.reco .ilustra,.reco .logro-ring{animation-delay:.03s;}
+.reco h2{animation-delay:.1s;}
+.reco p{animation-delay:.18s;}
+.reco .confirma-ajuste{animation-delay:.26s;}
+@media (prefers-reduced-motion: reduce){.reco .ilustra,.reco .logro-ring,.reco h2,.reco p,.reco .confirma-ajuste{animation:none;opacity:1;}}
 .reco .ilustra{width:72px;height:72px;border-radius:20px;background:var(--ic-azul);box-shadow:var(--ic-azul-sombra);display:flex;align-items:center;justify-content:center;color:#fff;margin:0 auto 20px;position:relative;}
 .reco .ilustra::after{content:'';position:absolute;inset:-6px;border-radius:inherit;border:1.5px dashed rgba(10,92,232,.3);}
 .reco h2{font-size:22px;font-weight:800;line-height:1.25;margin:0 0 12px;max-width:26ch;}
@@ -161,25 +168,32 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .feedback-box{display:flex;align-items:center;gap:8px;background:var(--bg-chip);border-radius:14px;padding:12px 14px;margin-top:20px;font-size:13.5px;font-weight:600;color:var(--azul-profundo);}
 .feedback-box svg{flex-shrink:0;}
 
-/* escaner */
+/* tu equipo de hoy */
 .escaner-wrap{flex:1;display:flex;flex-direction:column;}
-.visor-camara{position:relative;flex:1;min-height:220px;border-radius:20px;border:2px dashed rgba(10,92,232,.35);background:linear-gradient(160deg,#eef2fb,#f6f8fd);display:flex;align-items:center;justify-content:center;margin:4px 0 18px;overflow:hidden;transition:border-color .25s ease,background .25s ease;}
-.visor-camara.capturado{border:2px solid var(--verde);background:linear-gradient(160deg,#e3f8e2,#f1fbf0);}
-.visor-camara .ic-capturado{display:none;color:var(--verde);}
-.visor-camara.capturado .ic-capturado{display:flex;animation:popIn .35s ease both;}
-.visor-camara.capturado .centro-ic{display:none;}
-@media (prefers-reduced-motion: reduce){.visor-camara.capturado .ic-capturado{animation:none;}}
-.visor-camara .esquina{position:absolute;width:20px;height:20px;border:3px solid var(--verde);}
-.visor-camara .esquina.tl{top:12px;left:12px;border-right:none;border-bottom:none;border-radius:6px 0 0 0;}
-.visor-camara .esquina.tr{top:12px;right:12px;border-left:none;border-bottom:none;border-radius:0 6px 0 0;}
-.visor-camara .esquina.bl{bottom:12px;left:12px;border-right:none;border-top:none;border-radius:0 0 0 6px;}
-.visor-camara .esquina.br{bottom:12px;right:12px;border-left:none;border-top:none;border-radius:0 0 6px 0;}
-.visor-camara .centro-ic{color:var(--azul);opacity:.5;}
-.visor-camara.escaneando .centro-ic{opacity:1;animation:pulso 1s ease-in-out infinite;}
-@keyframes pulso{0%,100%{transform:scale(1);opacity:.6;}50%{transform:scale(1.08);opacity:1;}}
-.linea-scan{position:absolute;left:14px;right:14px;height:2px;background:linear-gradient(90deg,transparent,var(--verde),transparent);top:14px;animation:barrido 1.4s ease-in-out infinite;}
-@keyframes barrido{0%{top:14px;}50%{top:calc(100% - 16px);}100%{top:14px;}}
-@media (prefers-reduced-motion: reduce){.visor-camara.escaneando .centro-ic{animation:none;}.linea-scan{animation:none;top:50%;}}
+.foto-opcional{padding:4px 2px 0;margin:4px 0 18px;}
+.foto-opcional .ic-chip-mini{width:30px;height:30px;background:var(--bg-chip);box-shadow:none;color:var(--texto-2);}
+.foto-opcional .ic-chip-mini::after{display:none;}
+.foto-opcional .btn-texto{font-weight:500;}
+.deteccion .pill .pill-ic{display:inline-flex;margin-left:2px;transition:transform .15s ease;}
+.deteccion .pill .pill-ic .ic-quitar{display:none;}
+.deteccion .pill.quitado .pill-ic .ic-check{display:none;}
+.deteccion .pill.quitado .pill-ic .ic-quitar{display:inline-flex;animation:popIn .18s ease both;}
+.ic-chip-mini{width:36px;height:36px;border-radius:10px;background:var(--ic-azul);box-shadow:var(--ic-azul-sombra);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;position:relative;}
+.ic-chip-mini::after{content:'';position:absolute;inset:-4px;border-radius:inherit;border:1.5px dashed rgba(10,92,232,.3);pointer-events:none;}
+@media (prefers-reduced-motion: reduce){.deteccion .pill.quitado .pill-ic .ic-quitar{animation:none;}}
+.pantalla[data-screen="7"].escaner-wrap{padding-top:28px;}
+.pantalla[data-screen="7"] .cta-fija{margin-top:20px;position:static;background:none;padding-top:0;}
+.pantalla[data-screen="7"] .razon,
+.pantalla[data-screen="7"] #sesionPreview,
+.pantalla[data-screen="7"] .foto-opcional{opacity:0;animation:entraStagger .4s cubic-bezier(.16,1,.3,1) both;}
+.pantalla[data-screen="7"] .razon{animation-delay:.05s;}
+.pantalla[data-screen="7"] #sesionPreview{animation-delay:.14s;border-radius:16px;max-width:none;margin-top:14px;}
+.pantalla[data-screen="7"] .foto-opcional{animation-delay:.23s;}
+.pantalla[data-screen="7"] .razon p,
+.pantalla[data-screen="7"] #sesionPreview span,
+.pantalla[data-screen="7"] .foto-opcional .btn-texto span:last-child{font-size:14px;}
+@media (prefers-reduced-motion: reduce){.pantalla[data-screen="7"] .razon,.pantalla[data-screen="7"] #sesionPreview,.pantalla[data-screen="7"] .foto-opcional{animation:none;opacity:1;}}
+.deteccion .pill:active{transform:scale(.95);}
 .deteccion{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;min-height:34px;}
 .deteccion .pill{display:none;align-items:center;gap:6px;background:rgba(25,178,74,.1);color:#126b2c;border:1px solid rgba(25,178,74,.3);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;opacity:0;animation:popIn .3s ease both;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease,opacity .15s ease;}
 .deteccion .pill.mostrado{display:inline-flex;}
@@ -195,6 +209,13 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .semana-dot.on .bola svg{opacity:1;transform:scale(1);}
 .semana-dot span{font-size:10.5px;font-weight:700;color:var(--texto-2);text-transform:uppercase;}
 .semana-dot.on span{color:var(--azul);}
+.semana-dot.tocable{cursor:pointer;background:none;border:none;padding:0;font-family:inherit;}
+.semana-dot.tocable .bola{transition:background .2s ease,border-color .2s ease,transform .1s ease;}
+.semana-dot.tocable:active .bola{transform:scale(.92);}
+.modo-dias{display:flex;gap:8px;margin-top:18px;}
+.modo-dias button{flex:1;border:1.5px solid #e3e8f5;background:var(--bg-elevado);color:var(--texto-2);font-weight:700;font-size:12.5px;padding:10px 8px;border-radius:12px;cursor:pointer;transition:border-color .15s ease,background .15s ease,color .15s ease;font-family:inherit;}
+.modo-dias button.on{border-color:var(--azul);background:rgba(10,92,232,.08);color:var(--azul-profundo);}
+.ayuda-dias-manual{font-size:12px;color:var(--texto-2);text-align:center;margin:10px 0 0;}
 .dato-loading{display:flex;align-items:flex-start;gap:9px;background:var(--bg-chip);border-radius:14px;padding:12px 14px;margin-top:22px;max-width:280px;color:var(--texto-2);box-shadow:inset 0 1px 3px rgba(10,30,70,.05);}
 .dato-loading svg{flex-shrink:0;margin-top:1px;color:var(--azul);}
 .dato-loading span{font-size:13.5px;line-height:1.4;text-align:left;}
@@ -345,7 +366,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
    texto terminaba viéndose encimado con la tarjeta de atrás. Ahora el blanco llega
    sólido antes de los 16px de relleno superior, así el texto de la barra siempre
    cae sobre fondo opaco. */
-.pantalla[data-screen="11"] .cta-fija{background:linear-gradient(180deg,rgba(255,255,255,0) 0,#fff 14px,#fff 100%);}
+.pantalla[data-screen="11"] .cta-fija{background:linear-gradient(180deg,rgba(255,255,255,0) 0,rgba(255,255,255,.92) 14px,rgba(255,255,255,.96) 100%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
 /* Con calentamiento + rutina + cierre, esta pantalla casi siempre necesita scroll
    (antes casi nunca). El truco de "flex:1" que centraba verticalmente el contenido
    corto dejaba que el bloque se encogiera por debajo de su propio contenido cuando
@@ -357,7 +378,11 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .pantalla[data-screen="15"] .planes-mini{margin-top:8px;padding-top:8px;gap:8px;}
 .pantalla[data-screen="15"] .razon{margin-bottom:8px;padding:9px 12px;}
 .pantalla[data-screen="15"] .razon::before{display:none;}
-.pantalla[data-screen="15"] .cta-fija{padding-top:8px;margin-top:14px;}
+/* esta pantalla tiene demasiado contenido para cualquier celular (planes + razón + casilla
+   de Términos + botón + garantía): con el CTA pegado abajo (sticky) se montaba encima de la
+   casilla de Términos y la dejaba ilegible. Aquí el CTA fluye normal en vez de quedar fijo,
+   así nunca se superpone — el precio es que ahora hay que bajar un poco para verlo. */
+.pantalla[data-screen="15"] .cta-fija{padding-top:8px;margin-top:14px;position:static;background:none;}
 .pantalla[data-screen="15"]::before{background:
     radial-gradient(ellipse 130% 62% at 18% 94%, rgba(10,92,232,.24), transparent 72%),
     radial-gradient(ellipse 110% 58% at 102% 88%, rgba(25,178,74,.21), transparent 70%),
@@ -504,7 +529,7 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
     <section class="pantalla" data-screen="6">
       <span class="kicker-mini">Tu rutina de hoy</span>
       <h1 class="pregunta-t">¿Dónde vas a <span class="accent">entrenar</span> hoy?</h1>
-      <p class="micro">Con esto, tu Escáner de Espacio sabe qué buscar en tu foto.</p>
+      <p class="micro">Con esto armamos tu rutina y el equipo que vas a usar.</p>
       <div class="chips" data-grupo="lugar" data-modo="unico">
         <button class="chip-op" aria-pressed="false" data-valor="casa"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><span class="lbl">En casa</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
         <button class="chip-op" aria-pressed="false" data-valor="oficina o de viaje"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span><span class="lbl">En la oficina o de viaje</span><span class="marca-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>
@@ -513,31 +538,35 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
       </div>
     </section>
 
-    <!-- 7: escaner de espacio -->
+    <!-- 7: tu equipo de hoy -->
     <section class="pantalla escaner-wrap" data-screen="7">
-      <span class="kicker-mini">El Escáner de Espacio</span>
-      <h1 class="pregunta-t">Ahora, <span class="accent">muéstranos</span> tu espacio</h1>
-      <p class="micro">Saca una foto de donde estás — así tu rutina usa exactamente lo que tienes a mano.</p>
-      <div class="visor-camara" id="visorCamara">
-        <div class="linea-scan" id="lineaScan" style="display:none"></div>
-        <svg class="centro-ic" id="centroIc" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2M20 8V6a2 2 0 0 0-2-2h-2M20 16v2a2 2 0 0 1-2 2h-2"/><circle cx="12" cy="12" r="3.3"/></svg>
-        <span class="ic-capturado"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5L16 9"/></svg></span>
-        <div class="esquina tl"></div><div class="esquina tr"></div><div class="esquina bl"></div><div class="esquina br"></div>
-      </div>
-      <p class="micro" id="textoCaptura" style="display:none;text-align:center;margin-top:-10px">Foto tomada — esto es lo que detectamos:</p>
+      <span class="kicker-mini">Tu equipo de hoy</span>
+      <h1 class="pregunta-t">Esto es lo que vas a <span class="accent">usar</span> hoy</h1>
+      <p class="micro">Según dónde entrenas — puedes ajustarlo cuando quieras.</p>
       <div class="deteccion" id="deteccion"></div>
-      <p class="deteccion-ayuda" id="deteccionAyuda" style="display:none">Toca algo que no sea correcto para quitarlo</p>
+      <p class="deteccion-ayuda" id="deteccionAyuda">Toca algo que no tengas a mano para quitarlo</p>
       <div class="error-banner" id="errorSinDeteccion" role="alert">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
-        <p><b>No quedó nada detectado</b> Quita menos cosas, o vuelve a tomar la foto con más luz o acercándote un poco más.</p>
+        <p><b>No quedó nada</b> Deja al menos una cosa, o vuelve a elegir tu lugar si no tienes nada de esto.</p>
+      </div>
+      <div class="razon">
+        <span class="ic-chip-mini"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 8.4 8 11 4.6-2.6 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <p>No necesitas comprar nada: cada ejercicio de hoy está pensado para funcionar con esto o menos.</p>
+      </div>
+      <div class="dato-loading" id="sesionPreview">
+        <span class="ic-chip-mini"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
+        <span>Tu sesión de hoy: <b id="sesionPreviewTxt">10 minutos</b>, a tu ritmo</span>
+      </div>
+      <div class="foto-opcional" id="fotoOpcionalWrap">
+        <input type="file" accept="image/*" capture="environment" id="inputFotoEspacio" style="display:none" aria-hidden="true">
+        <button class="btn btn-texto" id="btnEscanear" type="button" style="display:flex;align-items:center;gap:10px;justify-content:center;width:100%">
+          <span class="ic-chip-mini"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/></svg></span>
+          <span id="btnEscanearLbl">Guardar una foto de mi espacio (opcional)</span>
+        </button>
+        <p class="deteccion-ayuda" id="fotoGuardadaMsg" style="display:none">Foto guardada como tu punto de partida — no cambia tu equipo de arriba.</p>
       </div>
       <div class="cta-fija">
-        <input type="file" accept="image/*" capture="environment" id="inputFotoEspacio" style="display:none" aria-hidden="true">
-        <button class="btn btn-primario" id="btnEscanear">Tomar foto de mi espacio</button>
-        <div id="accionesCaptura" style="display:none;gap:8px;flex-direction:column">
-          <button class="btn btn-primario" id="btnEscanearOtra" data-next>Continuar con esto</button>
-          <button class="btn btn-texto" id="btnVolverEscanear" style="width:100%">Volver a escanear</button>
-        </div>
+        <button class="btn btn-primario" id="btnEscanearOtra" data-next>Continuar</button>
       </div>
     </section>
 
@@ -559,10 +588,15 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
         <span>Meta realista para empezar</span>
       </div>
-      <div class="semana-preview" id="semanaPreview" aria-hidden="true">
-        <span class="semana-preview-tit">Así se vería tu semana</span>
+      <div class="modo-dias" role="group" aria-label="Cómo elegir tus días">
+        <button type="button" id="btnModoAuto" class="on" aria-pressed="true">Que la app los elija</button>
+        <button type="button" id="btnModoManual" aria-pressed="false">Elegir yo los días</button>
+      </div>
+      <div class="semana-preview" id="semanaPreview">
+        <span class="semana-preview-tit" id="semanaPreviewTit">Así se vería tu semana</span>
         <div class="semana-dots" id="semanaDots"></div>
       </div>
+      <p class="ayuda-dias-manual" id="ayudaDiasManual" style="display:none">Toca los días que prefieras — puedes elegir los que quieras.</p>
       </div>
       <div class="cta-fija no-auto"><button class="btn btn-primario" id="btnFijarMeta" data-next>Fijar mi meta</button></div>
     </section>
@@ -635,7 +669,7 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
         <p class="micro" id="pwInversion">Hecho con tus 8 respuestas y tu primera sesión completada.</p>
         <div class="beneficios">
           <div class="beneficio"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><p id="pwBenef1">Rutinas ajustadas a lo que marcaste cuidar</p></div>
-          <div class="beneficio"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><p>Entrena donde estés: una foto de tu espacio arma la rutina al instante</p></div>
+          <div class="beneficio"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><p>Entrena donde estés: tu rutina se arma al instante con lo que tienes a mano</p></div>
           <div class="beneficio"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><p>Tu semana flexible, sin culpa si faltas un día</p></div>
         </div>
         <div class="pw-rutina-preview" id="pwRutinaPreview"></div>
@@ -684,7 +718,7 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
       </div>
       <div class="razon">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a5 5 0 0 1 5 5v2a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5zM7 21c0-3.5 2.2-6 5-6s5 2.5 5 6"/></svg>
-        <p><b>Hecho para tu cuerpo, no al revés</b> — se ajusta a lo que marcaste cuidar, sin lastimarte, a tu ritmo.</p>
+        <p><b>Hecho para tu cuerpo, no al revés</b> — se ajusta a lo que marcaste cuidar, sin lastimarte, a tu ritmo. Preguntamos tus lesiones antes de cualquier ejercicio; no reemplaza la indicación de tu médico.</p>
       </div>
       <div class="cta-fija">
         <label class="opt-row" for="optAceptoLegal" id="filaAceptoLegal" style="margin-bottom:4px;">
@@ -753,7 +787,7 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
   var ORDEN = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15];
   var idx = 0;
   var historial = [0];
-  var respuestas = { nombre:'', objetivo:[], categorias:[], nivel:null, restricciones:[], tiempo:null, lugar:null, dias:4, tono:null };
+  var respuestas = { nombre:'', objetivo:[], categorias:[], nivel:null, restricciones:[], tiempo:null, lugar:null, dias:4, diasSemana:null, tono:null };
   // Qué categoría de ejercicios activa cada meta — alimenta tanto el motor de
   // reglas (prioriza esos ejercicios en el plan) como el panel de negocio del dueño.
   var CATEGORIA_POR_OBJETIVO = { 'moverme sin dolor':'movilidad', 'recuperar flexibilidad':'elasticidad', 'ganar fuerza para el día a día':'fuerza' };
@@ -884,19 +918,83 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
     var pct = ((sliderDias.value-1)/(7-1))*100;
     sliderDias.style.setProperty('--_fill', pct+'%');
   }
-  var diasSemana = ['L','M','M','J','V','S','D'];
+  var nombresDiasSemana = ['L','M','M','J','V','S','D'];
   var semanaDots = document.getElementById('semanaDots');
+  var modoDiasManual = false;
+  var btnModoAuto = document.getElementById('btnModoAuto');
+  var btnModoManual = document.getElementById('btnModoManual');
+  var semanaPreviewTit = document.getElementById('semanaPreviewTit');
+  var ayudaDiasManual = document.getElementById('ayudaDiasManual');
   if(semanaDots){
-    semanaDots.innerHTML = diasSemana.map(function(d,i){
-      return '<div class="semana-dot" data-i="'+i+'"><span class="bola"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span>'+d+'</span></div>';
+    semanaDots.innerHTML = nombresDiasSemana.map(function(d,i){
+      return '<button type="button" class="semana-dot" data-i="'+i+'" aria-pressed="false"><span class="bola"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span>'+d+'</span></button>';
     }).join('');
   }
   function pintarSemanaPreview(n){
-    if(!semanaDots) return;
+    if(!semanaDots || modoDiasManual) return;
     semanaDots.querySelectorAll('.semana-dot').forEach(function(d){
-      d.classList.toggle('on', Number(d.dataset.i) < n);
+      var on = Number(d.dataset.i) < n;
+      d.classList.toggle('on', on);
+      d.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
+  function actualizarBotonMeta(){
+    var btnMeta = document.getElementById('btnFijarMeta');
+    if(!btnMeta) return;
+    btnMeta.disabled = modoDiasManual && (!respuestas.diasSemana || respuestas.diasSemana.length === 0);
+  }
+  if(semanaDots){
+    semanaDots.addEventListener('click', function(e){
+      if(!modoDiasManual) return;
+      var dot = e.target.closest('.semana-dot');
+      if(!dot) return;
+      dot.classList.toggle('on');
+      var i = Number(dot.dataset.i);
+      var sel = respuestas.diasSemana || [];
+      var pos = sel.indexOf(i);
+      if(dot.classList.contains('on')){ if(pos===-1) sel.push(i); }
+      else { if(pos!==-1) sel.splice(pos,1); }
+      sel.sort(function(a,b){return a-b;});
+      respuestas.diasSemana = sel;
+      dot.setAttribute('aria-pressed', dot.classList.contains('on') ? 'true' : 'false');
+      respuestas.dias = sel.length;
+      sliderVal.textContent = sel.length || 0;
+      feedbackSlider.textContent = sel.length ? feedbackPorDias(sel.length) : 'Toca al menos un día para seguir';
+      actualizarBotonMeta();
+    });
+  }
+  function activarModo(manual){
+    modoDiasManual = manual;
+    btnModoAuto.classList.toggle('on', !manual);
+    btnModoAuto.setAttribute('aria-pressed', (!manual).toString());
+    btnModoManual.classList.toggle('on', manual);
+    btnModoManual.setAttribute('aria-pressed', manual.toString());
+    sliderDias.disabled = manual;
+    document.getElementById('btnMenosDias').disabled = manual;
+    document.getElementById('btnMasDias').disabled = manual;
+    semanaPreviewTit.textContent = manual ? 'Toca los días que prefieras' : 'Así se vería tu semana';
+    ayudaDiasManual.style.display = manual ? '' : 'none';
+    if(manual){
+      respuestas.diasSemana = respuestas.diasSemana || [];
+      semanaDots.querySelectorAll('.semana-dot').forEach(function(d){
+        var on = respuestas.diasSemana.indexOf(Number(d.dataset.i)) !== -1;
+        d.classList.toggle('on', on);
+        d.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      respuestas.dias = respuestas.diasSemana.length;
+      sliderVal.textContent = respuestas.dias;
+      feedbackSlider.textContent = respuestas.dias ? feedbackPorDias(respuestas.dias) : 'Toca al menos un día para seguir';
+    } else {
+      respuestas.diasSemana = null;
+      respuestas.dias = Number(sliderDias.value);
+      sliderVal.textContent = respuestas.dias;
+      feedbackSlider.textContent = feedbackPorDias(respuestas.dias);
+      pintarSemanaPreview(respuestas.dias);
+    }
+    actualizarBotonMeta();
+  }
+  btnModoAuto.addEventListener('click', function(){ activarModo(false); });
+  btnModoManual.addEventListener('click', function(){ activarModo(true); });
   sliderDias.addEventListener('input', function(){
     respuestas.dias = Number(sliderDias.value);
     sliderVal.textContent = respuestas.dias;
@@ -914,25 +1012,22 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
   pintarSliderFill();
   pintarSemanaPreview(Number(sliderDias.value));
 
-  // ---- escaner de espacio ----
-  var deteccionPorLugar = {
+  // ---- equipo de hoy (según el lugar que eligió en la pantalla 6 — honesto: no
+  // analiza ninguna foto, el detalle completo de por qué quedó así vive en ESTADO.md) ----
+  var equipoPorLugar = {
     casa: ['Silla disponible','Espacio libre','Sin pesas'],
     'oficina o de viaje': ['Silla de oficina','Espacio reducido','Sin equipo'],
     gimnasio: ['Mancuernas','Colchoneta','Espacio amplio'],
-    'otro lugar': ['Espacio libre','Sin equipo detectado']
+    'otro lugar': ['Espacio libre','Sin equipo extra']
   };
   var btnEscanear = document.getElementById('btnEscanear');
   var inputFotoEspacio = document.getElementById('inputFotoEspacio');
   var fotoEspacioUrl = null;
+  var fotoGuardadaMsg = document.getElementById('fotoGuardadaMsg');
   var btnEscanearOtra = document.getElementById('btnEscanearOtra');
-  var btnVolverEscanear = document.getElementById('btnVolverEscanear');
-  var accionesCaptura = document.getElementById('accionesCaptura');
-  var textoCaptura = document.getElementById('textoCaptura');
-  var visorCamara = document.getElementById('visorCamara');
-  var lineaScan = document.getElementById('lineaScan');
   var deteccionEl = document.getElementById('deteccion');
-  var deteccionAyuda = document.getElementById('deteccionAyuda');
   var errorSinDeteccion = document.getElementById('errorSinDeteccion');
+  var equipoYaPintado = false;
   function revisarSinDeteccion(){
     var pills = deteccionEl.querySelectorAll('.pill');
     var quedan = Array.prototype.filter.call(pills, function(p){ return !p.classList.contains('quitado'); });
@@ -941,20 +1036,15 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
     btnEscanearOtra.disabled = vacio;
     btnEscanearOtra.setAttribute('aria-disabled', vacio ? 'true' : 'false');
   }
-  function escanear(){
-    btnEscanear.disabled = true;
-    btnEscanear.textContent = 'Analizando tu espacio…';
-    if(fotoEspacioUrl){
-      visorCamara.style.backgroundImage = 'linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.55)), url("'+fotoEspacioUrl+'")';
-      visorCamara.style.backgroundSize = 'cover';
-      visorCamara.style.backgroundPosition = 'center';
-    }
-    visorCamara.classList.remove('capturado');
-    visorCamara.classList.add('escaneando');
-    lineaScan.style.display = 'block';
-    errorSinDeteccion.classList.remove('activo');
-    var items = deteccionPorLugar[respuestas.lugar] || deteccionPorLugar.casa;
-    deteccionEl.innerHTML = items.map(function(t){return '<span class="pill" role="button" tabindex="0" aria-pressed="false">'+t+'</span>';}).join('');
+  function mostrarEquipoDeHoy(){
+    if(equipoYaPintado) return; // ya se pintó al entrar la primera vez a este paso
+    equipoYaPintado = true;
+    var items = equipoPorLugar[respuestas.lugar] || equipoPorLugar.casa;
+    var icCheck = '<svg class="ic-check" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+    var icQuitar = '<svg class="ic-quitar" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    deteccionEl.innerHTML = items.map(function(t){return '<span class="pill" role="button" tabindex="0" aria-pressed="false">'+t+'<span class="pill-ic">'+icCheck+icQuitar+'</span></span>';}).join('');
+    var sesionTxt = document.getElementById('sesionPreviewTxt');
+    if(sesionTxt) sesionTxt.textContent = (respuestas.tiempo||'10') + ' minutos';
     var pills = deteccionEl.querySelectorAll('.pill');
     pills.forEach(function(p){
       function toggle(){
@@ -965,17 +1055,9 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
       p.addEventListener('click', toggle);
       p.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(); } });
     });
-    setTimeout(function(){
-      visorCamara.classList.remove('escaneando');
-      visorCamara.classList.add('capturado');
-      lineaScan.style.display = 'none';
-      textoCaptura.style.display = 'block';
-      deteccionAyuda.style.display = 'block';
-      pills.forEach(function(p,i){ setTimeout(function(){ p.classList.add('mostrado'); }, i*150); });
-      btnEscanear.style.display = 'none';
-      accionesCaptura.style.display = 'flex';
-    }, 1400);
+    pills.forEach(function(p,i){ setTimeout(function(){ p.classList.add('mostrado'); }, i*120); });
   }
+  // la foto es un recuerdo personal del "antes" — nunca se analiza ni cambia el equipo de arriba
   btnEscanear.addEventListener('click', function(){
     inputFotoEspacio.click();
   });
@@ -984,47 +1066,76 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
     if(!archivo) return; // la persona canceló la cámara/el selector — se queda como estaba, sin trabarse
     if(fotoEspacioUrl) URL.revokeObjectURL(fotoEspacioUrl);
     fotoEspacioUrl = URL.createObjectURL(archivo);
-    escanear();
-  });
-  btnVolverEscanear.addEventListener('click', function(){
-    visorCamara.classList.remove('capturado');
-    visorCamara.style.backgroundImage = '';
-    if(fotoEspacioUrl){ URL.revokeObjectURL(fotoEspacioUrl); fotoEspacioUrl = null; }
-    inputFotoEspacio.value = '';
-    textoCaptura.style.display = 'none';
-    deteccionAyuda.style.display = 'none';
-    deteccionEl.innerHTML = '';
-    accionesCaptura.style.display = 'none';
-    errorSinDeteccion.classList.remove('activo');
-    btnEscanear.style.display = 'block';
-    btnEscanear.disabled = false;
-    btnEscanear.textContent = 'Tomar foto de mi espacio';
+    fotoGuardadaMsg.style.display = 'block';
+    document.getElementById('btnEscanearLbl').textContent = 'Cambiar mi foto';
   });
 
   // ---- banco de ejercicios (motor de reglas simple, cliente) ----
-  var BANCO = [
-    {n:'Sentadilla asistida en silla', det:'10 repeticiones · apoyo en el respaldo', evita:['rodillas'], ic:'silla', fase:'principal'},
-    {n:'Puente de glúteos', det:'12 repeticiones · acostada, pies apoyados', evita:[], ic:'puente', fase:'principal'},
-    {n:'Estiramiento de espalda (gato-camello sentado)', det:'8 repeticiones lentas', evita:[], ic:'gato', fase:'principal'},
-    {n:'Rotación de hombros', det:'10 repeticiones por lado', evita:[], ic:'hombro', fase:'principal'},
-    {n:'Marcha en el lugar', det:'1 minuto, a tu ritmo', evita:[], ic:'marcha', fase:'principal'},
-    {n:'Elevación de pierna sentada', det:'10 repeticiones por lado', evita:[], ic:'pierna', fase:'principal'},
-    {n:'Press de pared (flexión inclinada)', det:'8 repeticiones', evita:['hombros'], ic:'pared', fase:'principal'},
-    {n:'Equilibrio con apoyo en silla', det:'30 segundos por lado', evita:[], ic:'equilibrio', fase:'principal'},
-    {n:'Respiración + estiramiento de cuello', det:'1 minuto, con calma', evita:[], ic:'cuello', fase:'principal'}
-  ];
-  // Calentamiento y cierre: siempre los mismos 2, universales (sin restricción que
-  // los excluya) — así la primera sesión de muestra ya refleja lo que la app real
-  // hace siempre (calentamiento antes, estiramiento de cierre al final).
-  var CALENTAMIENTO = {n:'Marcha suave y respiración', det:'45 segundos, a tu ritmo', evita:[], ic:'marcha', fase:'calentamiento'};
-  var CIERRE = {n:'Respiración profunda de cierre', det:'5 respiraciones, con calma', evita:[], ic:'cuello', fase:'cierre'};
+  // Copia textual de los ejercicios reales de la tabla de Supabase, UNA lista por
+  // nivel (bajo/medio/alto) — mismos nombres, repeticiones y restricciones que la
+  // persona va a recibir después de pagar. Si se agregan/cambian ejercicios en la
+  // tabla real, hay que repetir aquí los mismos cambios para que no se desalineen.
+  var BANCOS_NIVEL = {
+    bajo: [
+      {n:'Sentadilla asistida en silla', det:'10 repeticiones · apoyo en los brazos de la silla', evita:['rodillas'], fase:'principal'},
+      {n:'Puente de glúteos', det:'12 repeticiones · acostada, pies apoyados', evita:[], fase:'principal'},
+      {n:'Estiramiento de espalda (gato-camello sentado)', det:'8 repeticiones lentas', evita:[], fase:'principal'},
+      {n:'Rotación de hombros', det:'10 veces hacia atrás y 10 hacia adelante', evita:[], fase:'principal'},
+      {n:'Marcha en el lugar', det:'1 minuto, a tu ritmo', evita:[], fase:'principal'},
+      {n:'Elevación de pierna sentada', det:'10 repeticiones por lado', evita:[], fase:'principal'},
+      {n:'Equilibrio con apoyo en silla', det:'30 segundos por lado', evita:[], fase:'principal'},
+      {n:'Respiración + estiramiento de cuello', det:'1 minuto, con calma', evita:[], fase:'principal'},
+      {n:'Estiramiento de isquiotibiales sentada', det:'Una pierna a la vez · sin rebotar', evita:[], fase:'principal'},
+      {n:'Estiramiento de pantorrilla en pared', det:'Con apoyo en la pared · talón en el piso', evita:[], fase:'principal'}
+    ],
+    medio: [
+      {n:'Estiramiento de cadera (figura 4, sentada)', det:'Sentada, tobillo sobre la rodilla contraria', evita:['rodillas'], fase:'principal'},
+      {n:'Estiramiento de pecho y hombros', det:'Manos entrelazadas detrás, levanta suavemente', evita:['hombros'], fase:'principal'},
+      {n:'Elevación de talones', det:'15 repeticiones, sostenida de algo estable', evita:[], fase:'principal'},
+      {n:'Plancha en pared', det:'20-30 segundos, manos a la altura del pecho', evita:['hombros','cirugia'], fase:'principal'},
+      {n:'Remo con banda elástica', det:'12 repeticiones, banda sujeta al frente', evita:['hombros'], fase:'principal'},
+      {n:'Zancada asistida en silla', det:'8 repeticiones por lado, sostenida del respaldo', evita:['rodillas','cirugia'], fase:'principal'},
+      {n:'Sentadilla en silla sin apoyo', det:'10 repeticiones, sin usar las manos', evita:['rodillas'], fase:'principal'},
+      {n:'Press de pared (flexión inclinada)', det:'8 repeticiones, apoyada en la pared', evita:['hombros'], fase:'principal'},
+      {n:'Giro de tronco sentado', det:'8 veces por lado, espalda recta', evita:['espalda'], fase:'principal'},
+      {n:'Elevación lateral de pierna de pie', det:'10 repeticiones por lado, sostenida de una silla', evita:[], fase:'principal'},
+      {n:'Extensión de tríceps con banda', det:'10 repeticiones por lado', evita:['hombros'], fase:'principal'},
+      {n:'Puente de glúteos con pausa', det:'10 repeticiones, 3 segundos arriba', evita:[], fase:'principal'}
+    ],
+    alto: [
+      {n:'Equilibrio en un pie sin apoyo', det:'30 segundos por lado, sin sostenerte', evita:[], fase:'principal'},
+      {n:'Zancada caminando', det:'10 pasos por lado', evita:['rodillas','cirugia'], fase:'principal'},
+      {n:'Puente de glúteos a una pierna', det:'8 repeticiones por lado', evita:['espalda'], fase:'principal'},
+      {n:'Plancha con rodillas apoyadas', det:'20-30 segundos', evita:['hombros','espalda','cirugia'], fase:'principal'},
+      {n:'Sentadilla libre a media altura', det:'12 repeticiones, sin apoyo', evita:['rodillas'], fase:'principal'},
+      {n:'Flexión de brazos inclinada en mueble', det:'10 repeticiones, manos en una mesa firme', evita:['hombros'], fase:'principal'},
+      {n:'Peso muerto a una pierna con apoyo', det:'8 repeticiones por lado, sostenida de una silla', evita:['espalda','rodillas'], fase:'principal'},
+      {n:'Sentadilla sumo', det:'12 repeticiones, pies separados y puntas afuera', evita:['rodillas'], fase:'principal'},
+      {n:'Marcha cruzada de pie', det:'10 veces por lado, rodilla al codo contrario', evita:[], fase:'principal'},
+      {n:'Plancha lateral con apoyo en rodilla', det:'15-20 segundos por lado', evita:['hombros','espalda','cirugia'], fase:'principal'}
+    ]
+  };
+  // Calentamiento y cierre: uno por nivel, universales (sin restricción que los
+  // excluya) — así la primera sesión de muestra ya refleja lo que la app real hace
+  // siempre (calentamiento antes, estiramiento de cierre al final).
+  var CALENTAMIENTOS_NIVEL = {
+    bajo: {n:'Marcha suave y respiración', det:'45 segundos, a tu ritmo', evita:[], fase:'calentamiento'},
+    medio: {n:'Marcha con elevación de rodillas', det:'45 segundos, a ritmo constante', evita:[], fase:'calentamiento'},
+    alto: {n:'Marcha dinámica con rotación de brazos', det:'50 segundos, zancadas amplias', evita:[], fase:'calentamiento'}
+  };
+  var CIERRES_NIVEL = {
+    bajo: {n:'Respiración profunda de cierre', det:'5 respiraciones, con calma', evita:[], fase:'cierre'},
+    medio: {n:'Estiramiento de hombros cruzado', det:'20 segundos por lado', evita:[], fase:'cierre'},
+    alto: {n:'Estiramiento de cuádriceps de pie', det:'20 segundos por lado, sostenida de algo estable', evita:[], fase:'cierre'}
+  };
   function construirRutina(){
+    var nivel = BANCOS_NIVEL[respuestas.nivel] ? respuestas.nivel : 'bajo';
     var restr = respuestas.restricciones.filter(function(r){return r!=='nada';});
-    var validos = BANCO.filter(function(ej){
+    var validos = BANCOS_NIVEL[nivel].filter(function(ej){
       return !ej.evita.some(function(zona){ return restr.indexOf(zona) !== -1; });
     });
     var n = respuestas.tiempo === '30' ? 5 : 3;
-    return [CALENTAMIENTO].concat(validos.slice(0, n), [CIERRE]);
+    return [CALENTAMIENTOS_NIVEL[nivel]].concat(validos.slice(0, n), [CIERRES_NIVEL[nivel]]);
   }
 
   // ---- loading ----
@@ -1047,7 +1158,7 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
     var textoRestr = restr.length ? ('Ajustando a tus ' + restr.join(' y ')) : 'Sin restricciones que cuidar hoy';
     var tonoTextos = { calma:'con calma y recordatorios suaves', practico:'directos y al grano', energico:'con energía y ánimo' };
     var pasos = [
-      'Analizando tu espacio: ' + (respuestas.lugar || 'en casa'),
+      'Armando tu rutina para: ' + (respuestas.lugar || 'en casa'),
       textoRestr,
       'Calculando tu rutina de ' + (respuestas.tiempo||'10') + ' minutos',
       'Preparando tu semana de ' + respuestas.dias + ' días',
@@ -1312,6 +1423,8 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
         restricciones: respuestas.restricciones,
         tiempo_disponible: respuestas.tiempo ? Number(respuestas.tiempo) : null,
         lugar: respuestas.lugar,
+        dias_meta: respuestas.dias || null,
+        dias_semana: respuestas.diasSemana,
         tono: respuestas.tono
       }));
     } catch(e){}
@@ -1360,6 +1473,7 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
 
   function onEnter(i){
     if(i===4) actualizarReconocimiento();
+    if(i===7) mostrarEquipoDeHoy();
     if(i===10) iniciarLoading();
     if(i===11) iniciarSesion();
     if(i===12) actualizarReco2();

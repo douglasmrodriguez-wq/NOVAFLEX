@@ -48,12 +48,12 @@
 - Nivel de consciencia dominante: **2 — consciente del problema** (sabe que necesita moverse y que le duele el cuerpo, pero no conoce una solución que de verdad se adapte a ella; evidencia: ninguna reseña del VoC menciona buscar "por marca", todas describen el dolor/la frustración con lo que ya probaron)
   → Énfasis: Hero con el dolor nombrado con detalle + agitación larga antes de prometer (tabla 52 §1bis, fila nivel 2)
 - Etapa de sofisticación: media — ya vio "apps de fitness con IA/personalización" en general, pero ninguna para su perfil específico (edad + lesión + entorno variable) — evidencia: cero apps de referencia con tracción en español (confirmado en validación de Sesión 1)
-  → Ángulo del hero: dolor nombrado + mecanismo (la foto del entorno que adapta la rutina) como lo distinto
+  → Ángulo del hero: dolor nombrado + mecanismo (la rutina se arma según el lugar y el equipo que dice tener) como lo distinto
 
 ## Objeciones reales
 1. "No tengo tiempo" → respuesta: sesiones de 10 o 30 minutos, tú eliges → vive en: oferta + FAQ
 2. "Ya probé apps así y las abandoné" → respuesta: esta se adapta a TU cuerpo y tu espacio, no al revés (mecanismo bautizado) → vive en: sección Solución + FAQ
-3. "¿La IA es un gimmick?" → respuesta: no inventa ejercicios — usa una biblioteca revisada + reglas, la foto solo detecta tu espacio/equipo (más seguro, no un invento) → vive en: FAQ
+3. "¿La IA es un gimmick?" → respuesta: no inventa ejercicios — usa una biblioteca revisada + reglas de adaptación según el lugar y el equipo que elige; la foto que guarda es su punto de partida personal, no algo que la app analiza → vive en: FAQ
 4. "Es caro / no lo voy a usar" → respuesta: precio por día + garantía + prueba gratis → vive en: oferta + FAQ
 5. "¿Es seguro poner mi tarjeta? ¿Hay cuotas?" → respuesta: pago procesado por Hotmart, el método de pago local que ya usas para otras compras → vive en: microcopy bajo CTA + FAQ
 6. "¿Y si tengo una lesión que la app no contempla?" → respuesta: le preguntamos ANTES de darte cualquier ejercicio, y siempre puedes marcar algo como "no me funciona" para que te dé otra alternativa → vive en: Solución + FAQ

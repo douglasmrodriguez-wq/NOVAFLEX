@@ -1061,3 +1061,25 @@ Sobre los otros dos puntos que trajo el usuario en esta misma sesión:
   contra la decisión tomada en la sesión de la crítica de 4 expertos (reemplazar el análisis falso
   de foto por una lista según el lugar elegido). El texto de ayuda no se superpone con las
   opciones en la pantalla actual (se verificó con las coordenadas reales del navegador).
+
+## Bug real: los días quedaban tapados por el botón fijo en celulares de pantalla corta (2026-12-16, TERMINADO)
+El usuario probó en su celular real (no un celular de pantalla alta como las pruebas en
+Playwright) y encontró que en la pantalla "¿Cuántos días...?" los círculos de los días quedaban
+pegados detrás del botón "Fijar mi meta", sin poder verse ni tocarse completos, y la pantalla no
+dejaba subir para despegarlos.
+
+**Causa real:** esta pantalla creció hoy (se le agregó el selector automático/manual + la vista
+previa de la semana), y en celulares con menos alto de pantalla, el bloque que centra el
+contenido (`.contenido-centrado`) se encogía por debajo del tamaño real de lo que tenía adentro
+sin que el navegador detectara que había desborde — así que el contenido se desbordaba hacia
+abajo, justo encima del botón fijo, y la pantalla tampoco sabía que debía dejar hacer scroll.
+
+**Arreglo:** para esta pantalla en particular, el contenido ya no se intenta centrar — se acomoda
+desde arriba y se mide con su tamaño real, así el navegador detecta bien cuándo sobra contenido y
+deja hacer scroll hasta ver y tocar todos los días. No se tocó el resto de pantallas (podría pasar
+en otras si crecen mucho más adelante, pero hoy solo esta lo necesitaba).
+
+**Verificado:** con el celular simulado a distintos altos (600px a 844px) se confirmó que ya no
+hay superposición en ningún tamaño, que se puede hacer scroll hasta ver todos los días, y que se
+pueden tocar y marcar incluso en el modo manual. Publicado en producción (push a GitHub, Vercel
+desplegó automáticamente).

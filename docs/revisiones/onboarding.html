@@ -148,6 +148,13 @@ h1.pregunta-t{font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-.0
 /* slider meta */
 .contenido-centrado{flex:1 1 auto;display:flex;flex-direction:column;justify-content:safe center;min-height:0;}
 .cta-fija.no-auto{margin-top:0;}
+/* La pantalla "¿Cuántos días...?" creció (slider + selector de días + vista previa) y en
+   celulares con poco alto, el centrado vertical de .contenido-centrado se encogía por debajo
+   del tamaño real de su contenido sin que el navegador detectara el desborde — el contenido se
+   desbordaba hacia abajo justo encima del botón fijo, tapando los días. Para esta pantalla en
+   concreto, el contenido se acomoda desde arriba y reserva su alto real, así el desborde se
+   detecta bien y la pantalla deja hacer scroll hasta ver y tocar todos los días. */
+.pantalla[data-screen="8"] .contenido-centrado{justify-content:flex-start;min-height:min-content;}
 .slider-wrap{display:flex;align-items:center;justify-content:center;gap:22px;text-align:center;margin:12px 0 8px;opacity:0;animation:entraStagger .4s cubic-bezier(.16,1,.3,1) .08s both;}
 @media (prefers-reduced-motion: reduce){.slider-wrap{animation:none;opacity:1;}}
 .slider-val{font-size:46px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;}

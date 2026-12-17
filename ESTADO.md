@@ -1083,3 +1083,30 @@ en otras si crecen mucho más adelante, pero hoy solo esta lo necesitaba).
 hay superposición en ningún tamaño, que se puede hacer scroll hasta ver todos los días, y que se
 pueden tocar y marcar incluso en el modo manual. Publicado en producción (push a GitHub, Vercel
 desplegó automáticamente).
+
+## Bug real: el botón/gesto nativo de "volver" del teléfono sacaba al usuario del recorrido (2026-12-16, TERMINADO)
+El usuario reportó que si se equivocaba, no había manera de volver a la pregunta anterior — en vez
+de eso, el "atrás" del teléfono lo mandaba al principio o lo sacaba de la app entera, perdiendo
+todo lo que ya había contestado.
+
+**Causa real:** el recorrido de inicio (`onboarding.html`) nunca le avisaba al navegador que había
+"pasos" — todas las preguntas viven en una sola página que solo cambia qué sección se ve, sin
+cambiar nunca de URL. Por eso el botón ⬅ propio de la app (arriba a la izquierda) sí funcionaba
+bien, pero el gesto/botón NATIVO del teléfono no tenía nada que deshacer: lo único que podía hacer
+era salir de la página entera (o recargarla desde cero si no había una página anterior real).
+
+**Arreglo:** cada vez que el recorrido avanza o retrocede, ahora se anota un paso en el historial
+del navegador. El botón/gesto nativo de "volver" del teléfono ya se comporta exactamente igual que
+tocar la flecha ⬅ propia de la app: retrocede una pregunta a la vez, sin perder ninguna respuesta
+ya dada. Y si alguien sigue tocando "volver" ya en la primera pregunta, se queda ahí tranquilo —
+ya no lo saca de la app por accidente.
+
+**Sobre la página de ventas:** se revisó también y no tiene este problema — son páginas normales
+(sin este truco de "una sola página que cambia de pantalla"), así que el "atrás" del teléfono ya
+funciona bien ahí de por sí. Lo que el usuario sintió como "en las dos partes pasa lo mismo" era
+el mismo golpe (salir de golpe del recorrido) sentido desde dentro de la app.
+
+**Verificado:** con el botón "atrás" NATIVO del navegador (no el de la app) simulando el gesto del
+teléfono — confirmado que retrocede de a una pregunta, que las respuestas ya dadas se mantienen
+(probado con el campo del nombre), y que en la primera pregunta ya no saca de la página. Publicado
+en producción.

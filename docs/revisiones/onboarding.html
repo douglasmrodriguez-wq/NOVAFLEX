@@ -852,6 +852,17 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
   document.querySelectorAll('[data-next]').forEach(function(b){ b.addEventListener('click', siguiente); });
   btnAtras.addEventListener('click', atras);
 
+  // El gesto/botón nativo de "volver" del teléfono no tenía ningún paso que deshacer —
+  // esta pantalla nunca cambia de URL, así que "volver" salía de la app entera (o la
+  // recargaba desde cero, perdiendo todas las respuestas). Ahora cada paso agrega un
+  // punto al historial del navegador, y "volver" se comporta igual que tocar nuestra
+  // propia flecha de "Atrás": retrocede una pregunta sin perder nada de lo ya elegido.
+  try { history.pushState({onboarding:true}, '', location.href); } catch(e){}
+  window.addEventListener('popstate', function(){
+    atras();
+    try { history.pushState({onboarding:true}, '', location.href); } catch(e){}
+  });
+
   // ---- chips de seleccion ----
   document.querySelectorAll('.chips').forEach(function(grupo){
     var modo = grupo.dataset.modo;

@@ -772,6 +772,10 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     SEED.restricciones = window.SEED_REAL.restricciones;
     SEED.racha = window.SEED_REAL.racha;
     SEED.mejorRacha = window.SEED_REAL.mejorRacha;
+    // Siempre con el historial real del gráfico "Sesiones por semana" (incluso si todas las
+    // semanas dan 0) — nunca el ejemplo fijo, que podía mostrar fechas anteriores al registro
+    // real de la persona.
+    if(window.SEED_REAL.historialBarras) SEED.historialBarras = window.SEED_REAL.historialBarras;
     if(window.SEED_REAL.ejercicios.length > 0) SEED.ejercicios = window.SEED_REAL.ejercicios;
     // Progreso real: solo lo usamos si la persona ya completó al menos una sesión o tiene algún
     // hito — una cuenta recién creada con 0 sesiones NO debe mostrar "0 de 0, 0%" como si fuera
@@ -1921,6 +1925,27 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       var hace7dias = fechaLocalIso(new Date(hoyFecha.getFullYear(), hoyFecha.getMonth(), hoyFecha.getDate()-6));
       var checkinsRes = await cliente.from('checkins_bienestar').select('sensacion').eq('user_id', sesionActual.id).gte('fecha', hace7dias);
       var totalRes = await cliente.from('sesiones_ejercicio').select('id', { count: 'exact', head: true }).eq('user_id', sesionActual.id).eq('hecho', true);
+      // Historial real del gráfico "Sesiones por semana" de Progreso (antes mostraba siempre el
+      // mismo ejemplo fijo, con fechas que no tenían nada que ver con cuándo la persona entró de
+      // verdad — llegaba a mostrar semanas anteriores a su registro). LIMITE_BLOQUES_ATRAS_SEED
+      // debe coincidir con LIMITE_BLOQUES_ATRAS de renderBarras() (4 bloques de 4 semanas).
+      var LIMITE_BLOQUES_ATRAS_SEED = -3;
+      var inicioHistorialBarras = fechaLocalIso(claveDia(LIMITE_BLOQUES_ATRAS_SEED*28 - 3*7));
+      var barrasRes = await cliente.from('sesiones_ejercicio')
+        .select('fecha').eq('user_id', sesionActual.id).eq('hecho', true)
+        .gte('fecha', inicioHistorialBarras).lte('fecha', hoyIso);
+      var fechasBarras = (barrasRes.data || []).map(function(f){ return f.fecha; });
+      var historialBarrasReal = {};
+      for(var oBloque=0; oBloque>=LIMITE_BLOQUES_ATRAS_SEED; oBloque--){
+        var valoresBloque = [];
+        for(var jSemana=0; jSemana<=3; jSemana++){
+          var inicioSemanaB = claveDia(oBloque*28 - (3-jSemana)*7);
+          var finSemanaB = new Date(inicioSemanaB); finSemanaB.setDate(finSemanaB.getDate()+6);
+          var inicioSemanaBIso = fechaLocalIso(inicioSemanaB), finSemanaBIso = fechaLocalIso(finSemanaB);
+          valoresBloque.push(fechasBarras.filter(function(f){ return f >= inicioSemanaBIso && f <= finSemanaBIso; }).length);
+        }
+        historialBarrasReal[oBloque] = valoresBloque;
+      }
       var zonaPrincipal = (perfil.restricciones || []).filter(function(r){ return r && r !== 'nada'; })[0] || null;
       var evolucionRestriccion = [];
       if(zonaPrincipal){
@@ -1983,6 +2008,7 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
         semanaReal: semanaRealPorFecha,
         fraseSensacion: fraseSensacionReal,
         totalSesiones: totalRes.count || 0,
+        historialBarras: historialBarrasReal,
         diasMeta: perfil.dias_meta || null,
         diasSemana: perfil.dias_semana || null,
         zonaPrincipal: zonaPrincipal,

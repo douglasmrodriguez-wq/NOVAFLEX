@@ -1132,3 +1132,20 @@ Google Cloud Console (consola del propio Google, con la cuenta del dueño del ne
 en el panel de Supabase — son pasos que solo el dueño de la cuenta puede hacer (no se pueden hacer
 desde aquí). Si el usuario quiere ese botón de vuelta, se le guía paso a paso quién crea qué y
 dónde se pega cada cosa (sin que ningún secreto pase por el chat).
+
+## Bug real: el gráfico "Sesiones por semana" de Progreso mostraba siempre el mismo ejemplo fijo (2026-12-18, TERMINADO)
+Reporte del usuario: su esposa se registró el 17 de diciembre pero el gráfico de Progreso mostraba
+semanas desde el 23 de noviembre, con barras inventadas. Causa real: `SEED.historialBarras` en
+`app-interna.html` era un objeto de ejemplo fijo (`{0:[3,4,2,4], ...}`), nunca se reemplazaba con
+datos reales — a diferencia de "Sesiones este mes"/"Constancia", que sí ya estaban conectados a
+`sesiones_ejercicio`. Cada persona real veía exactamente el mismo gráfico inventado sin importar
+cuándo se registró ni cuánto había entrenado.
+Arreglo: se agregó una consulta real a `sesiones_ejercicio` (filtrada por su usuario, solo lo
+completado) y se calculan las 16 semanas (4 bloques de 4) con la misma lógica de fechas que ya usa
+`renderBarras()`, reemplazando siempre el ejemplo — incluso si todas las semanas dan 0, nunca se
+vuelve a mostrar el dato inventado. Verificado con los datos reales de la cuenta de prueba (3 días
+reales de entrenamiento) y con una simulación visual a 390px: las semanas sin historial muestran
+barra en 0, no datos de otra persona ni de otra fecha.
+Pendiente de revisar en otro momento (no es bug, documentado antes): "Semana" (día por día) en
+Progreso sigue usando datos de ejemplo — requiere primero el calendario propio de días de descanso
+(ya está en "Qué falta"), no se tocó en este arreglo.

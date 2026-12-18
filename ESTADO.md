@@ -1149,3 +1149,22 @@ barra en 0, no datos de otra persona ni de otra fecha.
 Pendiente de revisar en otro momento (no es bug, documentado antes): "Semana" (día por día) en
 Progreso sigue usando datos de ejemplo — requiere primero el calendario propio de días de descanso
 (ya está en "Qué falta"), no se tocó en este arreglo.
+
+## Bug real: elegir un ejercicio lo marcaba como hecho al instante (2026-12-18, TERMINADO)
+Reporte de la esposa del usuario: al tocar "Siguiente ejercicio" (o el check de una fila), el
+ejercicio se marcaba completado de inmediato, sin mostrarlo antes ni darle tiempo a hacerlo. Ella
+sugirió: mostrar la instrucción y la duración primero, y solo permitir marcarlo cuando de verdad
+se cumplió el tiempo.
+Arreglo: nuevo modal "Ejercicio activo" (instrucción + video si existe + cronómetro con la
+duración real del ejercicio). Tanto el botón grande de arriba ("Siguiente ejercicio") como el
+check de cada fila ahora abren este modal en vez de completar directo; el botón "Marcar como
+hecho" queda deshabilitado hasta que el cronómetro llega a 0 — no hay forma de saltárselo. Cerrar
+el modal sin terminar el tiempo no marca nada (el ejercicio sigue pendiente, igual que antes).
+Verificado con Playwright: no se puede completar antes de tiempo, se habilita solo al llegar a 0,
+y conecta con la misma función de guardado real (completar_ejercicio) que ya existía — no se tocó
+esa parte. Captura: pantalla de "Hoy" después de completar sigue mostrando "¡Rutina completa de
+hoy!" igual que antes.
+
+Nota aparte: el usuario avisó que ya subió a Supabase los primeros 8 ejercicios de video de la
+fase principiante — pendiente de confirmar en otra sesión si eso cierra del todo el pendiente de
+"videos de ejercicios faltantes".

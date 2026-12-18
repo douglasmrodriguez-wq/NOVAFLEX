@@ -138,6 +138,12 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
 .modal-video-cerrar{border:none;background:var(--bg-chip);width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--texto-1);cursor:pointer;flex-shrink:0;}
 .modal-video-caja{width:100%;border-radius:14px;overflow:hidden;background:#000;line-height:0;}
 .modal-video-caja video{width:100%;max-height:70vh;display:block;}
+/* Modal "Ejercicio activo": el cronómetro grande es lo que primero se ve — el botón de
+   completar solo se activa cuando llega a 0, nunca antes. */
+.timer-numero{font-size:36px;font-weight:800;text-align:center;color:var(--texto-1);font-variant-numeric:tabular-nums;margin:4px 0 2px;}
+.timer-barra-fondo{height:9px;border-radius:999px;background:var(--bg-chip);overflow:hidden;position:relative;margin:0 0 18px;}
+.timer-barra-fondo b{position:absolute;inset:0 auto 0 0;background:var(--azul);border-radius:999px;width:0%;transition:width 1s linear;}
+#btnCompletarEjercicioActivo:disabled{opacity:.45;cursor:not-allowed;}
 .checkin-opciones{display:flex;flex-direction:column;gap:10px;}
 .checkin-op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid #e4e9f5;background:#fff;border-radius:14px;padding:13px 16px;font-family:inherit;font-size:14.5px;font-weight:600;color:var(--texto-1);cursor:pointer;transition:transform .1s ease,border-color .15s ease,background .15s ease;}
 .checkin-op:active{transform:scale(.97);}
@@ -619,6 +625,28 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
   </div>
 </div>
 
+<!-- Modal "Ejercicio activo": antes, tocar "Siguiente ejercicio" (o el check de una fila) lo
+     marcaba como hecho al instante, sin mostrar antes qué hay que hacer — este modal muestra la
+     instrucción, el video si existe, y un cronómetro con la duración real del ejercicio; el botón
+     de "Marcar como hecho" solo se habilita cuando el cronómetro llega a 0. -->
+<div class="overlay" id="overlayEjercicioActivo" role="dialog" aria-modal="true" aria-labelledby="tituloEjercicioActivo">
+  <div class="modal">
+    <div class="modal-video-cabecera">
+      <h3 id="tituloEjercicioActivo">Ejercicio</h3>
+      <button type="button" class="modal-video-cerrar" id="btnCerrarEjercicioActivo" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-video-caja" id="cajaVideoEjercicioActivo" style="display:none;margin-bottom:12px;">
+      <video id="videoEjercicioActivo" controls playsinline></video>
+    </div>
+    <p id="instruccionEjercicioActivo" style="font-size:14.5px;color:var(--texto-2);margin:0 0 16px;line-height:1.5;"></p>
+    <div class="timer-numero" id="timerNumeroActivo">00:00</div>
+    <div class="timer-barra-fondo" aria-hidden="true"><b id="timerBarraActiva"></b></div>
+    <button type="button" class="btn btn-primario" id="btnEmpezarCronometro">Empezar</button>
+    <button type="button" class="btn btn-primario" id="btnCompletarEjercicioActivo" style="display:none;" disabled>Marcar como hecho</button>
+    <button type="button" class="btn btn-texto" id="btnCerrarSinCompletar" style="width:100%;margin-top:6px;">Cerrar sin marcar</button>
+  </div>
+</div>
+
 <!-- Modal "Cómo te sentiste": aparece al terminar la sesión completa del día. Antes la tarjeta
      de Progreso con este mismo título era decorativa (texto fijo); esto la hace real. -->
 <div class="overlay" id="overlayCheckin" role="dialog" aria-modal="true" aria-labelledby="tituloCheckin">
@@ -729,9 +757,9 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       { fecha: '2026-12-13', nivel_molestia: 'leve' }
     ],
     ejercicios: [
-      {id:'e1', nombre:'Movilidad de cadera sentada', meta:'3 series · sin equipo', instruccion:'Siéntate al borde de la silla y gira las caderas en círculos lentos.', hecho:true, saltado:false, icono:'cadera'},
-      {id:'e2', nombre:'Sentadilla asistida en silla', meta:'10 reps · silla', instruccion:'Apóyate en el respaldo y baja solo hasta donde te sientas firme.', hecho:true, saltado:false, icono:'sentadilla'},
-      {id:'e3', nombre:'Elevación de pierna', meta:'12 reps por lado', instruccion:'De pie y sostenida de una silla, eleva la pierna hacia el costado.', hecho:false, saltado:false, icono:'elevacion'}
+      {id:'e1', nombre:'Movilidad de cadera sentada', meta:'3 series · sin equipo', instruccion:'Siéntate al borde de la silla y gira las caderas en círculos lentos.', hecho:true, saltado:false, icono:'cadera', duracionSeg:45},
+      {id:'e2', nombre:'Sentadilla asistida en silla', meta:'10 reps · silla', instruccion:'Apóyate en el respaldo y baja solo hasta donde te sientas firme.', hecho:true, saltado:false, icono:'sentadilla', duracionSeg:40},
+      {id:'e3', nombre:'Elevación de pierna', meta:'12 reps por lado', instruccion:'De pie y sostenida de una silla, eleva la pierna hacia el costado.', hecho:false, saltado:false, icono:'elevacion', duracionSeg:35}
     ],
     semana: [
       {dow:0, nombre:'Movilidad suave', estado:'completado', min:10},
@@ -869,6 +897,97 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     if(e.key === 'Escape'){ cerrarModalVideo(); return; }
     if(e.key === 'Tab'){
       var focables = focoAtrapableVideo(overlayVideo);
+      if(!focables.length) return;
+      var primero = focables[0], ultimo = focables[focables.length-1];
+      if(e.shiftKey && document.activeElement===primero){ e.preventDefault(); ultimo.focus(); }
+      else if(!e.shiftKey && document.activeElement===ultimo){ e.preventDefault(); primero.focus(); }
+    }
+  });
+
+  // ---- modal "Ejercicio activo": instrucción + video + cronómetro antes de poder marcar hecho ----
+  var overlayEjercicioActivo = document.getElementById('overlayEjercicioActivo');
+  var tituloEjercicioActivo = document.getElementById('tituloEjercicioActivo');
+  var instruccionEjercicioActivo = document.getElementById('instruccionEjercicioActivo');
+  var cajaVideoEjercicioActivo = document.getElementById('cajaVideoEjercicioActivo');
+  var videoEjercicioActivo = document.getElementById('videoEjercicioActivo');
+  var timerNumeroActivo = document.getElementById('timerNumeroActivo');
+  var timerBarraActiva = document.getElementById('timerBarraActiva');
+  var btnEmpezarCronometro = document.getElementById('btnEmpezarCronometro');
+  var btnCompletarEjercicioActivo = document.getElementById('btnCompletarEjercicioActivo');
+  var btnCerrarSinCompletar = document.getElementById('btnCerrarSinCompletar');
+  var disparadorEjercicioActivo = null;
+  var ejercicioActivoActual = null;
+  var intervaloEjercicioActivo = null;
+  var segundosRestantesActivo = 0;
+  var segundosTotalActivo = 0;
+
+  function formatearMMSS(seg){
+    var m = Math.floor(seg/60), s = seg%60;
+    return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  }
+  function detenerCronometroActivo(){
+    if(intervaloEjercicioActivo){ clearInterval(intervaloEjercicioActivo); intervaloEjercicioActivo = null; }
+  }
+  function abrirEjercicioActivo(ej, disparador, onCompletar){
+    ejercicioActivoActual = { ej: ej, onCompletar: onCompletar };
+    disparadorEjercicioActivo = disparador || document.activeElement;
+    tituloEjercicioActivo.textContent = ej.nombre || 'Ejercicio';
+    instruccionEjercicioActivo.textContent = ej.instruccion || '';
+    if(ej.video){
+      videoEjercicioActivo.src = ej.video;
+      cajaVideoEjercicioActivo.style.display = '';
+    } else {
+      cajaVideoEjercicioActivo.style.display = 'none';
+    }
+    segundosTotalActivo = Math.max(5, ej.duracionSeg || 30);
+    segundosRestantesActivo = segundosTotalActivo;
+    timerNumeroActivo.textContent = formatearMMSS(segundosRestantesActivo);
+    timerBarraActiva.style.width = '0%';
+    btnEmpezarCronometro.style.display = '';
+    btnEmpezarCronometro.textContent = 'Empezar (' + formatearMMSS(segundosTotalActivo) + ')';
+    btnCompletarEjercicioActivo.style.display = 'none';
+    btnCompletarEjercicioActivo.disabled = true;
+    overlayEjercicioActivo.classList.add('abierto');
+    var focables = focoAtrapableVideo(overlayEjercicioActivo);
+    if(focables.length) focables[0].focus();
+  }
+  function cerrarEjercicioActivo(){
+    detenerCronometroActivo();
+    overlayEjercicioActivo.classList.remove('abierto');
+    videoEjercicioActivo.pause();
+    videoEjercicioActivo.removeAttribute('src');
+    videoEjercicioActivo.load();
+    ejercicioActivoActual = null;
+    if(disparadorEjercicioActivo && typeof disparadorEjercicioActivo.focus === 'function') disparadorEjercicioActivo.focus();
+    disparadorEjercicioActivo = null;
+  }
+  btnEmpezarCronometro.addEventListener('click', function(){
+    btnEmpezarCronometro.style.display = 'none';
+    btnCompletarEjercicioActivo.style.display = '';
+    intervaloEjercicioActivo = setInterval(function(){
+      segundosRestantesActivo--;
+      if(segundosRestantesActivo <= 0){
+        segundosRestantesActivo = 0;
+        detenerCronometroActivo();
+        btnCompletarEjercicioActivo.disabled = false;
+      }
+      timerNumeroActivo.textContent = formatearMMSS(segundosRestantesActivo);
+      timerBarraActiva.style.width = Math.round(100*(segundosTotalActivo-segundosRestantesActivo)/segundosTotalActivo)+'%';
+    }, 1000);
+  });
+  btnCompletarEjercicioActivo.addEventListener('click', function(){
+    if(btnCompletarEjercicioActivo.disabled || !ejercicioActivoActual) return;
+    var onCompletar = ejercicioActivoActual.onCompletar;
+    cerrarEjercicioActivo();
+    if(onCompletar) onCompletar();
+  });
+  btnCerrarSinCompletar.addEventListener('click', cerrarEjercicioActivo);
+  document.getElementById('btnCerrarEjercicioActivo').addEventListener('click', cerrarEjercicioActivo);
+  overlayEjercicioActivo.addEventListener('click', function(e){ if(e.target===overlayEjercicioActivo) cerrarEjercicioActivo(); });
+  overlayEjercicioActivo.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ cerrarEjercicioActivo(); return; }
+    if(e.key === 'Tab'){
+      var focables = focoAtrapableVideo(overlayEjercicioActivo);
       if(!focables.length) return;
       var primero = focables[0], ultimo = focables[focables.length-1];
       if(e.shiftKey && document.activeElement===primero){ e.preventDefault(); ultimo.focus(); }
@@ -1147,15 +1266,18 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
           cambiarEjercicio(ej, btnCambiar);
         });
       }
-      fila.querySelector('.fe-check-btn').addEventListener('click', function(){
+      var btnCheck = fila.querySelector('.fe-check-btn');
+      btnCheck.addEventListener('click', function(){
         if(ej.hecho) return; // una vez completado en el servidor, no se puede "des-completar"
-        if(sesionActual){
-          completarEjercicioEnServidor(ej);
-        } else {
-          ej.hecho = true; ej.saltado = false;
-          renderEjercicios();
-          celebrarCompletado();
-        }
+        abrirEjercicioActivo(ej, btnCheck, function(){
+          if(sesionActual){
+            completarEjercicioEnServidor(ej);
+          } else {
+            ej.hecho = true; ej.saltado = false;
+            renderEjercicios();
+            celebrarCompletado();
+          }
+        });
       });
       var btnSaltar = fila.querySelector('.fe-saltar');
       if(btnSaltar){
@@ -1241,14 +1363,17 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       mejorHoy.style.display = 'block';
     }
   }
-  document.getElementById('btnEmpezar').addEventListener('click', function(){
+  var btnEmpezar = document.getElementById('btnEmpezar');
+  btnEmpezar.addEventListener('click', function(){
     var siguiente = SEED.ejercicios.find(function(e){ return !e.hecho && !e.saltado; });
     if(!siguiente) return;
-    if(sesionActual){
-      completarEjercicioEnServidor(siguiente);
-    } else {
-      siguiente.hecho = true; renderEjercicios(); celebrarCompletado();
-    }
+    abrirEjercicioActivo(siguiente, btnEmpezar, function(){
+      if(sesionActual){
+        completarEjercicioEnServidor(siguiente);
+      } else {
+        siguiente.hecho = true; renderEjercicios(); celebrarCompletado();
+      }
+    });
   });
 
   function celebrarCompletado(){
@@ -2021,6 +2146,7 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
             meta: formatearMeta(ej),
             instruccion: ej.instrucciones || '',
             video: ej.video_url || null,
+            duracionSeg: ej.duracion_seg || 30,
             hecho: !!fila.hecho,
             saltado: !!fila.saltado,
             fase: ej.fase || 'principal',

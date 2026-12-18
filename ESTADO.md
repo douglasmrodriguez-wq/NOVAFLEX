@@ -1110,3 +1110,25 @@ el mismo golpe (salir de golpe del recorrido) sentido desde dentro de la app.
 teléfono — confirmado que retrocede de a una pregunta, que las respuestas ya dadas se mantienen
 (probado con el campo del nombre), y que en la primera pregunta ya no saca de la página. Publicado
 en producción.
+
+## "Continuar con Google" mostraba un error crudo — se quitó hasta configurarlo de verdad (2026-12-18, PARCIAL)
+Al hacer la primera compra real, la esposa del usuario intentó entrar con el botón "Continuar con
+Google" y vio una pantalla negra con un error técnico de Supabase ("Unsupported provider: provider
+is not enabled"), en vez de un error normal de la app.
+
+**Causa real:** ese botón SÍ estaba conectado al código correcto, pero el proveedor de Google nunca
+se activó del lado de Supabase (requiere crear credenciales reales en Google Cloud — un Client ID y
+Client Secret — y pegarlas en Supabase > Authentication > Providers > Google). Al no estar
+activado, Supabase redirige el navegador entero a una página de error cruda ANTES de que el
+código de la app pueda mostrar un mensaje bonito — por diseño de cómo funciona el inicio de sesión
+con Google, ese tipo de error no se puede interceptar ni convertir en un toast normal.
+
+**Arreglo hecho hoy:** se quitó el botón "Continuar con Google" de `login.html` (y su código) para
+que nadie más se tope con esa pantalla rota. El acceso por enlace de correo (el método real y ya
+probado con la compra de Hotmart) sigue funcionando exactamente igual.
+
+**Pendiente, requiere al usuario:** para ofrecer Google de verdad hay que crear las credenciales en
+Google Cloud Console (consola del propio Google, con la cuenta del dueño del negocio) y activarlas
+en el panel de Supabase — son pasos que solo el dueño de la cuenta puede hacer (no se pueden hacer
+desde aquí). Si el usuario quiere ese botón de vuelta, se le guía paso a paso quién crea qué y
+dónde se pega cada cosa (sin que ningún secreto pase por el chat).

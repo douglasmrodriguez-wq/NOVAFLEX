@@ -209,7 +209,10 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .semana-preview{margin-top:22px;padding:16px 14px;border-radius:14px;background:var(--bg-chip);box-shadow:inset 0 1px 3px rgba(10,30,70,.05);}
 .semana-preview-tit{display:block;font-size:12.5px;font-weight:700;color:var(--texto-2);text-transform:uppercase;letter-spacing:.02em;margin-bottom:12px;text-align:center;}
 .semana-dots{display:flex;justify-content:space-between;gap:6px;}
-.semana-dot{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;}
+/* min-width:0 es necesario: por default un hijo flex no se encoge más allá del ancho de su
+   contenido, y en celulares angostos eso empujaba el domingo fuera de la tarjeta (invisible) —
+   con los 7 días de la semana, cada punto SÍ necesita poder encogerse para que todos quepan. */
+.semana-dot{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;}
 .semana-dot .bola{width:30px;height:30px;border-radius:50%;background:#fff;border:1.5px solid #e3e8f5;display:flex;align-items:center;justify-content:center;transition:background .2s ease,border-color .2s ease,transform .15s ease;}
 .semana-dot.on .bola{background:linear-gradient(135deg,var(--azul),var(--verde));border-color:transparent;transform:scale(1.06);}
 .semana-dot .bola svg{opacity:0;transform:scale(.4);transition:opacity .15s ease,transform .15s ease;color:#fff;}

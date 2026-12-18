@@ -1168,3 +1168,15 @@ hoy!" igual que antes.
 Nota aparte: el usuario avisó que ya subió a Supabase los primeros 8 ejercicios de video de la
 fase principiante — pendiente de confirmar en otra sesión si eso cierra del todo el pendiente de
 "videos de ejercicios faltantes".
+
+## Bug real: el domingo no aparecía en la fila de "así se vería tu semana" (2026-12-18, TERMINADO)
+Reporte del usuario (captura desde WhatsApp): en la pregunta "¿Cuántos días quieres moverte por
+semana?" del recorrido de inicio, la fila de días mostraba L M M J V S pero no el domingo.
+Causa real: `.semana-dot{flex:1}` no tenía `min-width:0` — por default, un elemento flex no se
+encoge más allá del ancho de su propio contenido; con 7 días en la fila, esto hacía que el ancho
+necesario (358px) superara el de la tarjeta en celulares angostos (307-325px), y el domingo quedaba
+empujado fuera de la tarjeta, invisible. Confirmado midiendo las posiciones reales: el domingo
+caía fuera del borde de la tarjeta y hasta fuera de la pantalla.
+Arreglo: una línea (`min-width:0` en `.semana-dot`), el fix estándar para este tipo de desborde de
+flexbox. Verificado con medición de posiciones (ya no hay desborde) y captura: los 7 días (L a D)
+caben parejos dentro de la tarjeta, probado a 375px y 320px de ancho (el más angosto común).

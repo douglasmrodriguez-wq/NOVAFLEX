@@ -525,8 +525,8 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
   <section class="vista" data-vista="perfil">
     <h2 style="font-size:20px;font-weight:800;margin:4px 0 16px;">Tu cuenta</h2>
     <div class="plan-card">
-      <div class="fila1"><b>Plan anual</b><span class="badge">Activo</span></div>
-      <p>Próximo cobro: 12 de junio de 2027 · $69/año</p>
+      <div class="fila1"><b id="planCuentaNombre">Plan anual</b><span class="badge" id="planCuentaBadge">Activo</span></div>
+      <p id="planCuentaCobro">Próximo cobro: 12 de junio de 2027 · $69/año</p>
     </div>
     <p style="font-size:12.5px;color:var(--texto-2);margin:-8px 2px 16px;line-height:1.5;">
       Para cancelar tu suscripción hazlo desde tu <a href="https://consumer.hotmart.com" target="_blank" rel="noopener" style="color:var(--azul);font-weight:600;">portal de compras de Hotmart</a> (el mismo correo con el que pagaste). Borrar o dejar de usar tu cuenta de Novaflex no cancela el cobro — tienes que cancelarlo ahí. ¿Dudas? Ve a <a href="contacto.html" style="color:var(--azul);font-weight:600;">Ayuda y soporte</a>.
@@ -775,6 +775,7 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     constancia: 82,
     constanciaAnterior: 76,
     fechaRegistro: new Date(2026,9,12), // 12 oct 2026 — cuándo Marta empezó a usar Novaflex
+    suscripcion: { estado:'activa', plan:'Novaflex Anual', proximaFecha: new Date(2027,5,12), precio:'$69/año' },
     // historial real de sesiones por semana para el gráfico de Progreso, por bloque de 4 semanas
     // (0 = últimas 4 semanas hasta hoy; cada bloque anterior son 4 semanas más atrás)
     historialBarras: { 0:[3,4,2,4], '-1':[2,3,4,3], '-2':[1,2,3,3], '-3':[1,2,2,3] },
@@ -804,6 +805,9 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     // semanas dan 0) — nunca el ejemplo fijo, que podía mostrar fechas anteriores al registro
     // real de la persona.
     if(window.SEED_REAL.historialBarras) SEED.historialBarras = window.SEED_REAL.historialBarras;
+    // Siempre la suscripción real (incluso null si no se encontró ninguna fila) — nunca el
+    // plan/fecha de ejemplo, que no tiene relación con lo que la persona compró de verdad.
+    SEED.suscripcion = window.SEED_REAL.suscripcion;
     if(window.SEED_REAL.ejercicios.length > 0) SEED.ejercicios = window.SEED_REAL.ejercicios;
     // Progreso real: solo lo usamos si la persona ya completó al menos una sesión o tiene algún
     // hito — una cuenta recién creada con 0 sesiones NO debe mostrar "0 de 0, 0%" como si fuera
@@ -1794,6 +1798,36 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
     if(catsEl) catsEl.textContent = (SEED.categorias||[]).map(function(c){return nombresCategorias[c]||c;}).join(', ') || 'Variado';
     var diasEl = document.getElementById('valorDias');
     if(diasEl) diasEl.textContent = textoValorDias();
+    renderPlanCuenta();
+  }
+  var ESTADO_SUSCRIPCION_BADGE = { activa:'Activo', en_prueba:'En prueba', pago_atrasado:'Pago atrasado', cancelada:'Cancelada', vencida:'Vencida', reembolsada:'Reembolsada', contracargo:'Contracargo' };
+  function formatearFechaLarga(d){
+    return d.getDate() + ' de ' + MESES[d.getMonth()] + ' de ' + d.getFullYear();
+  }
+  function renderPlanCuenta(){
+    var sus = SEED.suscripcion;
+    var nombreEl = document.getElementById('planCuentaNombre');
+    var badgeEl = document.getElementById('planCuentaBadge');
+    var cobroEl = document.getElementById('planCuentaCobro');
+    if(!nombreEl || !badgeEl || !cobroEl) return;
+    if(!sus){
+      nombreEl.textContent = 'Tu plan';
+      badgeEl.textContent = '';
+      cobroEl.textContent = 'No encontramos tu suscripción — escríbenos a soporte si crees que esto es un error.';
+      return;
+    }
+    nombreEl.textContent = sus.plan || 'Tu plan';
+    badgeEl.textContent = ESTADO_SUSCRIPCION_BADGE[sus.estado] || sus.estado || '';
+    var precioTxt = sus.precio ? ' · ' + sus.precio : '';
+    if(sus.estado === 'cancelada' && sus.accesoHasta){
+      cobroEl.textContent = 'Cancelada — tienes acceso hasta el ' + formatearFechaLarga(sus.accesoHasta) + '.';
+    } else if(sus.estado === 'pago_atrasado' && sus.graciaHasta){
+      cobroEl.textContent = 'Hubo un problema con tu último pago — tienes hasta el ' + formatearFechaLarga(sus.graciaHasta) + ' para ponerlo al día antes de perder el acceso.';
+    } else if(sus.proximaFecha){
+      cobroEl.textContent = 'Próximo cobro: ' + formatearFechaLarga(sus.proximaFecha) + precioTxt;
+    } else {
+      cobroEl.textContent = 'Aún no tenemos la fecha de tu próximo cobro.';
+    }
   }
   renderPerfil();
 
@@ -2074,6 +2108,21 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       var hace7dias = fechaLocalIso(new Date(hoyFecha.getFullYear(), hoyFecha.getMonth(), hoyFecha.getDate()-6));
       var checkinsRes = await cliente.from('checkins_bienestar').select('sensacion').eq('user_id', sesionActual.id).gte('fecha', hace7dias);
       var totalRes = await cliente.from('sesiones_ejercicio').select('id', { count: 'exact', head: true }).eq('user_id', sesionActual.id).eq('hecho', true);
+      // "Tu cuenta" (Perfil): antes el plan, el estado y la fecha de próximo cobro eran texto
+      // fijo en el HTML ("Plan anual", "12 de junio de 2027") — nunca se habían conectado a la
+      // suscripción real de la persona, así que todas las cuentas veían exactamente lo mismo,
+      // sin importar qué plan compraron de verdad ni cuándo. Nunca inventamos un precio cuando
+      // no lo tenemos guardado (precio: null) — mejor no mostrarlo que mostrar uno falso.
+      var suscripcionRes = await cliente.from('subscriptions').select('*').eq('user_id', sesionActual.id).maybeSingle();
+      var filaSuscripcion = suscripcionRes.data || null;
+      var suscripcionReal = filaSuscripcion ? {
+        estado: filaSuscripcion.estado,
+        plan: filaSuscripcion.plan,
+        precio: null,
+        proximaFecha: (filaSuscripcion.fecha_proximo_cobro || filaSuscripcion.periodo_actual_termina_en) ? new Date(filaSuscripcion.fecha_proximo_cobro || filaSuscripcion.periodo_actual_termina_en) : null,
+        accesoHasta: filaSuscripcion.acceso_hasta ? new Date(filaSuscripcion.acceso_hasta) : null,
+        graciaHasta: filaSuscripcion.gracia_hasta ? new Date(filaSuscripcion.gracia_hasta) : null
+      } : null;
       // Historial real del gráfico "Sesiones por semana" de Progreso (antes mostraba siempre el
       // mismo ejemplo fijo, con fechas que no tenían nada que ver con cuándo la persona entró de
       // verdad — llegaba a mostrar semanas anteriores a su registro). LIMITE_BLOQUES_ATRAS_SEED
@@ -2158,6 +2207,7 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
         fraseSensacion: fraseSensacionReal,
         totalSesiones: totalRes.count || 0,
         historialBarras: historialBarrasReal,
+        suscripcion: suscripcionReal,
         diasMeta: perfil.dias_meta || null,
         diasSemana: perfil.dias_semana || null,
         zonaPrincipal: zonaPrincipal,

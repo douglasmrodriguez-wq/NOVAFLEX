@@ -1212,3 +1212,17 @@ Dos causas reales distintas, encontradas al revisar la base de datos real de su 
 Pendiente: no hay todavía una pantalla en "Mi Perfil" donde la persona pueda corregir ella misma
 su lugar/nivel/tiempo si se equivocó al elegir — por ahora solo se puede corregir a mano en la
 base de datos. Se anota como posible mejora futura.
+
+## Bug real: "Tu cuenta" mostraba siempre el mismo plan y fecha inventados (2026-12-18, TERMINADO)
+Reporte del usuario: su esposa escogió el plan mensual, pero "Mi Perfil" mostraba "Plan anual" con
+"Próximo cobro: 12 de junio de 2027 · $69/año" — ni el plan ni la fecha correspondían a su compra
+real (entró el 17 de diciembre).
+Causa real: esa tarjeta era texto fijo escrito directo en el HTML — nunca se había conectado a la
+tabla real `subscriptions`. Todas las cuentas, sin importar qué compraron, veían exactamente lo
+mismo. Confirmado con la suscripción real de la cuenta de prueba: plan "Novaflex Mensual", activa,
+con el período pagado terminando el 24 de diciembre de 2026 (nada que ver con lo mostrado).
+Arreglo: ahora se lee la suscripción real de la persona (plan, estado, fecha del próximo cobro o,
+si está cancelada/con pago atrasado, la fecha de acceso o de gracia correspondiente) y nunca se
+inventa un precio que no tengamos guardado (antes de tenerlo registrado, simplemente no se
+muestra, en vez de mostrar uno falso). Verificado con los datos reales de la cuenta de prueba:
+ahora se ve "Novaflex Mensual" / "Activo" / "Próximo cobro: 24 de diciembre de 2026".

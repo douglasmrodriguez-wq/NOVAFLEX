@@ -1899,7 +1899,20 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
         return pa - pb;
       });
     }
-    var n = perfil.tiempo_disponible && perfil.tiempo_disponible >= 30 ? 5 : 3;
+    // Cuántos ejercicios principales hacen falta para que el tiempo REAL de la rutina se
+    // acerque a lo que la persona eligió (10 o 30 minutos) — antes esto era un número fijo
+    // (3 o 5) sin relación con la duración real de los ejercicios del catálogo, así que elegir
+    // 10 o 30 minutos terminaba dando la MISMA rutina corta (los ejercicios de este catálogo
+    // duran 40-60 segundos cada uno, no minutos). Ahora se calcula cuántos hacen falta de
+    // verdad, repitiendo el circuito en más "vueltas" cuando el catálogo de ese nivel no
+    // alcanza para llenar el tiempo con ejercicios distintos — igual que una rutina real de
+    // varias vueltas del mismo circuito.
+    var SEGUNDOS_CALENTAMIENTO_CIERRE_APROX = 85; // ~42s + ~42s, para no pedirle un cálculo exacto
+    var duracionPromedioPrincipal = validos.length
+      ? validos.reduce(function(acc, ej){ return acc + (ej.duracion_seg || 50); }, 0) / validos.length
+      : 50;
+    var segundosObjetivo = Math.max(60, (perfil.tiempo_disponible || 10) * 60 - SEGUNDOS_CALENTAMIENTO_CIERRE_APROX);
+    var n = Math.max(3, Math.min(60, Math.round(segundosObjetivo / duracionPromedioPrincipal)));
 
     // Periodización: cada 4 semanas en el mismo nivel, la rutina rota a otro grupo de
     // ejercicios del catálogo seguro (no al azar — un corrimiento fijo, así es
@@ -1919,7 +1932,18 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       for(var k=0; k<tam && k<lista.length; k++){ out.push(lista[(offset+k) % lista.length]); }
       return out;
     }
-    var principales = rotar(validos, n);
+    // A diferencia de rotar() (que nunca repite, usada para calentamiento/cierre), los
+    // ejercicios principales SÍ pueden repetirse dentro del mismo día si hacen falta más
+    // "vueltas" para llenar el tiempo elegido — por eso este bucle no se detiene en
+    // lista.length como rotar().
+    function rotarConVueltas(lista, tam){
+      if(!lista.length) return [];
+      var offset = (cicloIndex * Math.max(tam,1)) % lista.length;
+      var out = [];
+      for(var k=0; k<tam; k++){ out.push(lista[(offset+k) % lista.length]); }
+      return out;
+    }
+    var principales = rotarConVueltas(validos, n);
 
     // Un calentamiento al inicio y un estiramiento al cierre, siempre que el
     // catálogo tenga uno disponible para sus restricciones (están pensados para

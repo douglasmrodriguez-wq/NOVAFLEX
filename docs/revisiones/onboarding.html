@@ -1435,21 +1435,34 @@ input.campo-nombre:focus{outline:none;border-color:var(--azul);}
     disparadorModal = null;
   }
   function guardarPendienteYPagar(){
-    try{
-      localStorage.setItem('novaflex_onboarding_pendiente', JSON.stringify({
-        nombre: respuestas.nombre || null,
-        objetivo: respuestas.objetivo[0] || null,
-        categorias: respuestas.categorias,
-        nivel: respuestas.nivel,
-        restricciones: respuestas.restricciones,
-        tiempo_disponible: respuestas.tiempo ? Number(respuestas.tiempo) : null,
-        lugar: respuestas.lugar,
-        dias_meta: respuestas.dias || null,
-        dias_semana: respuestas.diasSemana,
-        tono: respuestas.tono
-      }));
-    } catch(e){}
     var anonId = anonIdPersistente();
+    var respuestasPendientes = {
+      nombre: respuestas.nombre || null,
+      objetivo: respuestas.objetivo[0] || null,
+      categorias: respuestas.categorias,
+      nivel: respuestas.nivel,
+      restricciones: respuestas.restricciones,
+      tiempo_disponible: respuestas.tiempo ? Number(respuestas.tiempo) : null,
+      lugar: respuestas.lugar,
+      dias_meta: respuestas.dias || null,
+      dias_semana: respuestas.diasSemana,
+      tono: respuestas.tono
+    };
+    try{
+      localStorage.setItem('novaflex_onboarding_pendiente', JSON.stringify(respuestasPendientes));
+    } catch(e){}
+    // Además de localStorage (que solo sirve si la persona vuelve a entrar desde el MISMO
+    // navegador), lo guardamos también en el servidor con su mismo id anónimo — el enlace de
+    // acceso casi siempre llega por correo y se abre en otra app (Gmail, el Correo del celular,
+    // WhatsApp), así que sin esto sus respuestas de hoy se perdían y su perfil real quedaba en
+    // blanco (la app entonces mostraba un ejemplo en vez de lo que la persona eligió). Es un
+    // intento best-effort: si falla (sin internet justo en este instante, etc.) seguimos a pagar
+    // igual, localStorage sigue siendo el respaldo si vuelve desde este mismo navegador.
+    try{
+      if(window.novaflexClient){
+        window.novaflexClient.from('onboarding_respuestas').upsert(Object.assign({ anon_id: anonId }, respuestasPendientes), { onConflict: 'anon_id' });
+      }
+    } catch(e){}
     var checkout = CHECKOUT_HOTMART[planSel] || CHECKOUT_HOTMART.mensual;
     location.href = checkout + '&sck=' + encodeURIComponent(anonId);
   }

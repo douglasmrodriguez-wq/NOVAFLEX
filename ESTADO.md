@@ -1180,3 +1180,35 @@ caía fuera del borde de la tarjeta y hasta fuera de la pantalla.
 Arreglo: una línea (`min-width:0` en `.semana-dot`), el fix estándar para este tipo de desborde de
 flexbox. Verificado con medición de posiciones (ya no hay desborde) y captura: los 7 días (L a D)
 caben parejos dentro de la tarjeta, probado a 375px y 320px de ancho (el más angosto común).
+
+## Bug real: elegir 10 o 30 minutos siempre daba una rutina de ~4 minutos (2026-12-18, TERMINADO)
+Reporte del usuario: su esposa entrena en un gimnasio pero la app mostraba "en tu sala", y sin
+importar si elegía 10 o 30 minutos, la rutina resultante era siempre de ~4 minutos.
+Dos causas reales distintas, encontradas al revisar la base de datos real de su cuenta:
+
+1) El lugar/nivel/tiempo/días que se eligen en el recorrido de inicio NUNCA llegaban a guardarse
+   en el perfil real. Antes, esas respuestas solo se guardaban en el navegador (localStorage) a la
+   espera de aplicarse la primera vez que la persona entrara con su cuenta ya creada — pero el
+   enlace de acceso llega por correo y casi siempre se abre en OTRO navegador o app (Gmail,
+   WhatsApp, el Correo del celular), así que esas respuestas quedaban huérfanas para siempre y el
+   perfil se quedaba en blanco. Con el perfil en blanco, la app mostraba valores de ejemplo (lugar:
+   "tu sala", nivel: "intermedio") en vez de lo que la persona eligió. Arreglo: ahora esas
+   respuestas también se guardan en el servidor (tabla nueva `onboarding_respuestas`, identificada
+   por el mismo id anónimo que ya viaja a Hotmart), y el webhook de la compra las aplica al crear
+   la cuenta — ya no depende de en qué navegador se abra después. Se corrigió además a mano el
+   lugar de la cuenta de prueba (gimnasio, como indicó el usuario); nivel/tiempo de esa cuenta
+   siguen pendientes porque no tenemos su elección original — se pueden corregir si el usuario nos
+   dice qué había elegido.
+
+2) Aparte de lo anterior: el número de ejercicios de la rutina no tenía relación real con los
+   minutos elegidos (siempre 3 ejercicios para "10 min", 5 para "30 min", sin importar cuánto
+   duraran esos ejercicios) — y como cada ejercicio del catálogo dura 40-60 segundos, ambas
+   opciones terminaban dando lo mismo (~4 min), nunca cerca de 10 ni de 30. Arreglo: ahora se
+   calculan cuántos ejercicios hacen falta de verdad para acercarse al tiempo elegido, repitiendo
+   el circuito en más "vueltas" cuando el catálogo de ese nivel no alcanza con ejercicios distintos
+   (igual que una rutina real de varias vueltas). Verificado con los promedios reales del catálogo:
+   10 minutos ahora da ~10.4 min reales, 30 minutos da ~30.2 min reales (antes ambos daban ~4).
+
+Pendiente: no hay todavía una pantalla en "Mi Perfil" donde la persona pueda corregir ella misma
+su lugar/nivel/tiempo si se equivocó al elegir — por ahora solo se puede corregir a mano en la
+base de datos. Se anota como posible mejora futura.

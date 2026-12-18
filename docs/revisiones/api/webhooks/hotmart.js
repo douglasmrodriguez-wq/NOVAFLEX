@@ -187,6 +187,12 @@ export default async function handler(req, res) {
         subActual = data || null;
       }
     }
+    // ¿Esta cuenta YA existía antes de este evento? Lo usamos abajo para decidir si se le
+    // aplican las respuestas del recorrido de inicio (lugar, nivel, tiempo, etc.) — solo la
+    // primera vez que se crea la cuenta, nunca en un evento posterior (una renovación mensual,
+    // por ejemplo), para no pisar preferencias reales que la persona ya haya cambiado dentro
+    // de la app con las respuestas de aquel primer recorrido.
+    const yaExistiaCuenta = !!userId;
 
     // --- CAMBIO DE PLAN (mensual<->anual): no transiciona el estado, solo actualiza el plan. ---
     if (eventType === CAMBIO_DE_PLAN_EVENTO) {
@@ -272,10 +278,33 @@ export default async function handler(req, res) {
       if (errLink) throw errLink;
       userId = linkData.user.id;
       accessLink = linkData.properties ? linkData.properties.action_link : null;
+
+      // Respuestas del recorrido de inicio (lugar, nivel, tiempo disponible, etc.), guardadas
+      // en el servidor por el mismo anon_id — solo se aplican la primera vez que esta cuenta se
+      // crea (ver yaExistiaCuenta más arriba). Antes esto dependía SOLO de localStorage en el
+      // navegador donde la persona entrara después, que casi siempre es otro distinto (el
+      // enlace de acceso llega por correo); sin esto, el perfil quedaba en blanco y la app
+      // mostraba valores de ejemplo en vez de lo que la persona eligió de verdad.
+      let onboardingPrevio = null;
+      if (!yaExistiaCuenta && anonId) {
+        const { data } = await sb.from('onboarding_respuestas').select('*').eq('anon_id', anonId).maybeSingle();
+        onboardingPrevio = data || null;
+      }
       await sb.from('profiles').upsert({
         id: userId,
-        nombre: nombreComprador || undefined,
+        nombre: nombreComprador || (onboardingPrevio && onboardingPrevio.nombre) || undefined,
         anon_id: anonId || undefined,
+        ...(onboardingPrevio ? {
+          objetivo: onboardingPrevio.objetivo || undefined,
+          categorias: onboardingPrevio.categorias || undefined,
+          nivel: onboardingPrevio.nivel || undefined,
+          restricciones: onboardingPrevio.restricciones || undefined,
+          tiempo_disponible: onboardingPrevio.tiempo_disponible || undefined,
+          lugar: onboardingPrevio.lugar || undefined,
+          dias_meta: onboardingPrevio.dias_meta || undefined,
+          dias_semana: onboardingPrevio.dias_semana || undefined,
+          tono: onboardingPrevio.tono || undefined,
+        } : {}),
       });
     }
 

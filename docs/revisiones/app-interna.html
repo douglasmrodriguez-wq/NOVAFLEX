@@ -1823,6 +1823,8 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
       cobroEl.textContent = 'Cancelada — tienes acceso hasta el ' + formatearFechaLarga(sus.accesoHasta) + '.';
     } else if(sus.estado === 'pago_atrasado' && sus.graciaHasta){
       cobroEl.textContent = 'Hubo un problema con tu último pago — tienes hasta el ' + formatearFechaLarga(sus.graciaHasta) + ' para ponerlo al día antes de perder el acceso.';
+    } else if(sus.estado === 'en_prueba' && sus.trialTermina){
+      cobroEl.textContent = 'Estás en tu período de prueba gratis — tu primer cobro será el ' + formatearFechaLarga(sus.trialTermina) + precioTxt + '.';
     } else if(sus.proximaFecha){
       cobroEl.textContent = 'Próximo cobro: ' + formatearFechaLarga(sus.proximaFecha) + precioTxt;
     } else {
@@ -2121,7 +2123,8 @@ body{margin:0;min-height:100dvh;font-family:'Poppins',sans-serif;color:var(--tex
         precio: null,
         proximaFecha: (filaSuscripcion.fecha_proximo_cobro || filaSuscripcion.periodo_actual_termina_en) ? new Date(filaSuscripcion.fecha_proximo_cobro || filaSuscripcion.periodo_actual_termina_en) : null,
         accesoHasta: filaSuscripcion.acceso_hasta ? new Date(filaSuscripcion.acceso_hasta) : null,
-        graciaHasta: filaSuscripcion.gracia_hasta ? new Date(filaSuscripcion.gracia_hasta) : null
+        graciaHasta: filaSuscripcion.gracia_hasta ? new Date(filaSuscripcion.gracia_hasta) : null,
+        trialTermina: filaSuscripcion.trial_termina_en ? new Date(filaSuscripcion.trial_termina_en) : null
       } : null;
       // Historial real del gráfico "Sesiones por semana" de Progreso (antes mostraba siempre el
       // mismo ejemplo fijo, con fechas que no tenían nada que ver con cuándo la persona entró de

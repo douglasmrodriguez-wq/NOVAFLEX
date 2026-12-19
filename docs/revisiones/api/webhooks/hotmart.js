@@ -207,7 +207,19 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
-    const nuevoEstado = EVENTO_A_ESTADO[eventType];
+    let nuevoEstado = EVENTO_A_ESTADO[eventType];
+    // CONFIRMADO con una compra real (2026-12-19): cuando alguien elige el "Período Gratis",
+    // Hotmart NO manda el evento propio que supusimos (TRIAL_START_EVENT) — manda el mismo
+    // PURCHASE_APPROVED de una compra normal, pero con el precio en 0. Sin este chequeo, toda
+    // prueba gratis quedaba guardada como "activa" (como si ya hubiera pagado) en vez de
+    // "en_prueba", y nunca se guardaba la fecha en que termina la prueba — justo la señal de
+    // "amount_minor === 0" que ya habíamos anotado como sospecha antes de tener una compra real
+    // para confirmarlo.
+    if (nuevoEstado === 'activa') {
+      const esPrecioCero = !purchase.price || !purchase.price.value || Number(purchase.price.value) === 0;
+      const esOfertaConPrueba = !!(purchase.offer && purchase.offer.trial_ends_date);
+      if (esPrecioCero || esOfertaConPrueba) nuevoEstado = 'en_prueba';
+    }
     if (!nuevoEstado) {
       // Evento que no mapeamos (ej. uno nuevo que Hotmart agregó): se registra, no se rechaza
       // con error — así no perdemos reintentos de eventos que SÍ sabemos manejar.
@@ -319,8 +331,12 @@ export default async function handler(req, res) {
     let accesoHastaIso = null;
     if (userId) {
       const campos = { user_id: userId, estado: nuevoEstado, actualizado_en: new Date().toISOString() };
-      if (nuevoEstado === 'en_prueba' && purchase.offer && purchase.offer.trial_ends_date) {
-        campos.trial_termina_en = new Date(purchase.offer.trial_ends_date).toISOString();
+      if (nuevoEstado === 'en_prueba') {
+        // Preferimos la fecha propia del trial si Hotmart la manda; si no, la fecha de
+        // "próximo cobro" del evento ES la fecha en que termina la prueba y empieza el cobro
+        // real — confirmado con la compra real: ahí es donde venía la única fecha útil.
+        const finPrueba = (purchase.offer && purchase.offer.trial_ends_date) || fechaProximoCobro;
+        if (finPrueba) campos.trial_termina_en = new Date(finPrueba).toISOString();
       }
       if (nuevoEstado === 'activa') {
         if (!subActual || subActual.estado !== 'activa') {

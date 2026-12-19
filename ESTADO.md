@@ -1226,3 +1226,19 @@ si está cancelada/con pago atrasado, la fecha de acceso o de gracia correspondi
 inventa un precio que no tengamos guardado (antes de tenerlo registrado, simplemente no se
 muestra, en vez de mostrar uno falso). Verificado con los datos reales de la cuenta de prueba:
 ahora se ve "Novaflex Mensual" / "Activo" / "Próximo cobro: 24 de diciembre de 2026".
+
+## Bug real confirmado con una compra real: el período de prueba gratis se guardaba como pago ya hecho (2026-12-19, TERMINADO)
+El usuario compartió el correo que Hotmart le envió por la compra real: "Tu cliente ha optado por
+el Período Gratis". El webhook había supuesto (con una nota de advertencia ya dejada en el código)
+que Hotmart mandaría un evento propio para el inicio de la prueba — la compra real demostró que
+NO es así: Hotmart manda el mismo PURCHASE_APPROVED de una compra normal, pero con el precio en 0
+(confirmado leyendo la transacción real: `amount_minor: 0`). Sin este chequeo, toda persona que
+elige la prueba gratis quedaba guardada como "activa" (como si ya hubiera pagado), nunca como
+"en_prueba", y nunca se guardaba la fecha en que termina la prueba.
+Arreglo: ahora, si un evento de compra aprobada viene con precio 0 (o con fecha de fin de prueba
+en la oferta), se guarda como "en_prueba" en vez de "activa", y se guarda la fecha en que termina
+la prueba (usando la fecha de "próximo cobro" del evento cuando Hotmart no manda una fecha de
+prueba aparte — es la misma fecha real, confirmado con la compra real). La tarjeta de "Tu cuenta"
+(arreglada ayer) ahora también avisa claramente "Estás en tu período de prueba gratis — tu primer
+cobro será el [fecha]" en vez de mostrar "Próximo cobro" como si ya estuviera pagando.
+Se corrigió a mano la cuenta de prueba (ahora: en_prueba, termina 24 de diciembre de 2026).

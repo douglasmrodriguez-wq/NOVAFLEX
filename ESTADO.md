@@ -1242,3 +1242,23 @@ prueba aparte — es la misma fecha real, confirmado con la compra real). La tar
 (arreglada ayer) ahora también avisa claramente "Estás en tu período de prueba gratis — tu primer
 cobro será el [fecha]" en vez de mostrar "Próximo cobro" como si ya estuviera pagando.
 Se corrigió a mano la cuenta de prueba (ahora: en_prueba, termina 24 de diciembre de 2026).
+
+## Confirmado con la documentación oficial de Hotmart: el campo de fecha en una cancelación (2026-12-21, TERMINADO)
+Pendiente desde la auditoría de seguridad (2026-12-12): confirmar el nombre real del campo de
+"próximo cobro" que usa el webhook al CANCELAR, para que el acceso se corte al final del período ya
+pagado (no de inmediato), como prometen `reembolso.html`/`terminos.html`. No había ocurrido ninguna
+cancelación real todavía para probarlo, así que se confirmó contra la documentación pública y
+oficial de Hotmart Developers (developers.hotmart.com) en vez de adivinar.
+Hallazgo real: el nombre del campo CAMBIA según el tipo de evento — en una compra aprobada viene en
+`purchase.date_next_charge` (ya coincidía con lo que el código esperaba, confirmado además con la
+compra real de la cuenta de prueba); pero en el evento de CANCELACIÓN (`SUBSCRIPTION_CANCELLATION`),
+Hotmart lo manda suelto en `data.date_next_charge` — ni dentro de `subscription` ni de `purchase`,
+que eran los dos únicos lugares que el código revisaba. Sin este chequeo, una cancelación real podía
+no encontrar la fecha y quedarse solo con el respaldo (el último pago guardado), o sin ninguna fecha
+si tampoco había respaldo.
+Arreglo: se agregó `data.date_next_charge` como la primera fuente a revisar (antes de `subscription`
+y `purchase`), por ser el lugar exacto donde Hotmart la envía para el evento de cancelación.
+Verificado con una simulación exacta del formato real que documenta Hotmart (milisegundos para
+cancelación, texto de fecha para compra aprobada) — ambos casos arman la fecha correcta.
+Sigue pendiente, pero ya no es bloqueante: probar con una cancelación REAL en Hotmart apenas se
+pueda, para confirmar de punta a punta (no solo contra la documentación).

@@ -320,13 +320,20 @@ export default async function handler(req, res) {
       });
     }
 
-    // Fecha del próximo cobro que reporta Hotmart para este suscriptor (⚠️ nombre de campo
-    // a confirmar contra TU panel — mismo espíritu que la nota de TRIAL_START_EVENT al
-    // inicio de este archivo). Se guarda en cada pago aprobado para tener de dónde sacar
-    // "hasta cuándo ya pagó" el día que cancele (IMPORTANTE, auditoría 2026-12-12: antes
-    // una cancelación cortaba el acceso de inmediato en vez de al final del periodo ya
-    // pagado, como prometen reembolso.html/terminos.html).
-    const fechaProximoCobro = subscription.date_next_charge || purchase.date_next_charge || null;
+    // Fecha del próximo cobro que reporta Hotmart para este suscriptor. Se guarda en cada
+    // pago aprobado para tener de dónde sacar "hasta cuándo ya pagó" el día que cancele
+    // (IMPORTANTE, auditoría 2026-12-12: antes una cancelación cortaba el acceso de
+    // inmediato en vez de al final del periodo ya pagado, como prometen
+    // reembolso.html/terminos.html).
+    // CONFIRMADO contra la documentación oficial de Hotmart Developers (2026-12-21): el
+    // nombre del campo cambia de lugar según el tipo de evento — en el evento de
+    // cancelación (SUBSCRIPTION_CANCELLATION) la fecha viene suelta en "data.date_next_charge"
+    // (ni dentro de subscription ni de purchase), mientras que en compra aprobada viene en
+    // "purchase.date_next_charge" y en cambio de plan/fecha de cobro viene en
+    // "subscription.date_next_charge". Sin este primer chequeo, una cancelación real se
+    // quedaba sin encontrar la fecha y recién se usaba el respaldo (la del último pago
+    // guardado) o, si tampoco había respaldo, se perdía la fecha del todo.
+    const fechaProximoCobro = (body.data && body.data.date_next_charge) || subscription.date_next_charge || purchase.date_next_charge || null;
 
     let accesoHastaIso = null;
     if (userId) {

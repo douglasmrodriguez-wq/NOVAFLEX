@@ -1262,3 +1262,64 @@ Verificado con una simulación exacta del formato real que documenta Hotmart (mi
 cancelación, texto de fecha para compra aprobada) — ambos casos arman la fecha correcta.
 Sigue pendiente, pero ya no es bloqueante: probar con una cancelación REAL en Hotmart apenas se
 pueda, para confirmar de punta a punta (no solo contra la documentación).
+
+## Certificación Pre-Lanzamiento — Veredicto (2026-12-21)
+
+Auditoría de cierre completa pedida por el usuario (gates del 61-INTEGRIDAD-DE-LANZAMIENTO y
+48-RIGOR-DE-ENTREGA), basada en la evidencia YA documentada en este archivo a lo largo de todas las
+sesiones (no se repitieron rondas de revisor-visual ya cerradas por decisión explícita anterior de
+no gastar más tokens sin mejora proporcional) + 3 verificaciones nuevas hechas hoy:
+1. `get_advisors(security)` corrido de nuevo: mismos 3 hallazgos ya conocidos, ninguno nuevo. Las
+   3 tablas "sin política RLS" (`payment_transactions`, `processed_events`, `webhook_log`) son
+   correctas por diseño — solo las toca el servidor con la llave maestra, que ya salta el RLS por
+   completo; no necesitan política propia.
+2. Búsqueda de secretos expuestos en el repo: ninguno encontrado (todo viaja por variables de
+   entorno, confirmado de nuevo).
+3. **Hallazgo nuevo real:** la tabla `eventos` (pensada para medir el embudo: vistas de landing,
+   onboarding iniciado, etc. — archivo 36) existe y el panel de administración ya la lee, pero
+   **ningún archivo de la app escribe nunca en ella** — cero instrumentación real. El panel de
+   negocio siempre va a mostrar el embudo vacío hasta que se agregue.
+Se creó también `MANUAL-DEL-DUENO.md` (en la raíz del proyecto) — no existía ningún documento de
+este tipo todavía, y es parte obligatoria del gate de Rigor de Entrega.
+
+**CERTIFICADO /100:**
+- VENTA (landing): 17/20 — la landing ya pasó su gate (38/40 usabilidad · 18/20 craft · 19/20
+  copy), descontado solo porque el carrusel "Novaflex por dentro" sigue con mockups ilustrados en
+  vez de capturas reales (pendiente anotado desde Sesión 6).
+- FUNNEL (onboarding+paywall): 14/20 — el paywall y la mayoría de pantallas del onboarding sí
+  cruzaron su gate; la pantalla del "equipo de hoy" (ex-Escáner) quedó objetivamente mejor pero sin
+  cruzar el número exacto tras 5 rondas (se cerró por costo, documentado); el puente del trial
+  D1-D7 está diseñado pero recién hoy se corrigió el bug real de cómo se guarda el estado de prueba.
+- PRODUCTO (app interna — Hoy/Semana/Progreso): 10/20 — es honesta, segura, sin datos inventados,
+  y el loop de retención (racha con freezes, hitos, ajuste de dificultad, check-ins) está completo
+  y funcionando de verdad — pero las 3 pantallas principales nunca cruzaron el gate visual tras 9
+  rondas de revisor (se quedaron en ≈30-34/40 y ≈13-15/20 de los últimos puntajes verificados), y
+  "Semana" (semanas pasadas) sigue con datos de ejemplo.
+- CONFIANZA (seguridad+legal+pago): 12/15 — auditoría de seguridad completa con los 2 hallazgos
+  críticos corregidos y verificados; auditoría legal cerrada por completo; el flujo de pago se
+  probó de punta a punta con una compra real (período de prueba), pero nunca con un cobro real ya
+  pagado ni con una cancelación real (el campo de fecha para cancelación recién se corrigió hoy
+  contra la documentación oficial, sin una cancelación real todavía para confirmarlo del todo).
+- VELOCIDAD: 0/10 — **nunca medida.** No hay en este entorno una herramienta para correr Lighthouse
+  móvil real; se reporta en 0 por honestidad, no porque se haya medido y esté mal.
+- RETENCIÓN: 8/15 — la mecánica del loop (racha sin culpa, hitos reales, ajuste de dificultad,
+  check-ins de bienestar/restricción) está completa y verificada; pero sin la instrumentación real
+  de eventos (hallazgo de hoy) no hay forma de medir si el "número mágico" de verdad retiene, y no
+  existe todavía ningún aviso de reenganche (push/correo) para quien deja de entrar.
+
+**TOTAL: 61/100 → banda <80 → NO APTO para un "certificado de clase mundial", pero esto no
+significa "no se puede seguir vendiendo" — la app YA tiene una compra real funcionando de punta a
+punta con seguridad y honestidad de datos verificadas. Significa que, para escalar a más
+usuarios de forma segura y medible, los 2 bloqueantes reales son:**
+1. **Instrumentar los eventos reales del embudo** (tabla `eventos` ya existe, solo falta que la
+   landing/onboarding/app escriban en ella) — sin esto, no hay forma de saber de verdad si el
+   negocio está mejorando o empeorando.
+2. **Medir velocidad real en celulares** (Lighthouse móvil) — nunca se hizo, no se sabe si la app
+   tarda demasiado en celulares de gama media de LATAM.
+
+El resto (craft visual de las pantallas, carrusel de capturas reales, prueba de cancelación/cobro
+real) son mejoras importantes pero no bloquean seguir cobrando con lo que ya está construido y
+verificado hoy.
+
+**Pendiente de decisión del usuario:** ¿se instrumenta la analítica real ahora (bloqueante #1) o se
+sigue con la lista anterior (videos de ejercicios, capturas reales del carrusel)?

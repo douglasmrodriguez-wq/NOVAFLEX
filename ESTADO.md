@@ -1367,3 +1367,19 @@ que la primera pantalla real se ve completa y nítida dentro del marco.
 Pendiente, ya anotado antes (no es de esta sesión): el video corto real
 (`assets/novaflex-demo.mp4`) sigue sin insertarse en esta sección — el usuario no ha confirmado
 si lo quiere ahí junto a las capturas o aparte.
+
+## Videos de nivel bajo (principiante): completos, los 10 conectados (2026-12-22, TERMINADO)
+El usuario terminó de subir los 10 videos de los ejercicios PRINCIPALES de nivel bajo a Supabase
+Storage (antes solo 2 estaban conectados). Se confirmó contra el bucket real (`storage.objects`)
+que los 10 archivos ya estaban subidos, y se conectaron los 8 que faltaban en la tabla `ejercicios`
+(columna `video_url`), emparejando cada archivo con su ejercicio real por nombre. Con esto, TODO el
+nivel bajo (fase principal) ya tiene su video real — faltan solo los de calentamiento/cierre de ese
+nivel (6 ejercicios, no pedidos todavía) y los de nivel medio/alto (el usuario avisó que hoy
+empieza a subir los 2 primeros de nivel medio).
+
+## El video corto de la landing (novaflex-demo.mp4) — SIGUE SIN INSERTARSE
+El usuario preguntó si "el video que explicaba el app" ya estaba funcionando. Se confirmó que NO:
+el archivo (`assets/novaflex-demo.mp4`, grabado desde la Sesión 5) existe en el proyecto pero
+ningún archivo de la landing lo referencia todavía — sigue siendo una decisión pendiente del
+usuario (insertarlo en la sección "Novaflex por dentro" junto a las capturas recién agregadas, en
+otra sección, o no usarlo). No se tocó nada sin su confirmación.

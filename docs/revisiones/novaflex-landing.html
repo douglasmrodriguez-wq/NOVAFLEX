@@ -140,7 +140,9 @@ h1{font-size:40px;font-weight:800;line-height:1.12;margin:0 0 16px;}
 .frame{flex:0 0 78%;max-width:260px;scroll-snap-align:center;}
 @media (min-width:700px){.frame{flex:0 0 220px;}}
 .frame .tel{aspect-ratio:9/18;border-radius:28px;border:7px solid #14171c;background:linear-gradient(180deg,#fff,var(--bg-chip));display:flex;flex-direction:column;gap:8px;color:var(--texto-2);padding:18px 14px;overflow:hidden;position:relative;}
-.frame .tel .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:46%;height:14px;background:#14171c;border-radius:0 0 10px 10px;}
+.frame .tel .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:46%;height:14px;background:#14171c;border-radius:0 0 10px 10px;z-index:2;}
+.frame .tel.tel-foto{padding:0;}
+.frame .tel.tel-foto img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;}
 .frame .tel .pantalla-cap{font-size:10px;font-weight:700;color:var(--azul);text-transform:uppercase;letter-spacing:.03em;margin-top:16px;}
 .frame .tel .fila{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:8px 10px;box-shadow:0 2px 6px -2px rgba(10,30,70,.08);}
 .frame .tel .fila .ic{width:22px;height:22px;border-radius:8px;background:var(--ic-azul);box-shadow:var(--ic-azul-sombra);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;}
@@ -368,42 +370,23 @@ footer{padding:40px 0 100px;font-size:12.5px;color:var(--texto-2);}
     </button>
     <div class="carrusel-wrap" id="carruselApp" tabindex="0" role="group" aria-label="Vistas previas de Novaflex, usa las flechas del teclado o los botones para navegar">
       <div class="frame">
-        <div class="tel">
+        <div class="tel tel-foto">
           <div class="notch"></div>
-          <p class="pantalla-cap">Tu rutina de hoy</p>
-          <div class="fila"><span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 12 2 2 4-4"/></svg></span><span class="fila-texto">Sentadilla asistida · 10 reps</span></div>
-          <div class="fila"><span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="7"/></svg></span><span class="fila-texto">Puente de glúteos · 12 reps</span></div>
-          <div class="fila"><span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="7"/></svg></span><span class="fila-texto">Estiramiento de espalda</span></div>
-          <div class="anillo-wrap" style="flex-direction:column;gap:6px">
-            <svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="var(--azul)" stroke-width="1.6" opacity=".55"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="4"/></svg>
-            <span style="font-size:10.5px;font-weight:700;color:var(--texto-2)">10 min · 3 niveles</span>
-          </div>
-          <div class="fila" style="background:var(--azul);color:#fff;justify-content:center;font-size:11.5px;font-weight:700">Empezar</div>
+          <img src="assets/capturas/landing-captura-hoy.png" alt="Captura real de la pantalla Hoy de Novaflex, con la rutina del día lista para empezar" loading="lazy">
         </div>
         <p class="nombre">Inicio</p>
       </div>
       <div class="frame">
-        <div class="tel">
+        <div class="tel tel-foto">
           <div class="notch"></div>
-          <p class="pantalla-cap">Tu lugar y tu equipo</p>
-          <div class="visor"><span class="esquina tl"></span><span class="esquina tr"></span><span class="esquina bl"></span><span class="esquina br"></span>
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--azul)" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/></svg>
-          </div>
-          <div class="fila" style="margin-top:8px"><span class="ic" style="color:var(--verde);background:rgba(25,178,74,.12)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 12 2 2 4-4"/></svg></span><span class="barra corta"></span></div>
+          <img src="assets/capturas/landing-captura-equipo.png" alt="Captura real de la pantalla donde Novaflex confirma el equipo disponible según el lugar elegido" loading="lazy">
         </div>
         <p class="nombre">Tu Entrenamiento</p>
       </div>
       <div class="frame">
-        <div class="tel">
+        <div class="tel tel-foto">
           <div class="notch"></div>
-          <p class="pantalla-cap">Mi Progreso</p>
-          <div class="anillo-wrap">
-            <svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="#e3e9f8" stroke-width="8"/><circle class="anillo-progreso" cx="36" cy="36" r="30" fill="none" stroke="var(--verde)" stroke-width="8" stroke-linecap="round" stroke-dasharray="188.5 188.5" stroke-dashoffset="188.5" data-fraccion="0.8" transform="rotate(-90 36 36)"/><text x="36" y="41" text-anchor="middle" font-size="16" font-weight="800" fill="var(--texto-1)">4/5</text></svg>
-            <div class="insignia-hex" title="Logro: Constancia">
-              <svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 1.5 21.5 7v10L12 22.5 2.5 17V7Z" fill="var(--morado)"/><path d="m9 12 2 2 4-4.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </div>
-          </div>
-          <div class="mini-bars"><span class="mini-bar" data-h="35"></span><span class="mini-bar" data-h="55"></span><span class="mini-bar" data-h="40"></span><span class="mini-bar" data-h="70"></span><span class="mini-bar" data-h="50" style="background:var(--verde)"></span></div>
+          <img src="assets/capturas/landing-captura-progreso.png" alt="Captura real de la pantalla Mi Progreso de Novaflex, con sesiones, constancia y racha" loading="lazy">
         </div>
         <p class="nombre">Tu progreso, sin presión</p>
       </div>
@@ -420,7 +403,7 @@ footer{padding:40px 0 100px;font-size:12.5px;color:var(--texto-2);}
     <p class="desliza-hint">Desliza para ver más
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </p>
-    <p style="font-size:12px;color:var(--texto-2);margin-top:14px">Vista previa de cómo se ve Novaflex por dentro.</p>
+    <p style="font-size:12px;color:var(--texto-2);margin-top:14px">Capturas reales de Novaflex, con datos de ejemplo.</p>
   </div>
 </section>
 

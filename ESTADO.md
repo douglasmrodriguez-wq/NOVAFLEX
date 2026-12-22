@@ -1349,3 +1349,21 @@ quedan intactos (no se tocó ninguno, solo se completó la pieza que faltaba).
 Pendiente real, documentado a propósito: no se agregó medición de la pantalla del paywall ni del
 checkout iniciado (el panel de administración, tal como está hoy, solo lee estos 4 nombres de
 evento — agregar más es una mejora aparte, no bloqueante).
+
+## Carrusel "Novaflex por dentro" con capturas reales (2026-12-22, TERMINADO)
+Se reemplazaron los 3 dibujos ilustrados del carrusel de la landing (sección "Novaflex por
+dentro") por capturas reales de la app, pedidas desde la certificación de ayer:
+- "Inicio": captura real de la pantalla "Hoy" (app-interna.html, con datos de ejemplo).
+- "Tu Entrenamiento": captura real de la pantalla "Tu equipo de hoy" del recorrido de inicio (la
+  misma rediseñada en la Sesión 7, sin la promesa falsa de análisis de foto).
+- "Tu progreso, sin presión": captura real de la pantalla "Progreso".
+Se mantuvo el marco de teléfono ya aprobado (notch, borde, radio) — solo se reemplazó el contenido
+de adentro por la imagen real, en vez del dibujo hecho con SVG/CSS. El texto bajo el carrusel pasó
+de "Vista previa de cómo se ve Novaflex por dentro" a "Capturas reales de Novaflex, con datos de
+ejemplo" — ahora es literalmente cierto. Las imágenes viven en
+`docs/revisiones/assets/capturas/`.
+Verificado: sintaxis limpia, 0 errores de consola, captura del carrusel ya renderizado confirmando
+que la primera pantalla real se ve completa y nítida dentro del marco.
+Pendiente, ya anotado antes (no es de esta sesión): el video corto real
+(`assets/novaflex-demo.mp4`) sigue sin insertarse en esta sección — el usuario no ha confirmado
+si lo quiere ahí junto a las capturas o aparte.

@@ -1323,3 +1323,29 @@ verificado hoy.
 
 **Pendiente de decisión del usuario:** ¿se instrumenta la analítica real ahora (bloqueante #1) o se
 sigue con la lista anterior (videos de ejercicios, capturas reales del carrusel)?
+
+## Medición real del embudo conectada (2026-12-22, TERMINADO)
+Al ir a construir esto (pedido por el usuario tras la certificación de ayer), se encontró que el
+trabajo YA estaba hecho a medias en una sesión anterior sin dejar registro en este archivo: la
+landing, el recorrido de inicio y la app interna ya llamaban a `window.novaflexTrack(...)` /
+`window.novaflexTrackUnaVez(...)` en los 4 puntos correctos (`landing_vista`,
+`onboarding_iniciado`, `onboarding_completado`, `app_abierta`) — pero esas 2 funciones nunca se
+habían definido en ningún lado, así que cada llamada no hacía nada (`if(window.novaflexTrack)`
+simplemente era falso). Por eso el panel de administración llevaba tiempo mostrando el embudo
+vacío con tráfico real: no faltaba conectar los 4 puntos, faltaba la pieza que los recibe.
+Arreglo: se agregaron ambas funciones a `assets/supabase-config.js` (el archivo que ya cargan las
+3 páginas):
+- `novaflexTrack(nombre, payload)`: guarda el evento sin dueño (`user_id: null`) — para los 3
+  eventos de antes de tener cuenta (ver landing, empezar/terminar el recorrido).
+- `novaflexTrackUnaVez(nombre, payload, userId)`: guarda el evento una sola vez por cuenta
+  (`app_abierta`) — como el navegador no puede leer esta tabla para preguntar "¿ya se guardó?"
+  (solo el panel de administración puede, por diseño de seguridad), se usa una marca en
+  `localStorage` de ese mismo dispositivo. ⚠️ Limitación honesta: si la misma persona entra por
+  primera vez desde dos dispositivos distintos, podría contarse dos veces — aceptable para esta
+  métrica (no toca dinero ni acceso).
+Ambas funciones nunca rompen la pantalla si fallan (todo en `try/catch`, "mejor esfuerzo").
+Verificado: sintaxis limpia en los 4 archivos tocados; los 4 puntos de llamada ya existentes
+quedan intactos (no se tocó ninguno, solo se completó la pieza que faltaba).
+Pendiente real, documentado a propósito: no se agregó medición de la pantalla del paywall ni del
+checkout iniciado (el panel de administración, tal como está hoy, solo lee estos 4 nombres de
+evento — agregar más es una mejora aparte, no bloqueante).

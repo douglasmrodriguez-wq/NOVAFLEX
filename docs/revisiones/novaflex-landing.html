@@ -100,7 +100,9 @@ h1{font-size:40px;font-weight:800;line-height:1.12;margin:0 0 16px;}
 .demo-result .foto{width:46px;height:46px;border-radius:12px;background:linear-gradient(160deg,#c9d6f5,#7fa0e8);flex-shrink:0;display:flex;align-items:center;justify-content:center;}
 .demo-result b{font-size:13.5px;display:block;}
 .demo-result span{font-size:11.5px;color:var(--texto-2);}
-.demo-badge{position:absolute;top:-10px;right:18px;background:var(--verde);color:#fff;font-size:10.5px;font-weight:700;padding:5px 11px;border-radius:999px;box-shadow:0 6px 14px -4px rgba(25,178,74,.5);}
+.demo-badge{position:absolute;top:-10px;right:18px;background:var(--verde);color:#fff;font-size:10.5px;font-weight:700;padding:5px 11px;border-radius:999px;box-shadow:0 6px 14px -4px rgba(25,178,74,.5);z-index:2;}
+.demo-card-video{padding:10px;max-width:280px;margin:0 auto;}
+.demo-video{display:block;width:100%;border-radius:16px;aspect-ratio:9/18;object-fit:cover;background:var(--bg-chip);}
 
 /* problema */
 .preguntas{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:28px;}
@@ -278,33 +280,11 @@ footer{padding:40px 0 100px;font-size:12.5px;color:var(--texto-2);}
     </div>
 
     <div class="reveal">
-      <div class="demo-card">
+      <div class="demo-card demo-card-video">
         <span class="demo-badge">En segundos</span>
-        <div class="demo-steps">
-          <div class="demo-step">
-            <div class="demo-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
-            <p>Dices tu espacio</p>
-          </div>
-          <svg class="demo-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          <div class="demo-step">
-            <div class="demo-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/></svg></div>
-            <p>Tu foto (opcional)</p>
-          </div>
-          <svg class="demo-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          <div class="demo-step">
-            <div class="demo-icon" style="color:#fff;background:var(--ic-verde);box-shadow:var(--ic-verde-sombra)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div>
-            <p>Tu rutina</p>
-          </div>
-        </div>
-        <div class="demo-result">
-          <div class="foto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg></div>
-          <div>
-            <b>Fuerza en Casa · Principiante</b>
-            <span>Con silla, sin equipo · 10 min</span>
-          </div>
-        </div>
+        <video class="demo-video" src="assets/novaflex-demo.mp4" autoplay muted loop playsinline aria-label="Video real de Novaflex: eliges tu equipo de hoy, ves tu rutina, marcas un ejercicio y ves tu progreso"></video>
       </div>
-      <p style="font-size:11px;color:var(--texto-2);margin-top:10px;text-align:center">Así se verá el mecanismo en la app — ilustración del funcionamiento real.</p>
+      <p style="font-size:11px;color:var(--texto-2);margin-top:10px;text-align:center">Video real de la app — así se ve usarla cada día.</p>
     </div>
   </div>
 </section>

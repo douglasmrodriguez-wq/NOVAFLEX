@@ -1383,3 +1383,20 @@ el archivo (`assets/novaflex-demo.mp4`, grabado desde la Sesión 5) existe en el
 ningún archivo de la landing lo referencia todavía — sigue siendo una decisión pendiente del
 usuario (insertarlo en la sección "Novaflex por dentro" junto a las capturas recién agregadas, en
 otra sección, o no usarlo). No se tocó nada sin su confirmación.
+
+## Video corto de la landing re-grabado con las pantallas reales de hoy (2026-12-22, TERMINADO)
+El video viejo (`novaflex-demo.mp4`, grabado en la Sesión 5) mostraba el "Escáner de Espacio"
+original — la pantalla que se quitó en la Sesión 7 por prometer un análisis de foto que nunca
+existió. Antes de insertarlo (el usuario pidió ponerlo cerca del título, reemplazando la tarjeta
+ilustrada del mecanismo en el hero), se revisó el video cuadro por cuadro y se confirmó que
+mostraba esa pantalla vieja — insertarlo tal cual habría reintroducido la misma promesa falsa que
+ya se corrigió. Se avisó al usuario, quien pidió grabar uno nuevo.
+Se grabó un video nuevo (10.75s, mudo, en loop) con las pantallas REALES de hoy, con datos de
+ejemplo: "Tu equipo de hoy" (el reemplazo honesto del escáner) → la rutina de "Hoy" → abrir un
+ejercicio, completar el cronómetro real y ver la celebración real → "Progreso". Se usó la misma
+técnica que las capturas de ayer (copias temporales en `/tmp`, nunca commiteadas, con el
+cronómetro acelerado SOLO en esa copia para filmar más rápido — el archivo real de la app no se
+tocó). Se reemplazó la tarjeta ilustrada "Así se verá el mecanismo en la app" del hero por este
+video real, con su texto actualizado a "Video real de la app — así se ve usarla cada día".
+Verificado: sintaxis limpia, sin errores de consola nuevos, captura del hero confirmando que el
+video se reproduce dentro del marco ya existente.

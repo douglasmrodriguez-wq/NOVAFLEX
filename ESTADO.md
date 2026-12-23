@@ -1400,3 +1400,25 @@ tocó). Se reemplazó la tarjeta ilustrada "Así se verá el mecanismo en la app
 video real, con su texto actualizado a "Video real de la app — así se ve usarla cada día".
 Verificado: sintaxis limpia, sin errores de consola nuevos, captura del hero confirmando que el
 video se reproduce dentro del marco ya existente.
+
+## Velocidad de la landing: medida real con PageSpeed Insights y corregida (2026-12-23, TERMINADO)
+Primera medición real (nunca se había hecho): 79/100 en celular. El propio reporte señaló la causa
+exacta — nada estimado a ojo:
+- El logo del encabezado se mostraba a 30x30 píxeles, pero el archivo detrás pesaba 305 KB (una
+  imagen de 529x674, pensada para otro uso) — se cargaba ese archivo pesado dos veces (logo +
+  ícono de pestaña) solo para verse diminuto. Se generó una versión ya al tamaño que se necesita
+  (80x102 y 64x64), bajando de ~305 KB a ~14 KB combinados.
+- La foto del encabezado y las 3 capturas reales del carrusel "Novaflex por dentro" se pasaron a
+  formato WebP (más liviano sin perder nitidez): de 539 KB a 221 KB en total.
+- Los 3 scripts de medición de visitas (Supabase + analytics) estaban en el encabezado del HTML,
+  deteniendo la aparición del contenido mientras se descargaban — se movieron al final de la
+  página (no afecta la medición, solo el momento en que se cargan).
+- La tipografía (Google Fonts) se cargaba de forma que bloqueaba el primer dibujo de la página —
+  se cambió a carga no bloqueante (patrón estándar: precarga + aplicar cuando esté lista).
+- Las 3 capturas del carrusel no tenían ancho/alto declarado en el HTML, lo que causaba que la
+  página "brincara" mientras cargaban (esto también afecta la nota de estabilidad visual, CLS).
+No se tocó ningún archivo usado por otras pantallas (onboarding, login, app, panel de admin)
+— todas siguen usando el logo original sin cambios.
+Verificado: sintaxis limpia, captura a 375px del encabezado y del carrusel sin diferencias
+visuales con antes, 0 errores de consola nuevos.
+Pendiente: volver a medir con pagespeed.web.dev una vez desplegado, para confirmar la nueva nota.

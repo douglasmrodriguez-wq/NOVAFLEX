@@ -1422,3 +1422,8 @@ No se tocó ningún archivo usado por otras pantallas (onboarding, login, app, p
 Verificado: sintaxis limpia, captura a 375px del encabezado y del carrusel sin diferencias
 visuales con antes, 0 errores de consola nuevos.
 Pendiente: volver a medir con pagespeed.web.dev una vez desplegado, para confirmar la nueva nota.
+
+## Confirmado: la nota de velocidad subió de 79 a 90 (2026-12-23)
+Vuelto a medir en pagespeed.web.dev tras el despliegue: Rendimiento 90/100 en celular (antes 79).
+Punto de la certificación pre-lanzamiento (VELOCIDAD, antes 0/10 por "nunca medida") ya resuelto
+y en verde.
